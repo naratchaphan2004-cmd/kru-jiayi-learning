@@ -1,0 +1,47 @@
+คู่มือติดตั้ง Kru Jiayi Learning แบบไม่ใช้ Firebase Storage (Firebase Spark ฟรี)
+
+ภาพรวม
+- Google Sites เป็นหน้าเว็บหลักของนักเรียน (ฝังหน้า index.html ที่โฮสต์แบบ HTTPS)
+- Firebase Authentication ใช้ Google Login สำหรับคุณครู
+- Cloud Firestore เก็บข้อมูลเกมและสถานะ pending / approved / rejected
+- ไฟล์ HTML ของเกมโฮสต์แยกบน GitHub Pages ฟรี
+- ไม่ใช้ Firebase Storage และไม่ต้องผูกบัตรเพื่อเปิด Storage
+
+1) Firebase
+1. เปิด Authentication > Sign-in method > Google และ Enable
+2. เปิด Firestore Database แล้วใช้ Production mode
+3. Project settings > Your apps > Web app คัดลอก Firebase config ลง firebase-config.js
+4. ให้คุณครูเข้าสู่ระบบหน้า admin.html หลังโฮสต์เว็บ เพื่อดู UID แล้วนำ UID ไปใส่ใน firebase-config.js (adminUid) และ firestore.rules แทนข้อความ ใส่-UID-คุณครู-ที่นี่
+5. วาง firestore.rules ใน Firestore > Rules แล้วกด Publish
+6. Authentication > Settings > Authorized domains เพิ่มโดเมน GitHub Pages ที่ใช้งานจริง
+
+2) โฮสต์เว็บไซต์และไฟล์เกมแบบฟรีด้วย GitHub Pages
+1. สร้างบัญชี/เข้าสู่ระบบ https://github.com
+2. สร้าง repository ชื่อ kru-jiayi-learning และตั้งเป็น Public
+3. อัปโหลดไฟล์ทั้งหมดในโฟลเดอร์ Kru_Jiayi_Learning_Website ไปที่ repository โดยคงโฟลเดอร์ games และ worksheets ไว้
+4. ไป Settings > Pages > Build and deployment เลือก Deploy from a branch, branch main, folder /(root), Save
+5. รอ GitHub สร้าง URL ลักษณะ https://ชื่อผู้ใช้.github.io/kru-jiayi-learning/
+6. เปิด URL เพื่อทดสอบหน้า index.html และเปิด /admin.html เพื่อเข้าระบบครู
+7. เพิ่มโดเมน ชื่อผู้ใช้.github.io ใน Firebase Authentication > Authorized domains
+
+3) เพิ่มเกมใหม่โดยไม่ใช้ Storage
+1. ใน GitHub repository เปิดโฟลเดอร์ games
+2. กด Add file > Upload files แล้วลากไฟล์ .html เข้าไป จากนั้น Commit changes
+3. รอ GitHub Pages อัปเดต แล้วเปิด URL เกมให้แน่ใจว่าเล่นได้จริง เช่น https://ชื่อผู้ใช้.github.io/kru-jiayi-learning/games/ชื่อไฟล์.html
+4. เปิดหน้า /admin.html เข้าระบบ Google ของคุณครู
+5. กรอกชื่อ หมวดหมู่ หัวข้อ คำอธิบาย และวาง URL เกม HTTPS
+6. กดส่งเกมเข้าคิวตรวจสอบ เกมยังไม่ปรากฏในหน้าของนักเรียน
+7. ทดลองเปิดเกมจากรายการ แล้วกดอนุมัติเผยแพร่
+8. หน้า index.html จะอ่านรายการ approved จาก Firestore และเพิ่มการ์ดเกมให้นักเรียนอัตโนมัติเมื่อรีเฟรชหน้า
+
+ข้อจำกัดที่ควรรู้
+- ไม่มีการอัปโหลดไฟล์จากหน้า Admin โดยตรง เพราะไม่ได้ใช้ Firebase Storage; คุณครูต้องอัปโหลดไฟล์เกมไป GitHub Pages ก่อน แล้วค่อยนำ URL มาเพิ่มใน Admin
+- การลบเกมใน Admin จะลบเฉพาะข้อมูลรายการใน Firestore ไม่ได้ลบไฟล์บน GitHub
+- GitHub Pages เป็น public hosting: ไฟล์เกมที่อัปโหลดจะเข้าถึงได้โดยสาธารณะ แม้ยังไม่อนุมัติในหน้าเว็บ ดังนั้นอย่าอัปโหลดข้อมูลส่วนบุคคลหรือไฟล์ที่ต้องเก็บเป็นความลับ
+- ตรวจสอบ HTML/JavaScript ก่อนอนุมัติ เพราะเกมอาจเรียกใช้กล้อง ไมโครโฟน หรือบริการภายนอก
+- Firestore Spark มีโควตาฟรีและข้อจำกัดตามแผน ควรตรวจสอบ Usage ใน Firebase Console
+
+ความปลอดภัย
+- อย่าแชร์รหัสผ่าน, OTP หรือ Service Account key
+- Firebase config เป็นค่าระบุโปรเจกต์ฝั่งเว็บ ไม่ใช่รหัสผ่าน แต่ต้องใช้ Firestore Rules จำกัดสิทธิ์
+- Admin จำกัดด้วย UID ที่กำหนดใน config และ Rules

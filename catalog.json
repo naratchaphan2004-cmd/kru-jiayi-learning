@@ -1,0 +1,164 @@
+[
+  {
+    "id": "orange-bike",
+    "title": "ปั่นจักรยานโยนส้ม",
+    "topic": "คำตรงข้ามภาษาจีน ป.4",
+    "category": "คำศัพท์",
+    "file": "games/orange-bike.html",
+    "emoji": "🍊",
+    "description": "ฝึกคำตรงข้ามผ่านภารกิจเกม พร้อมคำศัพท์และพินอิน"
+  },
+  {
+    "id": "hui-buhui",
+    "title": "会 / 不会 ฝึกประโยค",
+    "topic": "ไวยากรณ์ภาษาจีน",
+    "category": "ไวยากรณ์",
+    "file": "games/hui-buhui.html",
+    "emoji": "💬",
+    "description": "ฝึกใช้ 会 และ 不会 ในประโยค"
+  },
+  {
+    "id": "hobby-world",
+    "title": "Hobby World 3D",
+    "topic": "งานอดิเรก",
+    "category": "คำศัพท์",
+    "file": "games/hobby-world.html",
+    "emoji": "🌍",
+    "description": "สำรวจโลก 3 มิติและเรียนรู้คำศัพท์เกี่ยวกับงานอดิเรก"
+  },
+  {
+    "id": "airport",
+    "title": "เกมสนามบินพางง",
+    "topic": "การเดินทางและบทสนทนา",
+    "category": "สถานการณ์",
+    "file": "games/airport.html",
+    "emoji": "✈️",
+    "description": "ฝึกภาษาจีนจากสถานการณ์ในสนามบิน"
+  },
+  {
+    "id": "guess-place",
+    "title": "猜猜这是哪里？",
+    "topic": "ทายสถานที่",
+    "category": "คำศัพท์",
+    "file": "games/guess-place.html",
+    "emoji": "🕵️",
+    "description": "เปิดแผ่นป้ายและทายชื่อสถานที่เป็นภาษาจีน"
+  },
+  {
+    "id": "vehicles-cards",
+    "title": "ยานพาหนะภาษาจีน",
+    "topic": "交通工具",
+    "category": "คำศัพท์",
+    "file": "games/vehicles-cards.html",
+    "emoji": "🚌",
+    "description": "เรียนรู้คำศัพท์ยานพาหนะผ่านบัตรภาพ"
+  },
+  {
+    "id": "season-magic",
+    "title": "ศึกมนตราแห่งฤดูกาล",
+    "topic": "ฤดูกาลและสภาพอากาศ",
+    "category": "คำศัพท์",
+    "file": "games/season-magic.html",
+    "emoji": "🪄",
+    "description": "ภารกิจคำศัพท์เกี่ยวกับฤดูกาล (เก็บเวอร์ชันที่ปรับหน้าจอแล้ว)"
+  },
+  {
+    "id": "calendar-mission",
+    "title": "ภารกิจทวงคืนปฏิทินวิเศษ",
+    "topic": "วันในภาษาจีน 星期",
+    "category": "คำศัพท์",
+    "file": "games/calendar-mission.html",
+    "emoji": "📅",
+    "description": "ผจญภัยผ่านภารกิจฝึกวันในสัปดาห์"
+  },
+  {
+    "id": "weekday-motion",
+    "title": "เกมเรียนรู้วัน 星期 Motion",
+    "topic": "วันในภาษาจีน",
+    "category": "เกมเคลื่อนไหว",
+    "file": "games/weekday-motion.html",
+    "emoji": "🐼",
+    "description": "ฝึกวันในสัปดาห์ผ่านการโต้ตอบด้วยการเคลื่อนไหว"
+  },
+  {
+    "id": "adjective-tower",
+    "title": "หอคอยคำคุณศัพท์จีน 3 มิติ",
+    "topic": "คำคุณศัพท์ ระดับ ป.2",
+    "category": "คำศัพท์",
+    "file": "games/adjective-tower.html",
+    "emoji": "🏰",
+    "description": "สร้างหอคอยพร้อมฝึกคำคุณศัพท์ภาษาจีน"
+  },
+  {
+    "id": "pinyin-traffic",
+    "title": "ไฟจราจรพินอิน",
+    "topic": "พินอิน บทที่ 8",
+    "category": "การออกเสียง",
+    "file": "games/pinyin-traffic.html",
+    "emoji": "🚦",
+    "description": "ฝึกอ่านและแยกแยะเสียงพินอิน"
+  },
+  {
+    "id": "krathong-antonyms",
+    "title": "กระทงล่องน้ำ บทที่ 9",
+    "topic": "คำศัพท์และประโยคบทที่ 9",
+    "category": "คำศัพท์",
+    "file": "games/krathong-antonyms.html",
+    "emoji": "🏮",
+    "description": "เกมเรียนรู้ภาษาจีนในธีมกระทงลอยน้ำ"
+  },
+  {
+    "id": "ri-ri-adjectives",
+    "title": "รีรีข้าวสาร คำคุณศัพท์",
+    "topic": "คำคุณศัพท์ภาษาจีน ป.2",
+    "category": "คำศัพท์",
+    "file": "games/ri-ri-adjectives.html",
+    "emoji": "🎵",
+    "description": "เรียนรู้คำคุณศัพท์ผ่านเกมรีรีข้าวสาร"
+  },
+  {
+    "id": "beautiful-krathong",
+    "title": "美丽的水灯 My Beautiful Krathong",
+    "topic": "เทศกาลและคำศัพท์ภาษาจีน",
+    "category": "เทศกาล",
+    "file": "games/beautiful-krathong.html",
+    "emoji": "🪷",
+    "description": "เกมภาษาจีนธีมกระทง พร้อมภาพและกิจกรรมประกอบ"
+  },
+  {
+    "id": "adjective-domino",
+    "title": "โดมิโนคำคุณศัพท์ 3 มิติ",
+    "topic": "คำคุณศัพท์และการเรียงประโยค",
+    "category": "ไวยากรณ์",
+    "file": "games/adjective-domino.html",
+    "emoji": "🁢",
+    "description": "ต่อโดมิโนคำศัพท์ให้เรียงเป็นประโยคที่ถูกต้อง"
+  },
+  {
+    "id": "asean-currency",
+    "title": "ASEAN Currency",
+    "topic": "สกุลเงินอาเซียนภาษาจีน",
+    "category": "อาเซียน",
+    "file": "games/asean-currency.html",
+    "emoji": "💱",
+    "description": "เรียนรู้ชื่อสกุลเงินอาเซียน พร้อมแฟลชการ์ดและมินิเกม"
+  },
+  {
+    "id": "hsk2",
+    "title": "HSK 2 แฟลชการ์ดและแบบฝึกหัด",
+    "topic": "คำศัพท์ HSK 2",
+    "category": "HSK",
+    "file": "games/hsk2.html",
+    "emoji": "📘",
+    "description": "แฟลชการ์ด แบบฝึกหัด และฝึกเขียนคำศัพท์ HSK 2"
+  },
+  {
+    "id": "wheel-compliment",
+    "title": "วงล้อหรรษา: ชมใครดีนะ?",
+    "topic": "โครงสร้างประโยค 真 / 很",
+    "category": "ไวยากรณ์",
+    "file": "games/wheel-compliment.html",
+    "emoji": "🎡",
+    "description": "สุ่มสมาชิกครอบครัว คำเชื่อม และคำชมเพื่อแต่งประโยค"
+  }
+]
