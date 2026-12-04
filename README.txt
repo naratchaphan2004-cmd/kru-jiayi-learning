@@ -1,14 +1,14 @@
-Kru Jiayi Learning — Free Firebase Spark Edition
+Kru Jiayi Learning Website
 
-ใช้ Google Sites เป็นหน้าเว็บหลักได้ โดยนำ URL ของ index.html จาก GitHub Pages ไป Embed ใน Google Sites
+วิธีใช้งาน
+1. แตกไฟล์ ZIP นี้ลงในคอมพิวเตอร์
+2. เปิดโฟลเดอร์ Kru_Jiayi_Learning_Website
+3. ดับเบิลคลิก index.html เพื่อเปิดหน้าเว็บไซต์
+4. เลือกเกมเพื่อเปิดในแท็บใหม่
 
-ไฟล์สำคัญ:
-- index.html: หน้ารวมนักเรียน
-- admin.html / admin.js: หลังบ้านครู (Google Login, ส่งลิงก์เกมเข้าคิว, อนุมัติ/ไม่อนุมัติ)
-- firebase-config.js: ใส่ Firebase Web config และ UID ผู้ดูแล
-- firestore.rules: กฎฐานข้อมูล (ต้องใส่ UID ผู้ดูแลก่อน Publish)
-- games/: เกม HTML ที่รวมไว้
-- worksheets/: ใบงาน
-- SETUP_FIREBASE_TH.txt: คู่มือติดตั้งทีละขั้น
-
-ไม่ใช้ Firebase Storage และไม่มีการอัปโหลดไฟล์เกมจากหน้า Admin โดยตรง: โฮสต์ HTML บน GitHub Pages ก่อน แล้วจึงนำ URL มาเพิ่มใน Admin.
+หมายเหตุ
+- เกมแต่ละเกมเป็นไฟล์ HTML ต้นฉบับที่แยกเก็บไว้ในโฟลเดอร์ games
+- บางเกมเรียกใช้ฟอนต์ ไลบรารี เสียง หรือรูปภาพจากอินเทอร์เน็ต จึงควรเชื่อมต่ออินเทอร์เน็ตขณะเล่น
+- ไฟล์ฤดูกาลซ้ำถูกคัดออก โดยเก็บ code_artifact.html ซึ่งเป็นเวอร์ชันที่ปรับหน้าจอแล้ว
+- ใบงานถูกแยกไว้ในโฟลเดอร์ worksheets
+- เว็บไซต์นี้เป็นแพ็กเกจเว็บพร้อมเปิดใช้งานในเครื่อง ยังไม่ได้เผยแพร่เป็น URL สาธารณะ
