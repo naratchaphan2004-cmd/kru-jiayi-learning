@@ -1,19 +1,18 @@
-rules_version = '2';
+rules_version = '2;
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
+    function isTeacher() {
       return request.auth != null
-        && request.auth.uid == "ใส่-UID-คุณครู-ที่นี่"
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email == "krujiayi@krujiayi-learning.com";
     }
     match /games/{gameId} {
-      allow read: if (resource.data.status == "approved") || isAdmin();
-      allow create: if isAdmin()
+      allow read: if resource.data.status == "approved" || isTeacher();
+      allow create: if isTeacher()
         && request.resource.data.status == "pending"
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.publicUrl is string
         && request.resource.data.publicUrl.matches('https://.*');
-      allow update, delete: if isAdmin();
+      allow update, delete: if isTeacher();
     }
   }
 }

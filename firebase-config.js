@@ -1,11 +1,14 @@
-// ใส่ค่าจาก Firebase Console > Project settings > Your apps > Web app (ไม่ต้องเปิด Firebase Storage)
-// adminUid: หลังเข้าสู่ระบบ Google ครั้งแรก ให้คัดลอก UID จากหน้าหลังบ้านมาใส่ตรงนี้
+// Kru Jiayi Learning — Firebase web configuration
+// Copy the exact apiKey from Firebase Console > Project settings > Your apps.
+// No Firebase Storage is used by this version.
 export const firebaseConfig = {
-  apiKey: "ใส่-apiKey",
-  authDomain: "ใส่-project-id.firebaseapp.com",
-  projectId: "ใส่-project-id",
-  storageBucket: "ใส่-project-id.firebasestorage.app",
-  messagingSenderId: "ใส่-sender-id",
-  appId: "ใส่-app-id"
+  apiKey: "PASTE_API_KEY_FROM_FIREBASE_CONSOLE",
+  authDomain: "kru-jiayi-learning.firebaseapp.com",
+  projectId: "kru-jiayi-learning",
+  messagingSenderId: "186369909239",
+  appId: "1:186369909239:web:dcc641a98f41792ee40ef2"
 };
-export const adminUid = "ใส่-UID-คุณครู-ที่นี่";
+
+// Fixed username mapped internally to a Firebase Email/Password account.
+export const teacherUsername = "krujiayi";
+export const teacherAuthEmail = "krujiayi@krujiayi-learning.com";
