@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>รีรีข้าวสาร — คำคุณศัพท์ภาษาจีน ป.2</title>
+  <!-- Google Fonts: Mali 700 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@700&display=swap" rel="stylesheet">
+  <!-- Three.js r128 Global -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: linear-gradient(#b9e0ff, #fff1f7 46%, #d9f5c9 46%);
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      color: #46356e;
+    }
+
+    /* 3D Canvas หลัก */
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      display: block;
+    }
+
+    /* สไตล์เม็ดยาร่วม */
+    .pill {
+      background: #fffaf0eb;
+      border: 2.5px solid #e0d4f5;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #46356e;
+      text-align: center;
+      padding: 8px 18px;
+      line-height: 1.5;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      box-shadow: 0 6px 18px rgba(70, 53, 110, 0.12);
+    }
+
+    /* ปุ่มลำโพง (#say) และปุ่มวิธีเล่น (#help) */
+    #say, #help {
+      position: fixed;
+      top: 10px;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      font-size: 30px;
+      line-height: 60px;
+      text-align: center;
+      z-index: 25;
+      touch-action: none;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.15s ease;
+      box-shadow: 0 5px 14px rgba(70, 53, 110, 0.16);
+    }
+
+    #say:active, #help:active {
+      transform: scale(0.92);
+    }
+
+    #say {
+      left: 10px;
+      background: #ffffffeb;
+      border: 3px solid #cfc3f0;
+      color: #46356e;
+      display: none;
+    }
+
+    #help {
+      right: 10px;
+      background: #b79cff;
+      border: 3px solid #9d7ef5;
+      color: #ffffff;
+      display: block;
+    }
+
+    /* ป้ายบอกจำนวนด่าน (#stage) อยู่กึ่งกลางระหว่างปุ่มซ้าย-ขวา */
+    #stage {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 168px);
+      z-index: 25;
+      font-size: clamp(13px, 3.6vw, 18px);
+      padding: 6px 14px;
+      line-height: 1.4;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* ป้ายข้อความด้านบน (#cap) */
+    #cap {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(92vw, 560px);
+      z-index: 60;
+      font-size: clamp(17px, 4.6vw, 26px);
+      white-space: normal;
+      line-height: 1.5;
+      pointer-events: none;
+      display: none;
+    }
+
+    #cap.same {
+      border-color: #7a6fe0;
+      color: #7a6fe0;
+    }
+
+    /* ตัวเลขนับ 1 2 3 (#num) */
+    #num {
+      position: fixed;
+      top: 20vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      color: #ffffff;
+      -webkit-text-stroke: 10px #46356e;
+      paint-order: stroke fill;
+      font-size: clamp(90px, 24vmin, 170px);
+      line-height: 1.2;
+      pointer-events: none;
+      display: none;
+      text-align: center;
+    }
+
+    /* ป้ายวงกลมแสดงคำเฉลยคู่ (#bdg) */
+    #bdg {
+      position: fixed;
+      min-width: 84px;
+      height: 84px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #fffaf0eb;
+      border: 3px solid #e0d4f5;
+      color: #46356e;
+      font-size: 34px;
+      line-height: 78px;
+      text-align: center;
+      z-index: 30;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(70, 53, 110, 0.18);
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* การ์ดวิธีเล่น (#howto) */
+    #howto {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: #2b244073;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      overflow-y: auto;
+      padding: 16px;
+      pointer-events: auto;
+    }
+
+    .card {
+      margin: auto;
+      width: min(92vw, 28rem);
+      max-width: 92vw;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 18px 44px rgba(43, 36, 64, 0.28);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .howto-title {
+      margin: 0 0 8px 0;
+      font-size: clamp(24px, 6vw, 30px);
+      color: #2b2440;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    #hear {
+      display: none;
+      margin: 0 auto 14px auto;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: #f4efff;
+      border: 2px solid #cfc3f0;
+      color: #46356e;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    #hear:active {
+      transform: scale(0.95);
+    }
+
+    .howto-goal {
+      margin: 0 0 14px 0;
+      font-size: clamp(16px, 4.2vw, 19px);
+      color: #dd7f00;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .howto-steps {
+      display: block;
+      margin: 0 0 14px 0;
+    }
+
+    .step-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #fff8ed;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: clamp(15px, 3.9vw, 17px);
+      color: #46356e;
+      line-height: 1.5;
+      min-width: 0;
+    }
+
+    .step-bar:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-ico {
+      font-size: 22px;
+      line-height: 1.4;
+      flex: 0 0 auto;
+    }
+
+    .step-txt {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .howto-tip {
+      margin: 0 0 18px 0;
+      font-size: clamp(14px, 3.6vw, 16px);
+      color: #6b6480;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ปุ่มหลักในการ์ด */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 18px;
+      background: #ff9f1c;
+      border: none;
+      border-bottom: 4px solid #dd7f00;
+      border-radius: 999px;
+      color: #ffffff;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      font-size: clamp(19px, 5vw, 22px);
+      line-height: 1.5;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    #btnResume {
+      display: none;
+    }
+
+    /* การ์ดจบเกม (#end) */
+    #end {
+      position: fixed;
+      bottom: 16vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(88vw, 420px);
+      z-index: 50;
+      display: none;
+      pointer-events: auto;
+    }
+
+    #end .card {
+      width: 100%;
+      text-align: center;
+      padding: 22px 24px;
+    }
+
+    .end-title {
+      margin: 0 0 6px 0;
+      font-size: clamp(26px, 7vw, 34px);
+      color: #2b2440;
+      line-height: 1.5;
+    }
+
+    .end-sub {
+      margin: 0 0 18px 0;
+      font-size: clamp(16px, 4.4vw, 20px);
+      color: #7a6f96;
+      line-height: 1.5;
+    }
+
+    /* วงคลื่นเวลาแตะ (Ripple) */
+    .ripple {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 4px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      z-index: 40;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 1;
+      transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+    }
+
+    /* เอฟเฟกต์ดาวกระจาย (Burst) */
+    .burst-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      font-size: 26px;
+      line-height: 1;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 1;
+      transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.9s ease-out;
+    }
+
+    /* ฝนอีโมจิตอนจบ (FINALE) */
+    .rain-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      line-height: 1;
+      top: -60px;
+      transition: transform 4s linear, opacity 4s linear;
+    }
+  </style>
+</head>
+<body>
+  <!-- ปุ่มฟังซ้ำและปุ่มวิธีเล่น -->
+  <div id="say" role="button" aria-label="ฟังอีกครั้ง">🔊</div>
+  <div id="stage" class="pill"></div>
+  <div id="help" role="button" aria-label="วิธีเล่น">❔</div>
+
+  <!-- ป้ายข้อความด้านบน, ตัวเลขนับ 1 2 3, ป้ายเฉลยคู่ -->
+  <div id="cap" class="pill"></div>
+  <div id="num"></div>
+  <div id="bdg"></div>
+
+  <!-- การ์ดวิธีเล่น (เปิดเป็นจอแรก) -->
+  <div id="howto">
+    <div class="card">
+      <h1 class="howto-title">วิธีเล่น</h1>
+      <button id="hear" type="button">🔊 ฟัง</button>
+      <p class="howto-goal">🎯 เล่นครบ 8 ด่าน (6 คำหลัก + 2 คำเสริม) หาเพื่อนคำคุณศัพท์จีนที่ไม่เข้าพวก!</p>
+      <div class="howto-steps">
+        <div class="step-bar">
+          <span class="step-ico">👀</span>
+          <span class="step-txt">ดูคำศัพท์จีน พินอิน หรือคำแปลของเพื่อน 3 คน แล้วอ่านตามดัง ๆ</span>
+        </div>
+        <div class="step-bar">
+          <span class="step-ico">🧩</span>
+          <span class="step-txt">สองคนเป็นคู่คำคุณศัพท์ที่เข้าพวกกัน อีกคนไม่เหมือน</span>
+        </div>
+        <div class="step-bar">
+          <span class="step-ico">👆</span>
+          <span class="step-txt">แตะคนที่ไม่เหมือน นับ 1 2 3 กอด!</span>
+        </div>
+      </div>
+      <p class="howto-tip">💡 ครูช่วยอ่านคำศัพท์จีนบทที่ 8 ช้า ๆ ทีละคำนะ</p>
+      <button id="btnStart" class="btn-primary" type="button">เริ่มเล่น! 🚀</button>
+      <button id="btnResume" class="btn-primary" type="button">เข้าใจแล้ว! 👍</button>
+    </div>
+  </div>
+
+  <!-- การ์ดจบเกม -->
+  <div id="end">
+    <div class="card">
+      <div class="end-title">เก่งมาก! 🎉</div>
+      <div class="end-sub">ช่วยกันเล่นคำคุณศัพท์จีนจนครบแล้ว 👏</div>
+      <button id="btnAgain" class="btn-primary" type="button">เล่นอีกครั้ง 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. ค่าคงที่และเนื้อหาวิชา: ภาษาจีน ป.2 — คำคุณศัพท์จากไฟล์เรียน (บทที่ 8)
+    // =========================================================================
+    const FONT = "'Mali', sans-serif";
+    const CHANT = 'รีรีข้าวสาร สองทะนานข้าวเปลือก';
+    const TOTAL_ROUNDS = 8;
+
+    const TOPIC = {
+      ask: 'ใครความหมายไม่เหมือน?',
+      hint: 'ดูคำศัพท์จีนอีกทีนะ',
+      same: 'คู่นี้เข้าพวกกันนะ!'
+    };
+
+    // รายการโจทย์คำคุณศัพท์ครบทั้ง 6 คำหลัก + 2 คำเสริม จากบทที่ 8 (马丁，你真棒！)
+    // แต่ละคำมี 2 รูปแบบ (คู่จีน–พินอิน และ คู่จีน/พินอิน–ความหมายไทย) เพื่อให้เห็นภาษาจีนเยอะ ๆ
+    const TRAYS = [
+      // 1. 可爱 (คำหลัก)
+      {
+        word: '可爱', group: 'คำหลัก', key: '可爱', keyZh: '可爱', keyRead: 'เข่ออ้าย',
+        a: { say: '可爱', zh: '可爱', read: 'เข่ออ้าย', emoji: '🥰' },
+        b: { say: "kě'ài", zh: '可爱', read: 'เข่ออ้าย', emoji: '🐱' },
+        odd: { say: '酷', zh: '酷', read: 'คู่', emoji: '😎' },
+        tie: 'คือ 可爱 (น่ารัก) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '可爱', group: 'คำหลัก', key: '可爱', keyZh: '可爱', keyRead: 'เข่ออ้าย',
+        a: { say: '可爱', zh: '可爱', read: 'เข่ออ้าย', emoji: '🥰' },
+        b: { say: 'น่ารัก', emoji: '🐱' },
+        odd: { say: '漂亮', zh: '漂亮', read: 'เพี่ยวเลี่ยง', emoji: '🌸' },
+        tie: 'แปลว่า น่ารัก เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 2. 聪明 (คำหลัก)
+      {
+        word: '聪明', group: 'คำหลัก', key: '聪明', keyZh: '聪明', keyRead: 'ชงหมิง',
+        a: { say: '聪明', zh: '聪明', read: 'ชงหมิง', emoji: '💡' },
+        b: { say: 'cōngming', zh: '聪明', read: 'ชงหมิง', emoji: '🧠' },
+        odd: { say: '漂亮', zh: '漂亮', read: 'เพี่ยวเลี่ยง', emoji: '🌸' },
+        tie: 'คือ 聪明 (ฉลาด) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '聪明', group: 'คำหลัก', key: '聪明', keyZh: '聪明', keyRead: 'ชงหมิง',
+        a: { say: '聪明', zh: '聪明', read: 'ชงหมิง', emoji: '💡' },
+        b: { say: 'ฉลาด', emoji: '🧠' },
+        odd: { say: '帅', zh: '帅', read: 'ซ่วย', emoji: '🕺' },
+        tie: 'แปลว่า ฉลาด เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 3. 漂亮 (คำหลัก)
+      {
+        word: '漂亮', group: 'คำหลัก', key: '漂亮', keyZh: '漂亮', keyRead: 'เพี่ยวเลี่ยง',
+        a: { say: '漂亮', zh: '漂亮', read: 'เพี่ยวเลี่ยง', emoji: '🌸' },
+        b: { say: 'piàoliang', zh: '漂亮', read: 'เพี่ยวเลี่ยง', emoji: '👗' },
+        odd: { say: '帅', zh: '帅', read: 'ซ่วย', emoji: '🕺' },
+        tie: 'คือ 漂亮 (สวย) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '漂亮', group: 'คำหลัก', key: '漂亮', keyZh: '漂亮', keyRead: 'เพี่ยวเลี่ยง',
+        a: { say: '漂亮', zh: '漂亮', read: 'เพี่ยวเลี่ยง', emoji: '🌸' },
+        b: { say: 'สวย', emoji: '👗' },
+        odd: { say: '聪明', zh: '聪明', read: 'ชงหมิง', emoji: '🧠' },
+        tie: 'แปลว่า สวย เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 4. 帅 (คำหลัก)
+      {
+        word: '帅', group: 'คำหลัก', key: '帅', keyZh: '帅', keyRead: 'ซ่วย',
+        a: { say: '帅', zh: '帅', read: 'ซ่วย', emoji: '🕺' },
+        b: { say: 'shuài', zh: '帅', read: 'ซ่วย', emoji: '👔' },
+        odd: { say: '棒', zh: '棒', read: 'ป้าง', emoji: '🏆' },
+        tie: 'คือ 帅 (หล่อ) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '帅', group: 'คำหลัก', key: '帅', keyZh: '帅', keyRead: 'ซ่วย',
+        a: { say: 'shuài', zh: '帅', read: 'ซ่วย', emoji: '🕺' },
+        b: { say: 'หล่อ', emoji: '👔' },
+        odd: { say: 'kù', zh: '酷', read: 'คู่', emoji: '😎' },
+        tie: 'แปลว่า หล่อ เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 5. 酷 (คำหลัก)
+      {
+        word: '酷', group: 'คำหลัก', key: '酷', keyZh: '酷', keyRead: 'คู่',
+        a: { say: '酷', zh: '酷', read: 'คู่', emoji: '😎' },
+        b: { say: 'kù', zh: '酷', read: 'คู่', emoji: '🛹' },
+        odd: { say: '可爱', zh: '可爱', read: 'เข่ออ้าย', emoji: '🥰' },
+        tie: 'คือ 酷 (เท่) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '酷', group: 'คำหลัก', key: '酷', keyZh: '酷', keyRead: 'คู่',
+        a: { say: '酷', zh: '酷', read: 'คู่', emoji: '😎' },
+        b: { say: 'เท่', emoji: '🛹' },
+        odd: { say: '棒', zh: '棒', read: 'ป้าง', emoji: '👍' },
+        tie: 'แปลว่า เท่ เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 6. 棒 (คำหลัก)
+      {
+        word: '棒', group: 'คำหลัก', key: '棒', keyZh: '棒', keyRead: 'ป้าง',
+        a: { say: '棒', zh: '棒', read: 'ป้าง', emoji: '👍' },
+        b: { say: 'bàng', zh: '棒', read: 'ป้าง', emoji: '🏆' },
+        odd: { say: '聪明', zh: '聪明', read: 'ชงหมิง', emoji: '💡' },
+        tie: 'คือ 棒 (เก่ง) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '棒', group: 'คำหลัก', key: '棒', keyZh: '棒', keyRead: 'ป้าง',
+        a: { say: 'bàng', zh: '棒', read: 'ป้าง', emoji: '👍' },
+        b: { say: 'เก่ง', emoji: '🏆' },
+        odd: { say: 'cōngming', zh: '聪明', read: 'ชงหมิง', emoji: '💡' },
+        tie: 'แปลว่า เก่ง เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 7. 厉害 (คำเสริม)
+      {
+        word: '厉害', group: 'คำเสริม', key: '厉害', keyZh: '厉害', keyRead: 'ลี่ไห่',
+        a: { say: '厉害', zh: '厉害', read: 'ลี่ไห่', emoji: '🥇' },
+        b: { say: 'lìhai', zh: '厉害', read: 'ลี่ไห่', emoji: '🏅' },
+        odd: { say: '不错', zh: '不错', read: 'ปู๋ชั่ว', emoji: '👌' },
+        tie: 'คือ 厉害 (เก่งมาก) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '厉害', group: 'คำเสริม', key: '厉害', keyZh: '厉害', keyRead: 'ลี่ไห่',
+        a: { say: '厉害', zh: '厉害', read: 'ลี่ไห่', emoji: '🥇' },
+        b: { say: 'เก่งมาก', emoji: '🏅' },
+        odd: { say: '不错', zh: '不错', read: 'ปู๋ชั่ว', emoji: '👌' },
+        tie: 'แปลว่า เก่งมาก เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      },
+
+      // 8. 不错 (คำเสริม)
+      {
+        word: '不错', group: 'คำเสริม', key: '不错', keyZh: '不错', keyRead: 'ปู๋ชั่ว',
+        a: { say: '不错', zh: '不错', read: 'ปู๋ชั่ว', emoji: '👌' },
+        b: { say: 'búcuò', zh: '不错', read: 'ปู๋ชั่ว', emoji: '🙂' },
+        odd: { say: '厉害', zh: '厉害', read: 'ลี่ไห่', emoji: '🥇' },
+        tie: 'คือ 不错 (ไม่แย่) เหมือนกัน',
+        ask: 'ใครไม่ใช่คู่จีน-พินอิน?'
+      },
+      {
+        word: '不错', group: 'คำเสริม', key: '不错', keyZh: '不错', keyRead: 'ปู๋ชั่ว',
+        a: { say: '不错', zh: '不错', read: 'ปู๋ชั่ว', emoji: '👌' },
+        b: { say: 'ไม่แย่', emoji: '🙂' },
+        odd: { say: '厉害', zh: '厉害', read: 'ลี่ไห่', emoji: '🥇' },
+        tie: 'แปลว่า ไม่แย่ เหมือนกัน',
+        ask: 'ใครความหมายไม่เหมือน?'
+      }
+    ];
+
+    // =========================================================================
+    // 2. ตัวแปรสถานะเกมและ Three.js ระดับบนสุด
+    // =========================================================================
+    let gameState = 'HOWTO';
+    let pausedFrom = 'HOWTO';
+    let phaseT = 0;
+    let phasePrev = 0;
+    let clock = 0;
+    let round = 0;
+    let lockT = 0;
+    let idleT = 0;
+    let seqT = 0;
+    let plan = [];
+    let ch = -1;
+    let hintAt = 7;
+    let prevOdd = -1;
+    let isProcessingAnswer = false;
+    let eliminated = [false, false, false];
+    let seq = [];
+    let F = [];
+
+    // ตัวแปรเสริมของเอฟเฟกต์และการแตะ
+    let popT = [-1, -1, -1];
+    let bdgPopT = -1;
+    let rainAcc = 0;
+    let hintJumpT = -1;
+    let activeId = null;
+    let activeAt = 0;
+    let lastT = 0;
+    let ZE = 11;
+    let SP = 2.2;
+    let sceneReady = false;
+
+    // อ้างอิง DOM
+    const elSay = document.getElementById('say');
+    const elStage = document.getElementById('stage');
+    const elHelp = document.getElementById('help');
+    const elCap = document.getElementById('cap');
+    const elNum = document.getElementById('num');
+    const elBdg = document.getElementById('bdg');
+    const elHowto = document.getElementById('howto');
+    const elHear = document.getElementById('hear');
+    const elBtnStart = document.getElementById('btnStart');
+    const elBtnResume = document.getElementById('btnResume');
+    const elEnd = document.getElementById('end');
+    const elBtnAgain = document.getElementById('btnAgain');
+
+    // อ้างอิง Three.js ระดับบนสุด (ไม่ใช้ background/fog/แสง)
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // วัตถุฉากหลัก
+    let ARCH = null;
+    let RAINBOW = null;
+    let keeperL = null;
+    let keeperR = null;
+    let bands = [];
+    const BAND_COLORS = [
+      0xff7a8a, 0xff9e6d, 0xffc75f, 0xffe66d,
+      0x9be58a, 0x6fdcbf, 0x7cc8ff, 0xb59cff
+    ];
+
+    // =========================================================================
+    // 3. ฟังก์ชันคณิตศาสตร์และตัวช่วยพื้นฐาน
+    // =========================================================================
+    function ci(i, n) {
+      return Number.isFinite(i) ? Math.max(0, Math.min(n - 1, Math.floor(i))) : 0;
+    }
+
+    function lerp(a, b, u) {
+      return a + (b - a) * u;
+    }
+
+    function clamp01(u) {
+      return Math.max(0, Math.min(1, u));
+    }
+
+    function E(u) {
+      const c = clamp01(u);
+      return c * c * (3 - 2 * c);
+    }
+
+    function randInt(n) {
+      return Math.floor(Math.random() * n);
+    }
+
+    function hop(a, b, u, pk) {
+      const t = clamp01(u);
+      return new THREE.Vector3(
+        lerp(a.x, b.x, t),
+        lerp(a.y, b.y, t) + 4 * pk * t * (1 - t),
+        lerp(a.z, b.z, t)
+      );
+    }
+
+    function popScale(t) {
+      if (t < 0) return 0;
+      if (t < 0.18) {
+        return lerp(0.6, 1.15, E(t / 0.18));
+      }
+      if (t < 0.3) {
+        return lerp(1.15, 1.0, E((t - 0.18) / 0.12));
+      }
+      return 1;
+    }
+
+    // วาดสี่เหลี่ยมมุมมนด้วย arcTo (ห้ามใช้ ctx.roundRect)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 4. ระบบเสียง Web Audio และเสียงพูด (SpeechSynthesis)
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function tone(type, f0, f1, dur, gainVal, delay) {
+      try {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, now);
+        if (f1 !== f0) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
+        }
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function sfxBloop() {
+      tone('sine', 520, 520, 0.06, 0.14, 0);
+    }
+
+    function sfxThump() {
+      tone('sine', 120, 120, 0.1, 0.22, 0);
+    }
+
+    function sfxBoing() {
+      tone('triangle', 260, 130, 0.22, 0.18, 0);
+    }
+
+    function sfxChord() {
+      const notes = [523, 659, 784, 1047];
+      for (let i = 0; i < notes.length; i++) {
+        tone('sine', notes[i], notes[i], 0.26, 0.12, i * 0.075);
+      }
+    }
+
+    // ตรวจหาเสียงพูดภาษาไทย (THV) และเสียงภาษาจีน (ZHV)
+    let THV = null;
+    let ZHV = null;
+    let uttPool = [];
+    let voiceChecks = 0;
+
+    // ให้คะแนนเสียงเพื่อเลือกเสียงที่นุ่มนวลและฟังธรรมชาติที่สุดในเครื่องผู้ใช้
+    function scoreVoice(v, isZh) {
+      const name = String(v.name || '').toLowerCase();
+      const lg = String(v.lang || '').replace(/_/g, '-').toLowerCase();
+      let s = 0;
+      if (isZh) {
+        if (lg === 'zh-cn' || lg === 'zh-hans-cn') s += 40;
+        else if (lg.indexOf('zh') === 0) s += 15;
+        if (/xiaoxiao|xiaoyi|yunxi|tingting|meijia|google|natural|online|enhanced|premium/.test(name)) s += 30;
+      } else {
+        if (lg === 'th-th') s += 40;
+        else if (lg.indexOf('th') === 0) s += 15;
+        if (/premwadee|niwat|kanya|google|natural|online|enhanced|premium/.test(name)) s += 30;
+      }
+      // ให้ความสำคัญเสียงในเครื่องเพื่อลดอาการหน่วงจนเสียงซ้อนข้ามจังหวะ
+      if (v.localService === true) s += 10;
+      return s;
+    }
+
+    function detectVoices() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const list = window.speechSynthesis.getVoices() || [];
+        let bestTh = null;
+        let bestThScore = -1;
+        let bestZh = null;
+        let bestZhScore = -1;
+
+        for (let i = 0; i < list.length; i++) {
+          const v = list[i];
+          const lg = String(v.lang || '').replace(/_/g, '-').toLowerCase();
+          if (lg.indexOf('th') === 0) {
+            const sc = scoreVoice(v, false);
+            if (sc > bestThScore) {
+              bestThScore = sc;
+              bestTh = v;
+            }
+          }
+          if (lg.indexOf('zh') === 0) {
+            const sc = scoreVoice(v, true);
+            if (sc > bestZhScore) {
+              bestZhScore = sc;
+              bestZh = v;
+            }
+          }
+        }
+
+        THV = bestTh;
+        ZHV = bestZh;
+
+        if (THV || ZHV) {
+          elSay.style.display = 'block';
+        } else {
+          elSay.style.display = 'none';
+        }
+        // ปิดปุ่มอ่านคำอธิบายในการ์ดวิธีเล่น (ไม่พูดคำอธิบาย)
+        elHear.style.display = 'none';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    detectVoices();
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = detectVoices;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    const voiceTimer = setInterval(function () {
+      voiceChecks++;
+      detectVoices();
+      if (THV || voiceChecks >= 8) {
+        clearInterval(voiceTimer);
+      }
+    }, 250);
+
+    // แปลงข้อมูลเพื่อน 1 ช่องเป็นท่อนเสียงที่ชัดเจน (ใช้เสียงจีนถ้ามี ไม่งั้นใช้คำอ่านไทย)
+    function slotSpeechChunk(rec) {
+      if (!rec) return { text: '', lang: 'th' };
+      if (rec.zh && ZHV) {
+        return { text: rec.zh, lang: 'zh' };
+      }
+      if (rec.read) {
+        return { text: rec.read, lang: 'th' };
+      }
+      return { text: String(rec.say || ''), lang: 'th' };
+    }
+
+    // พูด 1 ท่อนหรือหลายท่อนต่อเนื่อง (รองรับทั้ง string และ array ของ {text, lang})
+    function speak(payload, cancel) {
+      if (!THV && !ZHV) return;
+      try {
+        if (cancel) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          uttPool = [];
+        }
+        if (!payload) return;
+
+        let chunks = [];
+        if (Array.isArray(payload)) {
+          chunks = payload;
+        } else if (typeof payload === 'object' && payload.text !== undefined) {
+          chunks = [payload];
+        } else {
+          const raw = String(payload || '').trim();
+          if (!raw) return;
+          const hasZh = /[\u4e00-\u9fff]/.test(raw);
+          const hasTh = /[\u0E00-\u0E7F]/.test(raw);
+          chunks = [{ text: raw, lang: (hasZh && !hasTh && ZHV) ? 'zh' : 'th' }];
+        }
+
+        for (let i = 0; i < chunks.length; i++) {
+          const item = chunks[i];
+          const txt = String(item && item.text ? item.text : '').trim();
+          if (!txt) continue;
+
+          const useZh = (item.lang === 'zh' && ZHV);
+          const voice = useZh ? ZHV : (THV || ZHV);
+          if (!voice) continue;
+
+          const utt = new SpeechSynthesisUtterance(txt);
+          utt.voice = voice;
+          utt.lang = voice.lang;
+          // ปรับความเร็วให้กระชับเป็นธรรมชาติ จบทันก่อนเข้าจังหวะถัดไป
+          utt.rate = useZh ? 0.9 : 0.96;
+          utt.pitch = 1.0;
+
+          utt.onend = function () {
+            const idx = uttPool.indexOf(utt);
+            if (idx >= 0) uttPool.splice(idx, 1);
+          };
+          utt.onerror = utt.onend;
+
+          uttPool.push(utt);
+          window.speechSynthesis.speak(utt);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // =========================================================================
+    // 5. ตัวช่วย UI: ป้ายข้อความ (#cap), ฉายพิกัด 3D -> 2D, Ripple, Burst, Rain
+    // =========================================================================
+    function cap(text, mode) {
+      const t = String(text || '').trim();
+      if (!t) {
+        elCap.textContent = '';
+        elCap.style.display = 'none';
+        elCap.classList.remove('same');
+        return;
+      }
+      elCap.textContent = t;
+      elCap.style.display = 'block';
+      if (mode === 'same') {
+        elCap.classList.add('same');
+      } else {
+        elCap.classList.remove('same');
+      }
+    }
+
+    function projectToScreen(v3) {
+      camera.updateMatrixWorld();
+      const p = v3.clone().project(camera);
+      return {
+        x: (p.x + 1) * 0.5 * window.innerWidth,
+        y: (1 - p.y) * 0.5 * window.innerHeight
+      };
+    }
+
+    function spawnRipple(x, y) {
+      const d = document.createElement('div');
+      d.className = 'ripple';
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      document.body.appendChild(d);
+      requestAnimationFrame(function () {
+        d.style.transform = 'translate(-50%, -50%) scale(2.8)';
+        d.style.opacity = '0';
+      });
+      setTimeout(function () {
+        if (d.parentNode) d.parentNode.removeChild(d);
+      }, 420);
+    }
+
+    let burstNodes = [];
+    function burst(v3, n) {
+      const pt = projectToScreen(v3);
+      burstAtPx(pt.x, pt.y, n);
+    }
+
+    function burstAtPx(x, y, n) {
+      const count = Math.min(n, 30);
+      for (let i = 0; i < count; i++) {
+        if (burstNodes.length >= 30) {
+          const old = burstNodes.shift();
+          if (old && old.parentNode) old.parentNode.removeChild(old);
+        }
+        const d = document.createElement('div');
+        d.className = 'burst-item';
+        d.textContent = '✨';
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        document.body.appendChild(d);
+        burstNodes.push(d);
+
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 55 + Math.random() * 85;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist - 20;
+
+        requestAnimationFrame(function () {
+          d.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) scale(1.2)';
+          d.style.opacity = '0';
+        });
+
+        setTimeout(function () {
+          if (d.parentNode) d.parentNode.removeChild(d);
+          const idx = burstNodes.indexOf(d);
+          if (idx >= 0) burstNodes.splice(idx, 1);
+        }, 920);
+      }
+    }
+
+    let rainNodes = [];
+    function clearRain() {
+      for (let i = 0; i < rainNodes.length; i++) {
+        const node = rainNodes[i];
+        if (node && node.parentNode) node.parentNode.removeChild(node);
+      }
+      rainNodes = [];
+    }
+
+    function spawnRainEmoji() {
+      if (plan.length === 0) return;
+      const pool = [];
+      for (let r = 0; r < plan.length; r++) {
+        const sl = plan[r].slots;
+        for (let i = 0; i < sl.length; i++) {
+          const em = sl[i].emoji;
+          if (em && em !== '⭐' && em !== '🌟' && em !== '✨') {
+            pool.push(em);
+          }
+        }
+      }
+      if (pool.length === 0) return;
+      if (rainNodes.length >= 40) {
+        const old = rainNodes.shift();
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+      }
+      const d = document.createElement('div');
+      d.className = 'rain-item';
+      d.textContent = pool[randInt(pool.length)];
+      const sz = 30 + randInt(17);
+      d.style.fontSize = sz + 'px';
+      d.style.left = (4 + Math.random() * 92).toFixed(1) + 'vw';
+      document.body.appendChild(d);
+      rainNodes.push(d);
+
+      const fallDist = window.innerHeight + 140;
+      const rot = (Math.random() - 0.5) * 90;
+      requestAnimationFrame(function () {
+        d.style.transform = 'translateY(' + fallDist + 'px) rotate(' + rot.toFixed(0) + 'deg)';
+        d.style.opacity = '0.85';
+      });
+
+      setTimeout(function () {
+        if (d.parentNode) d.parentNode.removeChild(d);
+        const idx = rainNodes.indexOf(d);
+        if (idx >= 0) rainNodes.splice(idx, 1);
+      }, 4050);
+    }
+
+    // =========================================================================
+    // 6. การสร้างฉาก 3 มิติ (แยกฟังก์ชันชัดเจน ห้ามชื่อซ้ำ)
+    // =========================================================================
+    function mkGround() {
+      const grp = new THREE.Group();
+      const grassGeo = new THREE.CircleGeometry(60, 48);
+      const grassMat = new THREE.MeshBasicMaterial({ color: 0xd9f5c9 });
+      const grass = new THREE.Mesh(grassGeo, grassMat);
+      grass.rotation.x = -Math.PI / 2;
+      grp.add(grass);
+
+      const sandGeo = new THREE.CircleGeometry(6, 40);
+      const sandMat = new THREE.MeshBasicMaterial({ color: 0xfbe6b8 });
+      const sand = new THREE.Mesh(sandGeo, sandMat);
+      sand.rotation.x = -Math.PI / 2;
+      sand.position.set(0, 0.02, 1);
+      grp.add(sand);
+      return grp;
+    }
+
+    function mkTree(x, z, crownColor) {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      const trunkGeo = new THREE.CylinderGeometry(0.14, 0.14, 1.5, 8);
+      const trunkMat = new THREE.MeshBasicMaterial({ color: 0xc99a6b });
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.position.y = 0.75;
+      grp.add(trunk);
+
+      const crownGeo = new THREE.SphereGeometry(1.35, 16, 12);
+      const crownMat = new THREE.MeshBasicMaterial({ color: crownColor });
+      const crown = new THREE.Mesh(crownGeo, crownMat);
+      crown.position.y = 2.7;
+      grp.add(crown);
+      return grp;
+    }
+
+    function mkKeeperFaceTex() {
+      const cvs = document.createElement('canvas');
+      cvs.width = 128;
+      cvs.height = 128;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+
+      // ตาสองข้าง
+      ctx.fillStyle = '#46356e';
+      ctx.beginPath();
+      ctx.ellipse(42, 54, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(86, 54, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ประกายตา
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(40, 50, 2.6, 0, Math.PI * 2);
+      ctx.arc(84, 50, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // แก้มชมพูอ่อน
+      ctx.fillStyle = 'rgba(255, 122, 155, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(28, 70, 9, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(100, 70, 9, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // รอยยิ้ม
+      ctx.strokeStyle = '#46356e';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(64, 68, 13, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function mkKeeper(xPos, bodyColor, sideSign) {
+      const grp = new THREE.Group();
+      grp.position.set(xPos, 0, 0);
+
+      const bodyGeo = new THREE.SphereGeometry(0.62, 20, 14);
+      const bodyMat = new THREE.MeshBasicMaterial({ color: bodyColor });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.scale.set(1, 1.15, 0.95);
+      body.position.y = 0.713;
+      grp.add(body);
+
+      const faceGeo = new THREE.PlaneGeometry(0.9, 0.9);
+      const faceMat = new THREE.MeshBasicMaterial({
+        map: mkKeeperFaceTex(),
+        transparent: true
+      });
+      const face = new THREE.Mesh(faceGeo, faceMat);
+      face.position.set(0, 0.713, 0.6);
+      grp.add(face);
+
+      // แขนข้างใน (หันเข้าหากลางซุ้ม)
+      const armPivot = new THREE.Group();
+      armPivot.position.set(sideSign * 0.5, 1.1, 0);
+      const armGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.41, 8);
+      armGeo.translate(0, -0.705, 0);
+      const armMat = new THREE.MeshBasicMaterial({ color: bodyColor });
+      const arm = new THREE.Mesh(armGeo, armMat);
+      armPivot.add(arm);
+      armPivot.rotation.z = sideSign * 2.356;
+      grp.add(armPivot);
+
+      grp.userData.armPivot = armPivot;
+      grp.userData.sideSign = sideSign;
+      return grp;
+    }
+
+    function mkRainbow() {
+      const grp = new THREE.Group();
+      grp.position.set(0, 1.43, 0);
+
+      // ฐานครีมเห็นตลอด (ครึ่งบนโค้งขึ้น ∩ อยู่แล้ว ห้ามหมุน ห้ามพลิก)
+      const baseGeo = new THREE.TorusGeometry(1.55, 0.1, 8, 40, Math.PI);
+      const baseMat = new THREE.MeshBasicMaterial({ color: 0xfff4d6 });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      grp.add(baseMesh);
+
+      bands = [];
+      const radii = [1.47, 1.39, 1.31, 1.23, 1.15, 1.07, 0.99, 0.91];
+      for (let k = 0; k < TOTAL_ROUNDS; k++) {
+        const bGeo = new THREE.TorusGeometry(radii[k], 0.036, 8, 40, Math.PI);
+        const bMat = new THREE.MeshBasicMaterial({ color: BAND_COLORS[k] });
+        const bMesh = new THREE.Mesh(bGeo, bMat);
+        bMesh.visible = false;
+        bMesh.scale.set(0.001, 1, 1);
+        grp.add(bMesh);
+        bands.push(bMesh);
+      }
+      return grp;
+    }
+
+    function mkArch() {
+      const grp = new THREE.Group();
+      grp.position.set(0, 0, -3.4);
+      keeperL = mkKeeper(-1.5, 0xff9fc2, 1);
+      keeperR = mkKeeper(1.5, 0x8fd3ff, -1);
+      RAINBOW = mkRainbow();
+      grp.add(keeperL);
+      grp.add(keeperR);
+      grp.add(RAINBOW);
+      return grp;
+    }
+
+    function setArmRot(rad) {
+      if (keeperL && keeperL.userData.armPivot) {
+        keeperL.userData.armPivot.rotation.z = rad;
+      }
+      if (keeperR && keeperR.userData.armPivot) {
+        keeperR.userData.armPivot.rotation.z = -rad;
+      }
+    }
+
+    // สร้างป้ายชื่อเพื่อน (คำนวณขนาดฟอนต์ร่วมกันทั้ง 3 คำ ห้ามตัดสระบน/วรรณยุกต์)
+    function mkPlate(own, all) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 512;
+      cvs.height = 205;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, 512, 205);
+
+      // พื้นป้ายมุมมน 40px
+      drawRoundRect(ctx, 6, 6, 500, 193, 40);
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#e6d5f5';
+      ctx.stroke();
+
+      // หาขนาดฟอนต์เดียวทั้งรอบที่ทุกคำใน all กว้าง <= 440 และ maxAsc + maxDesc <= 165
+      let fs = 110;
+      let maxAsc = 80;
+      let maxDesc = 20;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      while (fs > 24) {
+        ctx.font = '700 ' + fs + 'px ' + FONT;
+        let widest = 0;
+        let asc = 0;
+        let desc = 0;
+        for (let i = 0; i < all.length; i++) {
+          const m = ctx.measureText(String(all[i] || ''));
+          if (m.width > widest) widest = m.width;
+          const aVal = Number.isFinite(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : fs * 0.85;
+          const dVal = Number.isFinite(m.actualBoundingBoxDescent) ? m.actualBoundingBoxDescent : fs * 0.28;
+          if (aVal > asc) asc = aVal;
+          if (dVal > desc) desc = dVal;
+        }
+        maxAsc = asc;
+        maxDesc = desc;
+        if (widest <= 440 && (maxAsc + maxDesc) <= 165 && 205 >= fs * 1.6) {
+          break;
+        }
+        fs -= 2;
+      }
+
+      ctx.font = '700 ' + fs + 'px ' + FONT;
+      ctx.fillStyle = '#46356e';
+      const drawY = Math.max(20 + maxAsc, (205 - (maxAsc + maxDesc)) * 0.5 + maxAsc);
+      ctx.fillText(String(own || ''), 256, drawY);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.needsUpdate = true;
+      const geo = new THREE.PlaneGeometry(1.5, 0.6);
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthTest: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, -0.4, 0.4);
+      mesh.renderOrder = 10;
+      mesh.scale.set(0, 0, 1);
+      return mesh;
+    }
+
+    // สร้างตัวเพื่อน 1 คน
+    function mkFriend(rec, slot, all) {
+      const grp = new THREE.Group();
+      const colors = [0xffc8a2, 0xcdb9ff, 0xa6ecc8];
+      const mats = [];
+
+      // ลำตัว
+      const bodyGeo = new THREE.SphereGeometry(0.8, 20, 14);
+      const bodyMat = new THREE.MeshBasicMaterial({
+        color: colors[ci(slot, 3)],
+        transparent: true,
+        opacity: 1
+      });
+      mats.push(bodyMat);
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.scale.set(1, 1.05, 0.95);
+      body.position.y = 0.84;
+      grp.add(body);
+
+      // ใบหน้า + แผ่นท้อง + อีโมจิ
+      const cvs = document.createElement('canvas');
+      cvs.width = 256;
+      cvs.height = 256;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+
+      // ตา วงรี 13x17 สี #46356e ที่ (±49, -80) จากกลาง (128,128)
+      ctx.fillStyle = '#46356e';
+      ctx.beginPath();
+      ctx.ellipse(128 - 49, 128 - 80, 13, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(128 + 49, 128 - 80, 13, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ประกายตาเล็ก ๆ
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(128 - 53, 128 - 86, 4.5, 0, Math.PI * 2);
+      ctx.arc(128 + 45, 128 - 86, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ปาก 5px #46356e โค้ง r20 กลาง (0, -54) มุม 0.2π–0.8π
+      ctx.strokeStyle = '#46356e';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(128, 128 - 54, 20, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+
+      // แผ่นท้อง วงรี 103x83 ที่ (0, 49) ขาว opacity .58
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.beginPath();
+      ctx.ellipse(128, 128 + 49, 103, 83, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // อีโมจิ 150px
+      ctx.fillStyle = '#000000';
+      ctx.font = "150px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(rec.emoji || '✨'), 128, 128 + 49);
+
+      const faceTex = new THREE.CanvasTexture(cvs);
+      faceTex.needsUpdate = true;
+      const faceGeo = new THREE.PlaneGeometry(1.5, 1.5);
+      const faceMat = new THREE.MeshBasicMaterial({
+        map: faceTex,
+        transparent: true,
+        opacity: 1
+      });
+      mats.push(faceMat);
+      const face = new THREE.Mesh(faceGeo, faceMat);
+      face.position.set(0, 0.84, 0.78);
+      grp.add(face);
+
+      // ป้ายชื่อ
+      const plate = mkPlate(rec.say, all);
+      mats.push(plate.material);
+      grp.add(plate);
+
+      grp.userData.mats = mats;
+      grp.userData.plate = plate;
+      grp.userData.rec = rec;
+      grp.userData.slot = slot;
+      return grp;
+    }
+
+    function setFriendOpacity(fObj, op) {
+      if (!fObj || !fObj.userData.mats) return;
+      const arr = fObj.userData.mats;
+      for (let i = 0; i < arr.length; i++) {
+        arr[i].opacity = op;
+      }
+    }
+
+    function disposeFriends() {
+      for (let i = 0; i < F.length; i++) {
+        const grp = F[i];
+        if (!grp) continue;
+        scene.remove(grp);
+        grp.traverse(function (obj) {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (obj.material.map) obj.material.map.dispose();
+            obj.material.dispose();
+          }
+        });
+      }
+      F = [];
+    }
+
+    // =========================================================================
+    // 7. กล้องและการปรับขนาดหน้าจอ
+    // =========================================================================
+    function updateCameraSize() {
+      const W = Math.max(1, window.innerWidth);
+      const H = Math.max(1, window.innerHeight);
+      const portrait = H > W;
+      camera.aspect = W / H;
+      camera.fov = portrait ? 55 : 45;
+      ZE = portrait ? Math.max(10, 0.6 + 2.95 / (0.5206 * camera.aspect)) : 11;
+      SP = portrait ? 1.75 : 2.2;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(W, H);
+
+      // อัปเดตตำแหน่งยืนแถวของเพื่อนหากอยู่ในเฟสยืนแถว
+      if (F.length === 3 && (gameState === 'ASK' || gameState === 'BOUNCE' || gameState === 'CELEBRATE')) {
+        for (let i = 0; i < 3; i++) {
+          if (i !== ch || gameState === 'ASK') {
+            F[i].position.x = (i - 1) * SP;
+          }
+        }
+      }
+    }
+
+    window.addEventListener('resize', updateCameraSize);
+
+    // =========================================================================
+    // 8. คิวเสียงพูด + ป้ายเด้ง และการวางแผน 5 รอบ
+    // =========================================================================
+    function queue(list) {
+      seq = list.slice();
+      seqT = 0;
+    }
+
+    function names(t0) {
+      const curPlan = plan[ci(round, plan.length)];
+      if (!curPlan) return [];
+      const arr = [];
+      for (let i = 0; i < 3; i++) {
+        arr.push({
+          at: t0 + i,
+          text: slotSpeechChunk(curPlan.slots[i]),
+          slot: i,
+          cancel: true
+        });
+      }
+      return arr;
+    }
+
+    function shuffleList(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function planPlay() {
+      // จัดด่านให้ครบทั้ง 6 คำหลัก (ด่าน 1-6) และ 2 คำเสริม (ด่าน 7-8) ทุกครั้งที่เล่น
+      const mainWords = shuffleList(['可爱', '聪明', '漂亮', '帅', '酷', '棒']);
+      const extraWords = shuffleList(['厉害', '不错']);
+      const orderedWords = mainWords.concat(extraWords);
+      const result = [];
+
+      for (let r = 0; r < orderedWords.length; r++) {
+        const w = orderedWords[r];
+        const cand = [];
+        for (let i = 0; i < TRAYS.length; i++) {
+          if (TRAYS[i].word === w) cand.push(TRAYS[i]);
+        }
+        const tray = cand.length > 0 ? cand[randInt(cand.length)] : TRAYS[r % TRAYS.length];
+
+        const oddSlot = prevOdd < 0 ? randInt(3) : (prevOdd + 1 + randInt(2)) % 3;
+        prevOdd = oddSlot;
+
+        const slots = [null, null, null];
+        slots[oddSlot] = tray.odd;
+        const otherSlots = [];
+        for (let s = 0; s < 3; s++) {
+          if (s !== oddSlot) otherSlots.push(s);
+        }
+        if (randInt(2) === 0) {
+          slots[otherSlots[0]] = tray.a;
+          slots[otherSlots[1]] = tray.b;
+        } else {
+          slots[otherSlots[0]] = tray.b;
+          slots[otherSlots[1]] = tray.a;
+        }
+
+        result.push({
+          tray: tray,
+          slots: slots,
+          oddSlot: oddSlot,
+          ask: tray.ask || TOPIC.ask
+        });
+      }
+      return result;
+    }
+
+    // =========================================================================
+    // 9. สเตตแมชชีน (State Machine)
+    // =========================================================================
+    function setPhase(next) {
+      const was = gameState;
+      gameState = next;
+      phaseT = 0;
+      phasePrev = -0.0001;
+
+      if (next === 'HUG' && was === 'ARCH') {
+        sfxChord();
+        if (ch >= 0 && F[ch]) {
+          burst(new THREE.Vector3(F[ch].position.x, 1.5, F[ch].position.z), 12);
+        }
+      } else if (next === 'BOUNCE' && was === 'ARCH') {
+        if (ch >= 0) eliminated[ch] = true;
+        sfxBoing();
+        cap(TOPIC.same, 'same');
+      }
+    }
+
+    function resetArchPose(hideBands) {
+      if (!ARCH) return;
+      ARCH.position.set(0, 0, -3.4);
+      if (keeperL) keeperL.position.set(-1.5, 0, 0);
+      if (keeperR) keeperR.position.set(1.5, 0, 0);
+      setArmRot(2.356);
+      if (RAINBOW) {
+        RAINBOW.position.set(0, 1.43, 0);
+        RAINBOW.scale.set(1, 1, 1);
+      }
+      if (hideBands) {
+        for (let k = 0; k < bands.length; k++) {
+          bands[k].visible = false;
+          bands[k].scale.set(0.001, 1, 1);
+          bands[k].material.color.setHex(BAND_COLORS[k]);
+        }
+      }
+    }
+
+    function newGame() {
+      elHowto.style.display = 'none';
+      elEnd.style.display = 'none';
+      elNum.style.display = 'none';
+      elBdg.style.display = 'none';
+      elStage.style.display = 'none';
+      cap('');
+      clearRain();
+      disposeFriends();
+      resetArchPose(true);
+
+      round = 0;
+      ch = -1;
+      prevOdd = -1;
+      lockT = 0.3;
+      idleT = 0;
+      hintAt = 7;
+      seqT = 0;
+      seq = [];
+      isProcessingAnswer = false;
+      eliminated = [false, false, false];
+      popT = [-1, -1, -1];
+      bdgPopT = -1;
+      rainAcc = 0;
+      hintJumpT = -1;
+
+      plan = planPlay();
+      setPhase('INTRO');
+      cap(CHANT);
+    }
+
+    function startRound(r) {
+      round = ci(r, TOTAL_ROUNDS);
+      speak('', true);
+      disposeFriends();
+      resetArchPose(false);
+      elBdg.style.display = 'none';
+      elNum.style.display = 'none';
+      cap('');
+
+      const curPlan = plan[round];
+      elStage.textContent = 'ด่าน ' + (round + 1) + ' / ' + TOTAL_ROUNDS + ' • ' + (curPlan.tray.group || 'คำหลัก');
+      elStage.style.display = 'block';
+
+      const allSay = [curPlan.slots[0].say, curPlan.slots[1].say, curPlan.slots[2].say];
+      F = [];
+      for (let i = 0; i < 3; i++) {
+        const fr = mkFriend(curPlan.slots[i], i, allSay);
+        fr.visible = false;
+        fr.position.set(-9, 0, -5.6);
+        scene.add(fr);
+        F.push(fr);
+      }
+
+      ch = -1;
+      eliminated = [false, false, false];
+      popT = [-1, -1, -1];
+      bdgPopT = -1;
+      hintJumpT = -1;
+      isProcessingAnswer = true;
+
+      setPhase('WATCH');
+      queue([{ at: 1.3, text: '', cancel: true }].concat(names(1.4)));
+    }
+
+    function enterAsk() {
+      setPhase('ASK');
+      ch = -1;
+      isProcessingAnswer = false;
+      lockT = 0.4;
+      idleT = 0;
+      hintAt = 7;
+      const curPlan = plan[ci(round, plan.length)];
+      if (curPlan) {
+        cap(curPlan.ask, 'ask');
+      }
+    }
+
+    function pickFriend(slot) {
+      if (gameState !== 'ASK' || isProcessingAnswer || lockT > 0 || eliminated[slot]) return;
+      isProcessingAnswer = true;
+      ch = slot;
+      const curPlan = plan[ci(round, plan.length)];
+      queue([{ at: 0, text: slotSpeechChunk(curPlan.slots[slot]), cancel: true, slot: slot }]);
+      cap('');
+      setPhase('ARCH');
+    }
+
+    // อัปเดตตำแหน่งและขนาดป้าย #bdg (กลางระหว่างเพื่อน 2 คนที่เหลือ)
+    function updateBadgePos() {
+      if (elBdg.style.display === 'none' || F.length < 3 || ch < 0) return;
+      const others = [];
+      for (let i = 0; i < 3; i++) {
+        if (i !== ch) others.push(F[i]);
+      }
+      if (others.length < 2) return;
+      const midX = (others[0].position.x + others[1].position.x) * 0.5;
+      const midZ = (others[0].position.z + others[1].position.z) * 0.5;
+      const pt = projectToScreen(new THREE.Vector3(midX, 2.3, midZ));
+      const sc = popScale(bdgPopT);
+      elBdg.style.left = pt.x + 'px';
+      elBdg.style.top = pt.y + 'px';
+      elBdg.style.transform = 'translate(-50%, -50%) scale(' + sc.toFixed(3) + ')';
+    }
+
+    function showBadge(keyText) {
+      const txt = String(keyText || '');
+      elBdg.textContent = txt;
+      // ย่อฟอนต์ให้พอดีเม็ดยาหากคำยาว
+      if (txt.length > 6) {
+        elBdg.style.fontSize = '21px';
+      } else if (txt.length > 4) {
+        elBdg.style.fontSize = '26px';
+      } else {
+        elBdg.style.fontSize = '34px';
+      }
+      elBdg.style.display = 'block';
+      bdgPopT = 0;
+      updateBadgePos();
+      const rectX = parseFloat(elBdg.style.left) || window.innerWidth * 0.5;
+      const rectY = parseFloat(elBdg.style.top) || window.innerHeight * 0.4;
+      burstAtPx(rectX, rectY, 12);
+    }
+
+    // =========================================================================
+    // 10. ลูปหลัก (requestAnimationFrame)
+    // =========================================================================
+    function loop(t) {
+      requestAnimationFrame(loop);
+      try {
+        if (!lastT) lastT = t;
+        let dt = Math.max(0, Math.min(0.05, (t - lastT) / 1000));
+        lastT = t;
+
+        if (!sceneReady || plan.length === 0) {
+          camera.position.set(0, 3.2, ZE);
+          camera.lookAt(0, 2, 0);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        if (gameState === 'PAUSED' || gameState === 'HOWTO') {
+          dt = 0;
+          renderer.render(scene, camera);
+          return;
+        }
+
+        phasePrev = phaseT;
+        clock += dt;
+        phaseT += dt;
+        lockT = Math.max(0, lockT - dt);
+        seqT += dt;
+
+        // ยิงคิวพูด + ป้ายเด้ง
+        while (seq.length > 0 && seq[0].at <= seqT) {
+          const item = seq.shift();
+          speak(item.text, !!item.cancel);
+          if (typeof item.slot === 'number' && item.slot >= 0 && item.slot < 3) {
+            popT[item.slot] = 0;
+            sfxBloop();
+          }
+        }
+
+        // อัปเดตป้ายชื่อเพื่อนแต่ละคน
+        for (let i = 0; i < F.length; i++) {
+          const fr = F[i];
+          if (!fr || !fr.userData.plate) continue;
+          const hidePlate = (gameState === 'ARCH' || gameState === 'HUG' || (gameState === 'CELEBRATE' && i === ch));
+          if (hidePlate) {
+            fr.userData.plate.visible = false;
+          } else {
+            fr.userData.plate.visible = true;
+            if (popT[i] >= 0) {
+              popT[i] += dt;
+              const sc = popScale(popT[i]);
+              fr.userData.plate.scale.set(sc, sc, 1);
+            } else {
+              fr.userData.plate.scale.set(0, 0, 1);
+            }
+          }
+        }
+
+        if (bdgPopT >= 0) {
+          bdgPopT += dt;
+        }
+
+        const cur = gameState;
+
+        // --- เฟส INTRO ---
+        if (cur === 'INTRO') {
+          if (phaseT >= 2.4) {
+            startRound(0);
+          }
+        }
+
+        // --- เฟส WATCH (เพื่อน 3 คนเดินลอดซุ้ม) ---
+        if (cur === 'WATCH') {
+          const p0 = new THREE.Vector3(-9, 0, -5.6);
+          const p1 = new THREE.Vector3(0, 0, -5.6);
+          const p2 = new THREE.Vector3(0, 0, -1.6);
+
+          for (let i = 0; i < F.length; i++) {
+            const fr = F[i];
+            const startAt = 0.2 + i;
+            const localT = phaseT - startAt;
+            const p3 = new THREE.Vector3((i - 1) * SP, 0, 0.6);
+
+            if (localT < 0) {
+              fr.visible = false;
+            } else {
+              fr.visible = true;
+              const fadeIn = clamp01(localT / 0.2);
+              setFriendOpacity(fr, fadeIn);
+
+              if (localT < 0.8) {
+                const u = localT / 0.8;
+                fr.position.x = lerp(p0.x, p1.x, u);
+                fr.position.z = lerp(p0.z, p1.z, u);
+                fr.position.y = 0.25 * Math.abs(Math.sin(11.6 * phaseT));
+                fr.scale.set(1, 1, 1);
+              } else if (localT < 1.5) {
+                // ช่วงลอดซุ้ม P1 -> P2 ไม่กระโดด
+                const u = (localT - 0.8) / 0.7;
+                fr.position.x = lerp(p1.x, p2.x, u);
+                fr.position.z = lerp(p1.z, p2.z, u);
+                fr.position.y = 0;
+                fr.scale.set(1, 1, 1);
+              } else if (localT < 2.2) {
+                const u = (localT - 1.5) / 0.7;
+                fr.position.x = lerp(p2.x, p3.x, u);
+                fr.position.z = lerp(p2.z, p3.z, u);
+                fr.position.y = 0.25 * Math.abs(Math.sin(11.6 * phaseT));
+                fr.scale.set(1, 1, 1);
+              } else {
+                fr.position.set(p3.x, 0, p3.z);
+                fr.scale.set(1, 1 + 0.022 * Math.sin(2 * Math.PI * 0.6 * clock + 0.9 * i), 1);
+              }
+            }
+          }
+
+          if (phaseT >= 4.4) {
+            enterAsk();
+          }
+        }
+
+        // --- เฟส ASK (รอเด็กแตะเลือกเพื่อน) ---
+        if (cur === 'ASK') {
+          if (!isProcessingAnswer) {
+            idleT += dt;
+            if (idleT >= hintAt) {
+              hintAt += 8;
+              hintJumpT = 0;
+              queue(names(0));
+            }
+          }
+
+          if (hintJumpT >= 0) {
+            hintJumpT += dt;
+            if (hintJumpT > 0.45) hintJumpT = -1;
+          }
+
+          for (let i = 0; i < F.length; i++) {
+            const fr = F[i];
+            if (!fr) continue;
+            fr.position.x = (i - 1) * SP;
+            fr.position.z = 0.6;
+            if (eliminated[i]) {
+              setFriendOpacity(fr, 0.4);
+              fr.scale.set(1, 0.85, 1);
+              fr.position.y = 0;
+            } else {
+              setFriendOpacity(fr, 1);
+              fr.scale.set(1, 1 + 0.022 * Math.sin(2 * Math.PI * 0.6 * clock + 0.9 * i), 1);
+              if (hintJumpT >= 0) {
+                const hj = clamp01(hintJumpT / 0.45);
+                fr.position.y = 4 * 0.25 * hj * (1 - hj);
+              } else {
+                fr.position.y = 0;
+              }
+            }
+          }
+        }
+
+        // --- เฟส ARCH (ซุ้มกระโดดมานับ 1 2 3) ---
+        if (cur === 'ARCH') {
+          const fr = (ch >= 0 && F[ch]) ? F[ch] : null;
+          const xF = fr ? (ch - 1) * SP : 0;
+
+          if (fr) {
+            const uF = clamp01(phaseT / 0.4);
+            const posF = hop(new THREE.Vector3(xF, 0, 0.6), new THREE.Vector3(xF, 0, 1.8), uF, 0.3);
+            fr.position.copy(posF);
+          }
+
+          const uA = clamp01(phaseT / 0.7);
+          const posA = hop(new THREE.Vector3(0, 0, -3.4), new THREE.Vector3(xF, 0, 2.7), uA, 2.6);
+          ARCH.position.copy(posA);
+
+          // นับ 1 2 3 ด้วย edge trigger
+          const beats = [0.8, 1.05, 1.3];
+          for (let b = 0; b < beats.length; b++) {
+            if (phasePrev < beats[b] && phaseT >= beats[b]) {
+              sfxThump();
+              elNum.textContent = String(b + 1);
+              elNum.style.display = 'block';
+            }
+          }
+
+          if (phaseT >= 1.5) {
+            elNum.style.display = 'none';
+            const curPlan = plan[ci(round, plan.length)];
+            const right = (curPlan && ch === curPlan.oddSlot);
+            setPhase(right ? 'HUG' : 'BOUNCE');
+          }
+        }
+
+        // --- เฟส HUG (ซุ้มกอดเพื่อน) ---
+        if (cur === 'HUG') {
+          const u = E(clamp01(phaseT / 0.6));
+          keeperL.position.x = lerp(-1.5, -1.15, u);
+          keeperR.position.x = lerp(1.5, 1.15, u);
+          setArmRot(lerp(2.356, 1.2, u));
+          RAINBOW.position.y = lerp(1.43, 1.0, u);
+
+          if (ch >= 0 && F[ch]) {
+            const sy = phaseT < 0.3
+              ? lerp(1.0, 0.86, E(phaseT / 0.3))
+              : lerp(0.86, 1.0, E((phaseT - 0.3) / 0.3));
+            F[ch].scale.set(1, sy, 1);
+          }
+
+          if (phaseT >= 0.6) {
+            setPhase('CELEBRATE');
+          }
+        }
+
+        // --- เฟส CELEBRATE (เฉลยคู่และเติมแถบสายรุ้ง) ---
+        if (cur === 'CELEBRATE') {
+          const xF = (ch >= 0) ? (ch - 1) * SP : 0;
+
+          if (phaseT < 0.7) {
+            const u = clamp01(phaseT / 0.7);
+            const posA = hop(new THREE.Vector3(xF, 0, 2.7), new THREE.Vector3(0, 0, -3.4), u, 2.6);
+            ARCH.position.copy(posA);
+            const eu = E(u);
+            keeperL.position.x = lerp(-1.15, -1.5, eu);
+            keeperR.position.x = lerp(1.15, 1.5, eu);
+            setArmRot(lerp(1.2, 2.356, eu));
+            RAINBOW.position.y = lerp(1.0, 1.43, eu);
+          } else {
+            ARCH.position.set(0, 0, -3.4);
+            keeperL.position.x = -1.5;
+            keeperR.position.x = 1.5;
+            setArmRot(2.356);
+            RAINBOW.position.y = 1.43;
+          }
+
+          // ที่ 0.1 วิ: บอกคู่ที่เข้าพวกกัน + แสดง #bdg (แสดงเป็นข้อความอย่างเดียว ไม่พูดคำอธิบาย)
+          if (phasePrev < 0.1 && phaseT >= 0.1) {
+            const curPlan = plan[ci(round, plan.length)];
+            const remainSlots = [];
+            for (let i = 0; i < 3; i++) {
+              if (i !== ch) remainSlots.push(curPlan.slots[i]);
+            }
+            const msg = remainSlots[0].say + ' กับ ' + remainSlots[1].say + ' ' + curPlan.tray.tie;
+            cap(msg, 'pair');
+            showBadge(curPlan.tray.key);
+          }
+
+          // ที่ 0.7 วิ: ซ่อนเพื่อนที่ถูกกอด + เริ่มซิปแถบสายรุ้ง
+          if (phasePrev < 0.7 && phaseT >= 0.7) {
+            if (ch >= 0 && F[ch]) F[ch].visible = false;
+            const bandIdx = ci(round, TOTAL_ROUNDS);
+            if (bands[bandIdx]) {
+              bands[bandIdx].visible = true;
+              bands[bandIdx].scale.set(0.001, 1, 1);
+            }
+            sfxBloop();
+          }
+
+          if (phaseT >= 0.7) {
+            const bandIdx = ci(round, TOTAL_ROUNDS);
+            if (bands[bandIdx]) {
+              const zu = E(clamp01((phaseT - 0.7) / 0.5));
+              bands[bandIdx].scale.set(Math.max(0.001, zu), 1, 1);
+            }
+          }
+
+          // ที่ 1.0 วิ: คอร์ดถูก
+          if (phasePrev < 1.0 && phaseT >= 1.0) {
+            sfxChord();
+          }
+
+          // ที่ 2.5 วิ: ซ่อน #bdg
+          if (phasePrev < 2.5 && phaseT >= 2.5) {
+            elBdg.style.display = 'none';
+          }
+
+          updateBadgePos();
+
+          // ที่ 2.7 วิ: ไปรอบถัดไปหรือ FINALE
+          if (phaseT >= 2.7) {
+            elBdg.style.display = 'none';
+            if (round + 1 < TOTAL_ROUNDS) {
+              startRound(round + 1);
+            } else {
+              disposeFriends();
+              elStage.style.display = 'none';
+              cap('');
+              rainAcc = 0;
+              setPhase('FINALE');
+            }
+          }
+        }
+
+        // --- เฟส BOUNCE (ตอบผิด ซุ้มเด้งกลับ เพื่อนจางลง) ---
+        if (cur === 'BOUNCE') {
+          const xF = (ch >= 0) ? (ch - 1) * SP : 0;
+
+          if (phaseT < 0.5) {
+            const v = clamp01(phaseT / 0.5);
+            ARCH.position.set(xF, 4 * v * (1 - v), 2.7);
+          } else {
+            const u = clamp01((phaseT - 0.5) / 0.7);
+            const posA = hop(new THREE.Vector3(xF, 0, 2.7), new THREE.Vector3(0, 0, -3.4), u, 2.6);
+            ARCH.position.copy(posA);
+            if (ch >= 0 && F[ch]) {
+              const posF = hop(new THREE.Vector3(xF, 0, 1.8), new THREE.Vector3(xF, 0, 0.6), u, 0.3);
+              F[ch].position.copy(posF);
+              setFriendOpacity(F[ch], lerp(1, 0.4, u));
+              F[ch].scale.set(1, lerp(1, 0.85, u), 1);
+            }
+          }
+
+          if (phaseT >= 1.2) {
+            ARCH.position.set(0, 0, -3.4);
+            if (ch >= 0 && F[ch]) {
+              F[ch].position.set(xF, 0, 0.6);
+              setFriendOpacity(F[ch], 0.4);
+              F[ch].scale.set(1, 0.85, 1);
+            }
+            enterAsk();
+            cap(TOPIC.hint, 'hint');
+            queue(names(0.4));
+          }
+        }
+
+        // --- เฟส FINALE (ฉลองครบ 8 รอบ สายรุ้งขยายใหญ่) ---
+        if (cur === 'FINALE') {
+          const growU = E(clamp01(phaseT / 1.2));
+          ARCH.position.set(0, 0, lerp(-3.4, 1.4, growU));
+          keeperL.position.x = lerp(-1.5, -4.95, growU);
+          keeperR.position.x = lerp(1.5, 4.95, growU);
+          const rScale = lerp(1, 3.3, growU);
+          RAINBOW.scale.set(rScale, rScale, rScale);
+          RAINBOW.position.z = lerp(0, 1.1, growU);
+
+          if (phaseT <= 1.2) {
+            setArmRot(2.356);
+          } else {
+            setArmRot(2.356 + 0.28 * Math.sin(2 * Math.PI * 1.6 * phaseT));
+          }
+
+          // กะพริบแถบสีและทวนคำสำคัญทีละแถบ (k = 0..7)
+          for (let k = 0; k < TOTAL_ROUNDS; k++) {
+            const at = 1.4 + 0.75 * k;
+            if (phasePrev < at && phaseT >= at) {
+              const tray = plan[k] ? plan[k].tray : null;
+              const keyTxt = tray ? tray.key : '';
+              if (tray && tray.keyZh && ZHV) {
+                speak({ text: tray.keyZh, lang: 'zh' }, true);
+              } else if (tray && tray.keyRead) {
+                speak({ text: tray.keyRead, lang: 'th' }, true);
+              } else {
+                speak(keyTxt, true);
+              }
+              cap(keyTxt, 'pair');
+              sfxChord();
+            }
+            if (bands[k]) {
+              if (phaseT >= at && phaseT < at + 0.3) {
+                bands[k].material.color.setHex(0xffffff);
+              } else {
+                bands[k].material.color.setHex(BAND_COLORS[k]);
+              }
+            }
+          }
+
+          // ฝนอีโมจิทุก 0.16 วิ ตั้งแต่ 1.4 วิ
+          if (phaseT >= 1.4) {
+            rainAcc += dt;
+            while (rainAcc >= 0.16) {
+              rainAcc -= 0.16;
+              spawnRainEmoji();
+            }
+          }
+
+          // 7.5 วิ: แสดงข้อความรีรีข้าวสาร + burst กลางสายรุ้ง (ไม่พูดคำอธิบาย)
+          if (phasePrev < 7.5 && phaseT >= 7.5) {
+            cap(CHANT);
+            burst(new THREE.Vector3(0, 2.5, 1.1), 16);
+          }
+
+          if (phaseT >= 10.0) {
+            cap('');
+            elEnd.style.display = 'block';
+            setPhase('END');
+          }
+        }
+
+        // --- เฟส END (ผู้ถือซุ้มโบกแขนต่อรอเล่นใหม่) ---
+        if (cur === 'END') {
+          setArmRot(2.356 + 0.28 * Math.sin(2 * Math.PI * 1.6 * clock));
+        }
+
+        // =====================================================================
+        // อัปเดตกล้องทุกเฟรม
+        // =====================================================================
+        const tanHalfFov = Math.tan(camera.fov * Math.PI / 360);
+        const ZF = Math.max(ZE + 4, 1.4 + 5.7 / (tanHalfFov * camera.aspect));
+
+        let camZ = ZE;
+        if (gameState === 'FINALE') {
+          camZ = lerp(ZE, ZF, E(Math.min(1, phaseT / 1.2)));
+        } else if (gameState === 'END') {
+          camZ = ZF;
+        }
+
+        let railX = 0;
+        if (ch >= 0 && F[ch]) {
+          const xF = (ch - 1) * SP;
+          if (gameState === 'ARCH') {
+            railX = xF * E(phaseT);
+          } else if (gameState === 'HUG') {
+            railX = xF;
+          } else if (gameState === 'BOUNCE') {
+            railX = xF * (1 - E(phaseT - 0.2));
+          } else if (gameState === 'CELEBRATE') {
+            railX = xF * (1 - E(phaseT));
+          }
+        }
+
+        camera.position.set(railX, 3.2, camZ);
+        camera.lookAt(railX, 2, 0);
+        renderer.render(scene, camera);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // =========================================================================
+    // 11. การรับอินพุตแตะหน้าจอและปุ่มควบคุม
+    // =========================================================================
+    renderer.domElement.addEventListener('pointerdown', function (e) {
+      const y = e.clientY;
+      const x = e.clientX;
+      const H = window.innerHeight;
+
+      // ขอบล่าง (ข้อมือแตะ): แสดง ripple แล้วออกก่อนแตะ activeId
+      if (y > 0.85 * H) {
+        spawnRipple(x, y);
+        return;
+      }
+
+      const now = performance.now();
+      if (activeId !== null && activeId !== e.pointerId && (now - activeAt) < 1500) {
+        return;
+      }
+      activeId = e.pointerId;
+      activeAt = now;
+
+      spawnRipple(x, y);
+
+      if (gameState === 'PAUSED' || gameState === 'HOWTO') return;
+      if (y < 0.12 * H || y > 0.85 * H) return;
+
+      // ไม่ใช้ Raycaster: ฉายจุดกลางตัว+ป้าย (x, 0.5, z) ด้วย .project(camera)
+      camera.updateMatrixWorld();
+      const W = window.innerWidth;
+      let bestSlot = -1;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < F.length; i++) {
+        const fr = F[i];
+        if (!fr || !fr.visible) continue;
+        const fx = fr.position.x;
+        const fz = fr.position.z;
+        const pCenter = new THREE.Vector3(fx, 0.5, fz).project(camera);
+        const cx = (pCenter.x + 1) * 0.5 * W;
+        const cy = (1 - pCenter.y) * 0.5 * H;
+
+        const pEdge = new THREE.Vector3(fx + 0.8, 0.5, fz).project(camera);
+        const ex = (pEdge.x + 1) * 0.5 * W;
+        const ey = (1 - pEdge.y) * 0.5 * H;
+        const podR = Math.hypot(ex - cx, ey - cy);
+
+        const dist = Math.hypot(x - cx, y - cy);
+        const hitR = Math.max(64, 1.5 * podR);
+        if (dist <= hitR && dist < bestDist) {
+          bestDist = dist;
+          bestSlot = i;
+        }
+      }
+
+      if (bestSlot >= 0 && gameState === 'ASK' && !eliminated[bestSlot]) {
+        pickFriend(bestSlot);
+      }
+    });
+
+    function clearPointer(e) {
+      if (activeId === e.pointerId) {
+        activeId = null;
+      }
+    }
+    window.addEventListener('pointerup', clearPointer);
+    window.addEventListener('pointercancel', clearPointer);
+
+    // ปุ่มฟังซ้ำ (#say) — อ่านเฉพาะคำศัพท์ของเพื่อนทั้ง 3 คน
+    elSay.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (gameState !== 'ASK' || isProcessingAnswer) return;
+      const curPlan = plan[ci(round, plan.length)];
+      if (!curPlan) return;
+      queue(names(0));
+      cap(curPlan.ask, 'ask');
+    });
+
+    // ปุ่มวิธีเล่น (#help ❔)
+    elHelp.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (gameState === 'HOWTO' || gameState === 'PAUSED') return;
+      speak('', true);
+      pausedFrom = gameState;
+      gameState = 'PAUSED';
+      elBtnStart.style.display = 'none';
+      elBtnResume.style.display = 'block';
+      elHowto.style.display = 'flex';
+    });
+
+    // ปุ่มฟังการ์ดวิธีเล่น (#hear) — ปิดเสียงคำอธิบาย
+    elHear.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+
+    // ปุ่มเริ่มเล่น!
+    elBtnStart.addEventListener('click', function (e) {
+      e.stopPropagation();
+      ensureAudio();
+      newGame();
+    });
+
+    // ปุ่มเข้าใจแล้ว! (กลับจาก PAUSED)
+    elBtnResume.addEventListener('click', function (e) {
+      e.stopPropagation();
+      speak('', true);
+      elHowto.style.display = 'none';
+      gameState = pausedFrom;
+      lockT = Math.max(lockT, 0.3);
+    });
+
+    // ปุ่มเล่นอีกครั้ง
+    elBtnAgain.addEventListener('click', function (e) {
+      e.stopPropagation();
+      ensureAudio();
+      newGame();
+    });
+
+    // =========================================================================
+    // 12. โหลดฟอนต์แล้วสร้างฉาก เริ่มลูปตั้งแต่โหลดหน้า
+    // =========================================================================
+    async function initScene() {
+      updateCameraSize();
+      try {
+        await Promise.race([
+          document.fonts.load('700 64px Mali', 'น่ารักสวยเก่ง'),
+          new Promise(function (resolve) { setTimeout(resolve, 1500); })
+        ]);
+      } catch (e) {
+        console.error(e);
+      }
+
+      scene.add(mkGround());
+      scene.add(mkTree(-4.6, -9, 0x9fe3a1));
+      scene.add(mkTree(4.8, -9, 0xffc4d8));
+      ARCH = mkArch();
+      scene.add(ARCH);
+      sceneReady = true;
+    }
+
+    window.onload = function () {
+      initScene();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมคำศัพท์ภาษาจีน หมวดยานพาหนะ (Vehicles)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#760585',
+                            light: '#9b1baf',
+                            dark: '#51025c',
+                            bg: '#fdf2ff'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Mali', 'sans-serif'],
+                        'chinese': ['"Noto Sans SC"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdf2ff;
+            background-image: radial-gradient(#eccbff 20%, transparent 20%), radial-gradient(#eccbff 20%, transparent 20%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            overscroll-behavior: none;
+        }
+
+        /* 3D Card Flip Utilities */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .rotate-y-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Animations */
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .animate-shimmer {
+            background: linear-gradient(90deg, #760585 25%, #9b1baf 50%, #760585 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Hide scrollbar for cleaner UI */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d8b4e2; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #760585; }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden text-slate-800 font-sans">
+
+    <header class="bg-brand text-white shadow-md z-50 p-3 sm:p-4 flex justify-between items-center rounded-b-3xl shrink-0">
+        <button id="btn-home" class="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-3 sm:px-4 py-2 rounded-full transition-colors font-semibold text-sm sm:text-base">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            <span class="hidden sm:inline">หน้าหลัก</span>
+        </button>
+        <h1 class="text-lg sm:text-2xl font-bold text-center flex-1 drop-shadow-md">เรียนภาษาจีน</h1>
+        <button id="btn-exit" class="flex items-center gap-2 bg-red-500 hover:bg-red-600 px-3 sm:px-4 py-2 rounded-full transition-colors font-semibold text-sm sm:text-base shadow-inner">
+            <span class="hidden sm:inline">ออก</span>
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        </button>
+    </header>
+
+    <main class="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col" id="app-container">
+        <!-- Dynamic content will be injected here -->
+    </main>
+
+    <footer class="bg-brand-light/10 text-brand-dark text-center py-2 text-xs sm:text-sm font-semibold shrink-0">
+        © 2026 พัฒนาโดย Kru P'Ploy
+    </footer>
+
+    <div id="feedback-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+        <div id="feedback-card" class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-90 opacity-0 transition-all duration-300">
+            <div id="feedback-icon" class="w-24 h-24 mx-auto mb-4 rounded-full flex items-center justify-center text-4xl"></div>
+            <h2 id="feedback-title" class="text-3xl font-bold mb-2"></h2>
+            <p id="feedback-message" class="text-gray-600 mb-6 text-lg"></p>
+            <button id="btn-feedback-close" class="w-full py-3 rounded-xl font-bold text-white text-xl shadow-lg transition-transform hover:scale-105 active:scale-95"></button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DATA (Vocabulary & SVGs) ---
+        const vocabData = [
+            {
+                id: 1, word: "汽车", pinyin: "qì chē", thai: "รถยนต์",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><path d="M15,60 Q15,45 30,45 L70,45 Q85,45 85,60 L85,70 L15,70 Z" fill="#EF4444"/><path d="M25,45 Q30,30 40,30 L60,30 Q70,30 75,45 Z" fill="#93C5FD"/><circle cx="30" cy="70" r="10" fill="#1F2937"/><circle cx="30" cy="70" r="4" fill="#D1D5DB"/><circle cx="70" cy="70" r="10" fill="#1F2937"/><circle cx="70" cy="70" r="4" fill="#D1D5DB"/><rect x="85" y="60" width="5" height="5" fill="#FBBF24" rx="2"/><rect x="10" y="60" width="5" height="5" fill="#F87171" rx="2"/></svg>`
+            },
+            {
+                id: 2, word: "公共汽车", pinyin: "gōng gòng qì chē", thai: "รถบัส",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><rect x="10" y="30" width="80" height="40" rx="5" fill="#FBBF24"/><rect x="15" y="35" width="15" height="15" rx="2" fill="#93C5FD"/><rect x="35" y="35" width="15" height="15" rx="2" fill="#93C5FD"/><rect x="55" y="35" width="15" height="15" rx="2" fill="#93C5FD"/><rect x="75" y="35" width="10" height="15" rx="2" fill="#93C5FD"/><circle cx="30" cy="70" r="10" fill="#1F2937"/><circle cx="30" cy="70" r="4" fill="#D1D5DB"/><circle cx="70" cy="70" r="10" fill="#1F2937"/><circle cx="70" cy="70" r="4" fill="#D1D5DB"/><line x1="10" y1="55" x2="90" y2="55" stroke="#D97706" stroke-width="2"/></svg>`
+            },
+            {
+                id: 3, word: "火车", pinyin: "huǒ chē", thai: "รถไฟ",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><rect x="40" y="40" width="50" height="30" rx="3" fill="#10B981"/><rect x="10" y="30" width="30" height="40" rx="3" fill="#059669"/><rect x="15" y="35" width="15" height="15" rx="2" fill="#93C5FD"/><polygon points="40,40 45,40 45,70 40,70" fill="#34D399"/><circle cx="25" cy="70" r="10" fill="#1F2937"/><circle cx="25" cy="70" r="4" fill="#FCD34D"/><circle cx="55" cy="70" r="8" fill="#1F2937"/><circle cx="55" cy="70" r="3" fill="#FCD34D"/><circle cx="75" cy="70" r="8" fill="#1F2937"/><circle cx="75" cy="70" r="3" fill="#FCD34D"/><rect x="20" y="15" width="10" height="15" fill="#374151"/><path d="M25,10 Q30,5 35,10 Q40,15 45,5" stroke="#9CA3AF" stroke-width="3" fill="none"/></svg>`
+            },
+            {
+                id: 4, word: "飞机", pinyin: "fēi jī", thai: "เครื่องบิน",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><ellipse cx="50" cy="50" rx="40" ry="15" fill="#FFFFFF"/><polygon points="40,50 60,50 70,20 50,20" fill="#3B82F6"/><polygon points="40,50 60,50 70,80 50,80" fill="#3B82F6"/><polygon points="10,50 20,40 20,60" fill="#EF4444"/><rect x="75" y="47" width="15" height="6" rx="3" fill="#93C5FD"/><circle cx="45" cy="50" r="3" fill="#9CA3AF"/><circle cx="55" cy="50" r="3" fill="#9CA3AF"/><circle cx="65" cy="50" r="3" fill="#9CA3AF"/></svg>`
+            },
+            {
+                id: 5, word: "自行车", pinyin: "zì xíng chē", thai: "จักรยาน",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><circle cx="25" cy="65" r="20" stroke="#1F2937" stroke-width="4" fill="none"/><circle cx="25" cy="65" r="16" stroke="#9CA3AF" stroke-width="1" fill="none"/><circle cx="75" cy="65" r="20" stroke="#1F2937" stroke-width="4" fill="none"/><circle cx="75" cy="65" r="16" stroke="#9CA3AF" stroke-width="1" fill="none"/><line x1="25" y1="65" x2="45" y2="35" stroke="#F97316" stroke-width="4"/><line x1="45" y1="35" x2="75" y2="65" stroke="#F97316" stroke-width="4"/><line x1="30" y1="65" x2="65" y2="65" stroke="#F97316" stroke-width="4"/><line x1="65" y1="65" x2="60" y2="25" stroke="#F97316" stroke-width="4"/><rect x="35" y="30" width="20" height="5" rx="2" fill="#1F2937"/><path d="M60,25 Q65,20 70,25" stroke="#1F2937" stroke-width="4" fill="none"/><circle cx="30" cy="65" r="4" fill="#374151"/></svg>`
+            },
+            {
+                id: 6, word: "船", pinyin: "chuán", thai: "เรือ",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><polygon points="20,60 80,60 70,80 30,80" fill="#3B82F6"/><line x1="50" y1="20" x2="50" y2="60" stroke="#6B7280" stroke-width="4"/><polygon points="52,22 85,55 52,55" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/><polygon points="48,25 25,55 48,55" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/><path d="M10,80 Q25,75 40,80 T70,80 T90,75" stroke="#60A5FA" stroke-width="4" fill="none"/></svg>`
+            },
+            {
+                id: 7, word: "摩托车", pinyin: "mó tuō chē", thai: "มอเตอร์ไซค์",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><circle cx="25" cy="70" r="15" stroke="#1F2937" stroke-width="6" fill="#D1D5DB"/><circle cx="75" cy="70" r="15" stroke="#1F2937" stroke-width="6" fill="#D1D5DB"/><path d="M25,70 L45,45 L70,45 L75,70" stroke="#EF4444" stroke-width="6" fill="none" stroke-linejoin="round"/><line x1="65" y1="45" x2="60" y2="25" stroke="#D1D5DB" stroke-width="4"/><path d="M55,25 Q60,20 65,25" stroke="#1F2937" stroke-width="5" fill="none"/><rect x="35" y="40" width="25" height="8" rx="4" fill="#1F2937"/><circle cx="45" cy="45" r="8" fill="#6B7280"/></svg>`
+            },
+            {
+                id: 8, word: "出租车", pinyin: "chū zū chē", thai: "แท็กซี่",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><path d="M15,60 Q15,45 30,45 L70,45 Q85,45 85,60 L85,70 L15,70 Z" fill="#FBBF24"/><path d="M25,45 Q30,30 40,30 L60,30 Q70,30 75,45 Z" fill="#93C5FD"/><circle cx="30" cy="70" r="10" fill="#1F2937"/><circle cx="30" cy="70" r="4" fill="#D1D5DB"/><circle cx="70" cy="70" r="10" fill="#1F2937"/><circle cx="70" cy="70" r="4" fill="#D1D5DB"/><rect x="42" y="22" width="16" height="8" rx="2" fill="#EF4444"/><rect x="15" y="55" width="70" height="5" fill="#1F2937"/><rect x="25" y="55" width="10" height="5" fill="#FFFFFF"/><rect x="45" y="55" width="10" height="5" fill="#FFFFFF"/><rect x="65" y="55" width="10" height="5" fill="#FFFFFF"/></svg>`
+            },
+            {
+                id: 9, word: "地铁", pinyin: "dì tiě", thai: "รถไฟใต้ดิน",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><rect x="10" y="30" width="80" height="40" rx="20" fill="#9CA3AF"/><rect x="20" y="40" width="15" height="10" rx="2" fill="#DBEAFE"/><rect x="45" y="40" width="15" height="10" rx="2" fill="#DBEAFE"/><rect x="70" y="40" width="15" height="10" rx="2" fill="#DBEAFE"/><path d="M10,60 L90,60" stroke="#3B82F6" stroke-width="4"/><circle cx="20" cy="60" r="3" fill="#FCD34D"/><circle cx="80" cy="60" r="3" fill="#EF4444"/></svg>`
+            },
+            {
+                id: 10, word: "卡车", pinyin: "kǎ chē", thai: "รถบรรทุก",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><rect x="35" y="25" width="55" height="40" rx="3" fill="#3B82F6"/><rect x="10" y="40" width="25" height="25" rx="3" fill="#60A5FA"/><rect x="15" y="45" width="15" height="10" rx="2" fill="#DBEAFE"/><circle cx="25" cy="65" r="10" fill="#1F2937"/><circle cx="25" cy="65" r="4" fill="#D1D5DB"/><circle cx="70" cy="65" r="10" fill="#1F2937"/><circle cx="70" cy="65" r="4" fill="#D1D5DB"/><rect x="5" y="60" width="5" height="5" fill="#FCD34D" rx="1"/></svg>`
+            }
+        ];
+
+        // State
+        let currentScreen = 'start'; // start, flashcard, quiz, result
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+        
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        // DOM Elements
+        const appContainer = document.getElementById('app-container');
+        const btnHome = document.getElementById('btn-home');
+        const btnExit = document.getElementById('btn-exit');
+        
+        // Modal Elements
+        const modal = document.getElementById('feedback-modal');
+        const modalCard = document.getElementById('feedback-card');
+        const modalIcon = document.getElementById('feedback-icon');
+        const modalTitle = document.getElementById('feedback-title');
+        const modalMessage = document.getElementById('feedback-message');
+        const modalBtn = document.getElementById('btn-feedback-close');
+
+        // --- AI Features (Gemini API) ---
+        async function fetchAIExampleSentence(word, retryCount = 0) {
+            const apiKey = ""; // Left empty as requested, Canvas provides it at runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [{ text: `Create a very simple, fun example sentence for a primary school student using the Chinese vehicle word: ${word}` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: "You are an enthusiastic Chinese language teacher for Thai primary school students. Create a very simple, short example sentence using the provided vocabulary word. Keep it fun and understandable for 6-12 year olds. Respond ONLY in JSON format." }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            chinese: { type: "STRING", description: "The simple Chinese sentence" },
+                            pinyin: { type: "STRING", description: "Pinyin for the sentence" },
+                            thai: { type: "STRING", description: "Thai translation of the sentence" }
+                        },
+                        required: ["chinese", "pinyin", "thai"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 429 && retryCount < 3) {
+                        // Exponential backoff for rate limiting
+                        const delay = Math.pow(2, retryCount) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return fetchAIExampleSentence(word, retryCount + 1);
+                    }
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0].text) {
+                    const jsonText = result.candidates[0].content.parts[0].text;
+                    return JSON.parse(jsonText);
+                }
+                throw new Error("Invalid response structure");
+            } catch (error) {
+                console.error("Failed to fetch AI example:", error);
+                return null;
+            }
+        }
+
+        // Sounds (Using Web Audio API for simple synthetic feedback sounds to avoid external files)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playTone(frequency, type, duration) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(600, 'sine', 0.1);
+            setTimeout(() => playTone(800, 'sine', 0.2), 100);
+        }
+
+        function playWrongSound() {
+            playTone(300, 'triangle', 0.3);
+            setTimeout(() => playTone(250, 'triangle', 0.3), 150);
+        }
+
+        function speakChinese(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8; // Slightly slower for kids
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function showModal(type, title, message, btnText, callback) {
+            modalIcon.className = 'w-24 h-24 mx-auto mb-4 rounded-full flex items-center justify-center text-5xl ' + 
+                (type === 'success' ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500');
+            modalIcon.innerHTML = type === 'success' ? '👍' : '💪';
+            modalTitle.innerText = title;
+            modalTitle.className = 'text-3xl font-bold mb-2 ' + (type === 'success' ? 'text-green-600' : 'text-red-500');
+            modalMessage.innerText = message;
+            
+            modalBtn.innerText = btnText;
+            modalBtn.className = `w-full py-3 rounded-xl font-bold text-white text-xl shadow-lg transition-transform hover:scale-105 active:scale-95 ${type === 'success' ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'}`;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Trigger animation
+            setTimeout(() => {
+                modalCard.classList.remove('scale-90', 'opacity-0');
+                modalCard.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            modalBtn.onclick = () => {
+                // Hide animation
+                modalCard.classList.remove('scale-100', 'opacity-100');
+                modalCard.classList.add('scale-90', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    if(callback) callback();
+                }, 300);
+            };
+        }
+
+        function renderScreen() {
+            appContainer.innerHTML = ''; // Clear current view
+            
+            if (currentScreen === 'start') {
+                renderStartScreen();
+            } else if (currentScreen === 'flashcard') {
+                renderFlashcardScreen();
+            } else if (currentScreen === 'quiz') {
+                renderQuizScreen();
+            } else if (currentScreen === 'result') {
+                renderResultScreen();
+            }
+        }
+
+        function renderStartScreen() {
+            const startHtml = `
+                <div class="flex-1 flex flex-col items-center justify-center p-6 animate-pop">
+                    <div class="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl max-w-md w-full text-center border-4 border-brand-light">
+                        <div class="w-32 h-32 mx-auto mb-6 bg-brand-bg rounded-full flex items-center justify-center p-4 shadow-inner animate-bounce-subtle">
+                            ${vocabData[0].svg}
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-brand mb-2">คำศัพท์ภาษาจีน</h2>
+                        <h3 class="text-xl text-brand-light font-semibold mb-8">หมวดยานพาหนะ 🚗✈️</h3>
+                        <p class="text-gray-600 mb-8 font-medium">มาเรียนรู้คำศัพท์ยานพาหนะแสนสนุกกันเถอะ!</p>
+                        
+                        <button id="btn-start" class="w-full bg-brand hover:bg-brand-light text-white text-2xl font-bold py-4 px-8 rounded-2xl shadow-[0_6px_0_#51025c] hover:shadow-[0_4px_0_#51025c] hover:translate-y-1 transition-all">
+                            เริ่มเรียนเลย! ▶
+                        </button>
+                    </div>
+                </div>
+            `;
+            appContainer.innerHTML = startHtml;
+            document.getElementById('btn-start').addEventListener('click', () => {
+                currentCardIndex = 0;
+                isCardFlipped = false;
+                currentScreen = 'flashcard';
+                renderScreen();
+            });
+        }
+
+        function renderFlashcardScreen() {
+            const vocab = vocabData[currentCardIndex];
+            const progressPercent = ((currentCardIndex + 1) / vocabData.length) * 100;
+
+            const flashcardHtml = `
+                <div class="flex-1 flex flex-col p-4 sm:p-6 w-full max-w-2xl mx-auto h-full">
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4 sm:mb-6">
+                        <div class="flex justify-between text-brand-dark font-bold mb-2">
+                            <span>เรียนรู้คำศัพท์</span>
+                            <span>${currentCardIndex + 1} / ${vocabData.length}</span>
+                        </div>
+                        <div class="w-full bg-white rounded-full h-4 sm:h-5 shadow-inner overflow-hidden border-2 border-brand-light/30">
+                            <div class="bg-gradient-to-r from-brand-light to-brand h-full rounded-full transition-all duration-500 ease-out" style="width: ${progressPercent}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Card Container -->
+                    <div class="flex-1 flex items-center justify-center perspective-1000 w-full min-h-[300px]">
+                        <div id="flashcard" class="relative w-full max-w-sm aspect-[3/4] cursor-pointer transform-style-3d ${isCardFlipped ? 'rotate-y-180' : ''}">
+                            
+                            <!-- Front of Card (Chinese/Pinyin/Image) -->
+                            <div class="absolute w-full h-full backface-hidden bg-white border-4 border-brand-light rounded-[2.5rem] shadow-xl flex flex-col items-center justify-between p-6 sm:p-8 hover:shadow-2xl transition-shadow">
+                                <div class="text-center w-full">
+                                    <button class="btn-audio bg-brand-bg text-brand p-3 rounded-full hover:bg-brand-light hover:text-white transition-colors shadow-sm ml-auto block">
+                                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clip-rule="evenodd"></path></svg>
+                                    </button>
+                                </div>
+                                <div class="w-40 h-40 sm:w-48 sm:h-48 my-auto">
+                                    ${vocab.svg}
+                                </div>
+                                <div class="text-center w-full mt-4">
+                                    <h2 class="text-6xl sm:text-7xl font-chinese font-bold text-brand-dark mb-2 tracking-wide">${vocab.word}</h2>
+                                    <p class="text-2xl sm:text-3xl text-gray-500 font-medium">${vocab.pinyin}</p>
+                                </div>
+                                <div class="text-brand-light text-sm font-bold mt-4 animate-bounce">แตะเพื่อพลิกการ์ด 👆</div>
+                            </div>
+
+                            <!-- Back of Card (Thai Meaning) -->
+                            <div class="absolute w-full h-full backface-hidden bg-brand-bg border-4 border-brand-light rounded-[2.5rem] shadow-xl flex flex-col items-center justify-center p-6 sm:p-8 rotate-y-back overflow-y-auto">
+                                <div class="w-20 h-20 sm:w-24 sm:h-24 mb-4 opacity-80 shrink-0">
+                                    ${vocab.svg}
+                                </div>
+                                <h3 class="text-4xl sm:text-6xl font-bold text-brand mb-4 text-center leading-tight shrink-0">${vocab.thai}</h3>
+                                
+                                <!-- AI Feature Section -->
+                                <div id="ai-section" class="w-full flex flex-col items-center mt-2 shrink-0">
+                                    <button id="btn-ai-generate" class="bg-brand text-white px-5 py-2 rounded-full font-bold shadow-md hover:scale-105 transition-transform flex items-center gap-2 text-sm sm:text-base border-2 border-brand-light">
+                                        ✨ ขอประโยคตัวอย่างจาก AI
+                                    </button>
+                                    
+                                    <div id="ai-loading" class="hidden mt-3 text-brand font-bold animate-pulse text-sm">
+                                        กำลังคิด... 🧠✨
+                                    </div>
+                                    
+                                    <div id="ai-result" class="hidden mt-4 w-full bg-white rounded-2xl p-4 shadow-inner border-2 border-brand-light/30 text-center relative">
+                                        <button id="btn-ai-audio" class="absolute top-2 right-2 text-brand hover:text-brand-light bg-brand-bg rounded-full p-1 transition-colors">
+                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clip-rule="evenodd"></path></svg>
+                                        </button>
+                                        <p id="ai-text-zh" class="text-xl sm:text-2xl font-chinese font-bold text-gray-800 pr-6"></p>
+                                        <p id="ai-text-py" class="text-sm sm:text-base text-gray-500 mt-1"></p>
+                                        <p id="ai-text-th" class="text-sm sm:text-base font-bold text-brand mt-2"></p>
+                                    </div>
+                                </div>
+
+                                <div class="text-gray-400 text-xs font-bold mt-4 animate-bounce">แตะพื้นที่ว่างเพื่อพลิกกลับ 👆</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex justify-between items-center mt-6 gap-4">
+                        <button id="btn-prev" class="${currentCardIndex === 0 ? 'invisible' : ''} bg-white text-brand border-2 border-brand font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-2xl shadow-[0_4px_0_#760585] hover:translate-y-1 hover:shadow-[0_2px_0_#760585] transition-all text-lg sm:text-xl">
+                            ◀ ก่อนหน้า
+                        </button>
+                        
+                        ${currentCardIndex === vocabData.length - 1 ? `
+                            <button id="btn-to-quiz" class="bg-green-500 text-white font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-2xl shadow-[0_4px_0_#047857] hover:translate-y-1 hover:shadow-[0_2px_0_#047857] transition-all text-lg sm:text-xl animate-pulse">
+                                ทดสอบความจำ! 🏆
+                            </button>
+                        ` : `
+                            <button id="btn-next" class="bg-brand text-white font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-2xl shadow-[0_4px_0_#51025c] hover:translate-y-1 hover:shadow-[0_2px_0_#51025c] transition-all text-lg sm:text-xl">
+                                ถัดไป ▶
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+            
+            appContainer.innerHTML = flashcardHtml;
+
+            // Events
+            const card = document.getElementById('flashcard');
+            card.addEventListener('click', (e) => {
+                // Prevent flip if clicking audio buttons or AI features
+                if(e.target.closest('.btn-audio') || e.target.closest('#ai-section')) return;
+                
+                isCardFlipped = !isCardFlipped;
+                if(isCardFlipped) {
+                    card.classList.add('rotate-y-180');
+                } else {
+                    card.classList.remove('rotate-y-180');
+                }
+            });
+
+            // AI Example Button Logic
+            const btnAiGenerate = document.getElementById('btn-ai-generate');
+            const aiLoading = document.getElementById('ai-loading');
+            const aiResult = document.getElementById('ai-result');
+            let generatedSentence = "";
+
+            if (btnAiGenerate) {
+                btnAiGenerate.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    
+                    // Hide button, show loading
+                    btnAiGenerate.classList.add('hidden');
+                    aiLoading.classList.remove('hidden');
+                    aiResult.classList.add('hidden');
+
+                    const aiData = await fetchAIExampleSentence(vocab.word);
+                    
+                    aiLoading.classList.add('hidden');
+                    
+                    if (aiData) {
+                        document.getElementById('ai-text-zh').innerText = aiData.chinese;
+                        document.getElementById('ai-text-py').innerText = aiData.pinyin;
+                        document.getElementById('ai-text-th').innerText = aiData.thai;
+                        generatedSentence = aiData.chinese;
+                        aiResult.classList.remove('hidden');
+                    } else {
+                        // On error, show button again
+                        btnAiGenerate.classList.remove('hidden');
+                        btnAiGenerate.innerText = "❌ ลองใหม่อีกครั้ง";
+                    }
+                });
+            }
+
+            // AI Audio Button
+            const btnAiAudio = document.getElementById('btn-ai-audio');
+            if (btnAiAudio) {
+                btnAiAudio.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (generatedSentence) {
+                        speakChinese(generatedSentence);
+                    }
+                });
+            }
+
+            // Audio buttons
+            document.querySelectorAll('.btn-audio').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    speakChinese(vocab.word);
+                });
+            });
+
+            // Navigation
+            const btnPrev = document.getElementById('btn-prev');
+            if(btnPrev) {
+                btnPrev.addEventListener('click', () => {
+                    if (currentCardIndex > 0) {
+                        currentCardIndex--;
+                        isCardFlipped = false;
+                        renderScreen();
+                    }
+                });
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            if(btnNext) {
+                btnNext.addEventListener('click', () => {
+                    if (currentCardIndex < vocabData.length - 1) {
+                        currentCardIndex++;
+                        isCardFlipped = false;
+                        renderScreen();
+                    }
+                });
+            }
+
+            const btnToQuiz = document.getElementById('btn-to-quiz');
+            if(btnToQuiz) {
+                btnToQuiz.addEventListener('click', () => {
+                    generateQuiz();
+                    currentScreen = 'quiz';
+                    renderScreen();
+                });
+            }
+        }
+
+        function generateQuiz() {
+            // Create 5 random questions for the test to keep it engaging but not too long
+            quizQuestions = [];
+            let shuffledVocab = [...vocabData].sort(() => 0.5 - Math.random()).slice(0, 5);
+            
+            shuffledVocab.forEach(targetWord => {
+                // Pick 3 wrong options
+                let wrongOptions = vocabData.filter(v => v.id !== targetWord.id)
+                                            .sort(() => 0.5 - Math.random())
+                                            .slice(0, 3);
+                
+                let options = [targetWord, ...wrongOptions].sort(() => 0.5 - Math.random());
+                
+                quizQuestions.push({
+                    target: targetWord,
+                    options: options
+                });
+            });
+            
+            currentQuizIndex = 0;
+            score = 0;
+        }
+
+        function renderQuizScreen() {
+            const question = quizQuestions[currentQuizIndex];
+            const progressPercent = ((currentQuizIndex + 1) / quizQuestions.length) * 100;
+
+            const quizHtml = `
+                <div class="flex-1 flex flex-col p-4 sm:p-6 w-full max-w-2xl mx-auto h-full animate-pop">
+                    
+                    <div class="mb-4 sm:mb-6">
+                        <div class="flex justify-between text-brand-dark font-bold mb-2">
+                            <span>ด่านทดสอบความจำ</span>
+                            <span>ข้อ ${currentQuizIndex + 1} / ${quizQuestions.length}</span>
+                        </div>
+                        <div class="w-full bg-white rounded-full h-4 sm:h-5 shadow-inner overflow-hidden border-2 border-brand-light/30">
+                            <div class="bg-gradient-to-r from-green-400 to-green-500 h-full rounded-full transition-all duration-500 ease-out" style="width: ${progressPercent}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 flex-1 flex flex-col border-4 border-brand/20">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-center text-gray-700 mb-6">ภาพนี้คือคำศัพท์ใด?</h2>
+                        
+                        <div class="w-32 h-32 sm:w-48 sm:h-48 mx-auto mb-8 bg-brand-bg rounded-full flex items-center justify-center p-4 border-4 border-brand-light shadow-inner">
+                            ${question.target.svg}
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-auto">
+                            ${question.options.map((opt, index) => `
+                                <button class="quiz-option bg-gray-50 hover:bg-brand-bg border-2 border-gray-200 hover:border-brand text-xl sm:text-2xl font-chinese font-bold py-4 sm:py-6 rounded-2xl shadow-sm hover:shadow-md transition-all text-gray-700 hover:text-brand" data-id="${opt.id}">
+                                    ${opt.word} <span class="block text-sm sm:text-base font-sans text-gray-500 font-normal mt-1">${opt.pinyin}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            appContainer.innerHTML = quizHtml;
+
+            // Handle Answer Selection
+            document.querySelectorAll('.quiz-option').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const selectedId = parseInt(e.currentTarget.getAttribute('data-id'));
+                    checkAnswer(selectedId, question.target.id);
+                });
+            });
+        }
+
+        function checkAnswer(selectedId, correctId) {
+            if (selectedId === correctId) {
+                // Correct
+                score++;
+                playCorrectSound();
+                showModal(
+                    'success', 
+                    'เก่งมาก!', 
+                    'คำตอบถูกต้อง ยอดเยี่ยมไปเลย', 
+                    'ไปข้อต่อไป', 
+                    nextQuizQuestion
+                );
+            } else {
+                // Wrong
+                playWrongSound();
+                // Find correct word text
+                const correctWord = vocabData.find(v => v.id === correctId);
+                showModal(
+                    'error', 
+                    'พยายามใหม่นะ!', 
+                    `คำตอบที่ถูกคือ: ${correctWord.word} (${correctWord.thai})`, 
+                    'ไปข้อต่อไป', 
+                    nextQuizQuestion
+                );
+            }
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizQuestions.length) {
+                renderScreen();
+            } else {
+                currentScreen = 'result';
+                renderScreen();
+            }
+        }
+
+        function renderResultScreen() {
+            const percentage = (score / quizQuestions.length) * 100;
+            let message = "";
+            let emoji = "";
+            let colorClass = "";
+
+            if (percentage === 100) {
+                message = "อัจฉริยะมาก! สมบูรณ์แบบ!";
+                emoji = "🏆🎉";
+                colorClass = "text-green-500";
+            } else if (percentage >= 60) {
+                message = "ทำได้ดีมาก! เก่งสุดๆ";
+                emoji = "⭐👏";
+                colorClass = "text-brand";
+            } else {
+                message = "พยายามได้ดี! มาฝึกกันอีกนะ";
+                emoji = "💪😊";
+                colorClass = "text-orange-500";
+            }
+
+            const resultHtml = `
+                <div class="flex-1 flex flex-col items-center justify-center p-6 animate-pop">
+                    <div class="bg-white rounded-[3rem] p-8 md:p-12 shadow-2xl max-w-md w-full text-center border-4 border-brand-light relative overflow-hidden">
+                        
+                        <div class="text-6xl mb-4 animate-bounce">${emoji}</div>
+                        
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">สรุปคะแนน</h2>
+                        <h3 class="text-xl ${colorClass} font-bold mb-6">${message}</h3>
+                        
+                        <div class="flex justify-center items-end gap-2 mb-8">
+                            <span class="text-7xl font-black text-brand">${score}</span>
+                            <span class="text-3xl font-bold text-gray-400 mb-2">/ ${quizQuestions.length}</span>
+                        </div>
+                        
+                        <div class="flex flex-col gap-4">
+                            <button id="btn-retry" class="w-full bg-brand hover:bg-brand-light text-white text-xl font-bold py-4 rounded-2xl shadow-[0_6px_0_#51025c] hover:shadow-[0_4px_0_#51025c] hover:translate-y-1 transition-all">
+                                🔄 เล่นเกมทายคำอีกครั้ง
+                            </button>
+                            <button id="btn-back-home" class="w-full bg-white text-brand border-2 border-brand hover:bg-brand-bg text-xl font-bold py-4 rounded-2xl transition-all">
+                                🏠 กลับหน้าหลัก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            appContainer.innerHTML = resultHtml;
+
+            document.getElementById('btn-retry').addEventListener('click', () => {
+                generateQuiz();
+                currentScreen = 'quiz';
+                renderScreen();
+            });
+
+            document.getElementById('btn-back-home').addEventListener('click', () => {
+                currentScreen = 'start';
+                renderScreen();
+            });
+            
+            // Play a little cheer sound if score is good
+            if(percentage >= 60) {
+                 setTimeout(() => {
+                     playTone(400, 'sine', 0.1);
+                     setTimeout(() => playTone(600, 'sine', 0.1), 100);
+                     setTimeout(() => playTone(800, 'sine', 0.3), 200);
+                 }, 300);
+            }
+        }
+
+        btnHome.addEventListener('click', () => {
+            currentScreen = 'start';
+            renderScreen();
+        });
+
+        btnExit.addEventListener('click', () => {
+            // Since we can't actually close the browser window easily via JS for security reasons,
+            // we will simulate an exit by going back to the start screen and showing a bye message.
+            currentScreen = 'start';
+            renderScreen();
+            showModal('success', 'ลาก่อน!', 'ขอบคุณที่มาเรียนด้วยกันนะ กลับมาใหม่ล่ะ!', 'ตกลง');
+        });
+
+        // Initialize App
+        window.onload = () => {
+            renderScreen();
+        };
+
+    </script>
+</body>
+</html>

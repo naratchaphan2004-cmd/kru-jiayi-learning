@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมฝึกประโยค 会 / 不会</title>
+<style>
+:root{--bg:#fff7ee;--card:#fff;--ink:#3b2a4a;--mut:#7a6a88;--pri:#9b5fc0;--ok:#2e9e5b;--bad:#d9534f;--tile:#f3e6fa;--line:#d9c3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1726;--card:#2b2135;--ink:#f3eafa;--mut:#b9a8c9;--pri:#c28ae6;--ok:#5fd18b;--bad:#ff8a84;--tile:#3d2c4d;--line:#5a4570}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Sarabun",system-ui,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);text-align:center}
+.lv{color:var(--pri);font-weight:700;font-size:14px}.ins{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.pic{font-size:64px;line-height:1.2}
+.zh{font-size:34px;font-family:"Noto Serif SC","Songti SC","SimSun",serif;margin:8px 0;min-height:48px;word-break:break-all}
+.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--ink)}
+.opts,.pool,.ans{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--tile);color:var(--ink);border-radius:14px;padding:10px 16px;font-size:24px;font-family:"Noto Serif SC","Songti SC",serif}
+button:active{transform:scale(.96)}
+.ans{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:8px;align-items:center}
+.go{background:var(--pri);color:#fff;border-color:var(--pri);font-family:inherit;font-size:18px;margin-top:16px;width:100%}
+.big{font-size:28px;min-width:120px}
+.fb{margin-top:12px;font-size:16px;min-height:60px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.py{color:var(--mut);font-size:15px}
+.right{outline:3px solid var(--ok)}.wrong{outline:3px solid var(--bad)}
+.star{font-size:48px}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const Q=[
+// ระดับ 1: เลือกคำเติมช่องว่าง (มีรูป)
+{t:'f',e:'🍳👩',pre:'妈妈会',o:['做饭','游泳','开车','跳绳'],py:'Māma huì zuòfàn.',th:'แม่ทำอาหารเป็น'},
+{t:'f',e:'🎹👦',pre:'哥哥不会唱歌,他会',o:['弹钢琴','说汉语','打网球','做饭'],py:'Gēge bú huì chànggē, tā huì tán gāngqín.',th:'พี่ชายร้องเพลงไม่เป็น เขาเล่นเปียโนเป็น'},
+{t:'f',e:'🥋👩',pre:'妈妈会',o:['打太极拳','跳绳','游泳','开车'],py:'Māma huì dǎ tàijíquán.',th:'แม่รำไท่เก๊กเป็น'},
+{t:'f',e:'🪢🧒',pre:'弟弟会',o:['跳绳','做饭','弹钢琴','说汉语'],py:'Dìdi huì tiàoshéng.',th:'น้องชายกระโดดเชือกเป็น'},
+{t:'f',e:'🏊🧒',pre:'我会',o:['游泳','开车','打网球','跳绳'],py:'Wǒ huì yóuyǒng.',th:'ฉันว่ายน้ำเป็น'},
+{t:'f',e:'🎾👨',pre:'爸爸会',o:['打网球','做饭','游泳','弹钢琴'],py:'Bàba huì dǎ wǎngqiú.',th:'พ่อตีเทนนิสเป็น'},
+{t:'f',e:'🚗👩',pre:'姐姐会',o:['开车','跳绳','说汉语','做饭'],py:'Jiějie huì kāichē.',th:'พี่สาวขับรถเป็น'},
+{t:'f',e:'🗣️🇨🇳',pre:'他会',o:['说汉语','游泳','开车','打太极拳'],py:'Tā huì shuō Hànyǔ.',th:'เขาพูดภาษาจีนเป็น'},
+// ระดับ 2: เลือก 会 หรือ 不会 (ดูรูป ✅ = ทำได้ ❌ = ทำไม่ได้)
+{t:'c',e:'😰🏊❌',pre:'弟弟',post:'游泳。',a:'不会',py:'Dìdi bú huì yóuyǒng.',th:'น้องชายว่ายน้ำไม่เป็น'},
+{t:'c',e:'🍳👩✅',pre:'妈妈',post:'做饭。',a:'会',py:'Māma huì zuòfàn.',th:'แม่ทำอาหารเป็น'},
+{t:'c',e:'🎹👦✅',pre:'哥哥',post:'弹钢琴。',a:'会',py:'Gēge huì tán gāngqín.',th:'พี่ชายเล่นเปียโนเป็น'},
+{t:'c',e:'🚗🧒❌',pre:'我',post:'开车。',a:'不会',py:'Wǒ bú huì kāichē.',th:'ฉันขับรถไม่เป็น'},
+{t:'c',e:'🎾😵❌',pre:'他',post:'打网球。',a:'不会',py:'Tā bú huì dǎ wǎngqiú.',th:'เขาตีเทนนิสไม่เป็น'},
+// ระดับ 3: เรียงคำเป็นประโยค
+{t:'o',e:'✂️😟',w:['弟弟','不会','做','手工','。'],py:'Dìdi bú huì zuò shǒugōng.',th:'น้องชายทำงานฝีมือไม่เป็น'},
+{t:'o',e:'💃😣',w:['弟弟','不','喜欢','跳舞','。'],py:'Dìdi bù xǐhuan tiàowǔ.',th:'น้องชายไม่ชอบเต้นรำ'},
+{t:'o',e:'🏊😨',w:['弟弟','不会','游泳','。'],py:'Dìdi bú huì yóuyǒng.',th:'น้องชายว่ายน้ำไม่เป็น'},
+{t:'o',e:'⚽😄',w:['弟弟','喜欢','踢足球','。'],py:'Dìdi xǐhuan tī zúqiú.',th:'น้องชายชอบเตะฟุตบอล'},
+{t:'o',e:'🍳👩',w:['妈妈','会','做饭','。'],py:'Māma huì zuòfàn.',th:'แม่ทำอาหารเป็น'},
+{t:'o',e:'🎹👦',w:['哥哥','会','弹钢琴','。'],py:'Gēge huì tán gāngqín.',th:'พี่ชายเล่นเปียโนเป็น'},
+{t:'o',e:'🗣️🧒',w:['我','会','说汉语','。'],py:'Wǒ huì shuō Hànyǔ.',th:'ฉันพูดภาษาจีนเป็น'},
+{t:'o',e:'🥋👩',w:['妈妈','会','打太极拳','。'],py:'Māma huì dǎ tàijíquán.',th:'แม่รำไท่เก๊กเป็น'},
+{t:'o',e:'🪢❓',w:['弟弟','会','跳绳','吗','?'],py:'Dìdi huì tiàoshéng ma?',th:'น้องชายกระโดดเชือกเป็นไหม'},
+{t:'o',e:'🚗🙅',w:['他','不会','开车','。'],py:'Tā bú huì kāichē.',th:'เขาขับรถไม่เป็น'},
+{t:'o',e:'🎾🙅',w:['我','不会','打网球','。'],py:'Wǒ bú huì dǎ wǎngqiú.',th:'ฉันตีเทนนิสไม่เป็น'},
+{t:'o',e:'🎤🙅🎹👦',w:['哥哥','不会','唱歌',',','他','会','弹钢琴','。'],py:'Gēge bú huì chànggē, tā huì tán gāngqín.',th:'พี่ชายร้องเพลงไม่เป็น เขาเล่นเปียโนเป็น'}
+];
+const LV={f:['ด่าน 1 · เลือกคำเติมช่องว่าง','ดูรูป แล้วแตะคำที่เติมให้ถูก'],c:['ด่าน 2 · 会 หรือ 不会?','✅ = ทำได้ ❌ = ทำไม่ได้ เลือกให้ตรงกับรูป'],o:['ด่าน 3 · เรียงประโยค','แตะคำตามลำดับให้เป็นประโยคที่ถูกต้อง']};
+const app=document.getElementById('app');let i=0,score=0,streak=0,picked=[],locked=false;
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+function head(){return `<div class="top"><span>⭐ ${score}</span><span>ข้อ ${Math.min(i+1,25)}/25</span><span>🔥 ${streak}</span></div><div class="bar"><i style="width:${i/25*100}%"></i></div>`}
+function render(){
+if(i>=Q.length){const s=score>=200?'🏆':score>=140?'🌟':'👍';app.innerHTML=head()+`<div class="card"><div class="star">${s}</div><h2>จบเกมแล้ว!</h2><p>คะแนน ${score} / 250</p><button class="go" onclick="i=0;score=0;streak=0;render()">เล่นอีกครั้ง</button></div>`;return}
+const q=Q[i];locked=false;picked=[];
+let h=head()+`<div class="card"><div class="lv">${LV[q.t][0]}</div><div class="ins">${LV[q.t][1]}</div><div class="pic">${q.e}</div>`;
+if(q.t==='f'){h+=`<div class="zh">${q.pre}<span class="blank" id="bl"></span>。</div><div class="opts">${sh(q.o).map(o=>`<button onclick="pickF(this,'${o}')">${o}</button>`).join('')}</div>`}
+if(q.t==='c'){h+=`<div class="zh">${q.pre}<span class="blank" id="bl"></span>${q.post}</div><div class="opts"><button class="big" onclick="pickF(this,'会')">会</button><button class="big" onclick="pickF(this,'不会')">不会</button></div>`}
+if(q.t==='o'){h+=`<div class="ans" id="ans"></div><div class="pool" id="pool"></div><button class="go" onclick="checkO()">ตรวจคำตอบ</button>`;}
+h+=`<div class="fb" id="fb"></div></div>`;app.innerHTML=h;
+if(q.t==='o')drawO();
+}
+function pickF(b,v){if(locked)return;const q=Q[i];locked=true;const ok=v===(q.a||q.o[0]);
+document.getElementById('bl').textContent=q.a||q.o[0];b.classList.add(ok?'right':'wrong');finish(ok)}
+let tiles=[];
+function drawO(){const q=Q[i];if(!tiles.length||tiles.q!==i){tiles=sh(q.w.map((w,k)=>({w,k,u:false})));tiles.q=i}
+document.getElementById('ans').innerHTML=picked.map(k=>`<button onclick="rm(${k})">${tiles.find(t=>t.k===k).w}</button>`).join('');
+document.getElementById('pool').innerHTML=tiles.map(t=>t.u?'':`<button onclick="add(${t.k})">${t.w}</button>`).join('')}
+function add(k){if(locked)return;tiles.find(t=>t.k===k).u=true;picked.push(k);drawO()}
+function rm(k){if(locked)return;tiles.find(t=>t.k===k).u=false;picked=picked.filter(x=>x!==k);drawO()}
+function checkO(){if(locked||!picked.length)return;const q=Q[i];const ans=picked.map(k=>tiles.find(t=>t.k===k).w).join('');
+locked=true;const ok=ans===q.w.join('');
+if(ok){document.getElementById('ans').classList.add('right')}else{document.getElementById('ans').classList.add('wrong')}finish(ok)}
+function finish(ok){const q=Q[i];const full=q.t==='o'?q.w.join(''):(q.t==='c'?q.pre+q.a+q.post:q.pre+q.o[0]+'。');
+if(ok){score+=10;streak++}else streak=0;
+const f=document.getElementById('fb');f.className='fb '+(ok?'ok':'bad');
+f.innerHTML=`<b>${ok?'เก่งมาก! +10':'ยังไม่ถูก ลองดูเฉลย'}</b><div class="zh" style="font-size:26px;min-height:0">${full}</div><div class="py">${q.py}</div><div class="py">${q.th}</div>`;
+const nb=document.createElement('button');nb.className='go';nb.textContent=i===24?'ดูผลคะแนน':'ข้อต่อไป ▶';nb.onclick=()=>{i++;tiles=[];render()};f.after(nb)}
+render();
+</script></body></html>

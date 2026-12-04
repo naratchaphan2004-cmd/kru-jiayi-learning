@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>กระทงล่องน้ำ บทที่ 9 - 兔子的尾巴很短</title>
+    <style>
+        /* รีเซ็ตและตั้งค่าพื้นฐานทั้งหมดในไฟล์เดียว ไม่พึ่งพาไฟล์ภายนอก */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans Thai", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0a192f 0%, #112a4e 50%, #1a4470 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            position: relative;
+        }
+
+        button, .krathong-card, .clickable {
+            touch-action: manipulation;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .zh-font {
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif;
+        }
+
+        /* พื้นหลังท้องฟ้าและดวงจันทร์ */
+        #stars-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .moon {
+            position: fixed;
+            top: 24px;
+            right: 28px;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #fef08a, #fef3c7);
+            box-shadow: 0 0 45px rgba(254, 240, 138, 0.55);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.9;
+        }
+
+        @media (min-width: 640px) {
+            .moon {
+                top: 36px;
+                right: 56px;
+                width: 96px;
+                height: 96px;
+            }
+        }
+
+        /* อนิเมชันต่างๆ */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes floatWater {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+
+        @keyframes waterShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes candleFlicker {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes bounceAnimal {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* =========================================
+           หน้าจอเริ่มต้น (Start Screen - สลับหน้าเต็มจอ)
+           ========================================= */
+        #start-screen {
+            width: 100%;
+            max-width: 560px;
+            margin: auto;
+            z-index: 10;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 60%, #172554 100%);
+            border: 2px solid rgba(250, 204, 21, 0.65);
+            border-radius: 28px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 40px rgba(250, 204, 21, 0.15);
+        }
+
+        .start-animals {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .animal-bounce {
+            display: inline-block;
+            animation: bounceAnimal 1.6s ease-in-out infinite;
+        }
+
+        .start-title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fef08a, #facc15, #fcd34d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .start-subtitle {
+            color: #67e8f9;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .lesson-summary-box {
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 13.5px;
+            color: #dbeafe;
+            line-height: 1.55;
+        }
+
+        .lesson-summary-title {
+            font-weight: 700;
+            color: #fde047;
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 14.5px;
+        }
+
+        .summary-item {
+            margin-bottom: 6px;
+        }
+
+        .diff-select-label {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .start-diff-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .start-diff-btn {
+            padding: 12px 8px;
+            border-radius: 14px;
+            border: 1px solid #475569;
+            background: rgba(30, 41, 59, 0.8);
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .start-diff-btn.active {
+            border: 2px solid #facc15;
+            background: rgba(250, 204, 21, 0.2);
+            color: #fef08a;
+            font-weight: 700;
+        }
+
+        .btn-start-main {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(90deg, #facc15 0%, #fbbf24 50%, #f97316 100%);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 20px;
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.45);
+            transition: transform 0.15s;
+        }
+
+        .btn-start-main:active {
+            transform: scale(0.96);
+        }
+
+        /* =========================================
+           หน้าจอเล่นเกม (Game Screen)
+           ========================================= */
+        #game-screen {
+            width: 100%;
+            max-width: 980px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: auto;
+        }
+
+        .game-header-title {
+            text-align: center;
+        }
+
+        .game-header-title h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fde047;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (min-width: 640px) {
+            .game-header-title h1 {
+                font-size: 32px;
+            }
+        }
+
+        .game-header-title p {
+            color: #bfdbfe;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        /* แถบควบคุมด้านบน */
+        .control-bar {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 20px;
+            padding: 12px 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .diff-group {
+            display: flex;
+            gap: 4px;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .diff-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .diff-btn.active {
+            background: #f59e0b;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .stats-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0 auto;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #93c5fd;
+        }
+
+        .stat-val-score {
+            font-size: 20px;
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .stat-val-time {
+            font-size: 20px;
+            font-weight: 800;
+            color: #67e8f9;
+        }
+
+        .stat-val-prog {
+            font-size: 20px;
+            font-weight: 800;
+            color: #34d399;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(96, 165, 250, 0.25);
+        }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ctrl-btn {
+            padding: 8px 11px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-rate {
+            background: rgba(55, 48, 163, 0.85);
+            border: 1px solid rgba(129, 140, 248, 0.45);
+        }
+
+        .btn-speech {
+            background: rgba(30, 64, 175, 0.8);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+        }
+
+        .btn-hint {
+            background: rgba(217, 119, 6, 0.9);
+            border: 1px solid rgba(252, 211, 77, 0.5);
+        }
+
+        .btn-home {
+            background: rgba(51, 65, 85, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+        }
+
+        /* พื้นที่สายน้ำและโจทย์ */
+        .water-board {
+            width: 100%;
+            background: linear-gradient(180deg, rgba(22, 74, 132, 0.88) 0%, rgba(29, 91, 158, 0.92) 50%, rgba(18, 60, 110, 0.95) 100%);
+            background-size: 200% 200%;
+            animation: waterShimmer 8s ease infinite;
+            border: 2px solid rgba(34, 211, 238, 0.35);
+            border-radius: 26px;
+            padding: 18px 16px 24px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* กล่องโจทย์ประจำข้อ */
+        .prompt-box {
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid rgba(250, 204, 21, 0.75);
+            border-radius: 20px;
+            padding: 16px 18px;
+            text-align: center;
+            box-shadow: 0 0 28px rgba(250, 204, 21, 0.2);
+        }
+
+        .prompt-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .q-num-badge {
+            background: #facc15;
+            color: #090d16;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .q-type-badge {
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(244, 114, 182, 0.45);
+            background: rgba(131, 24, 67, 0.7);
+            color: #fbcfe8;
+        }
+
+        .q-type-sentence {
+            border-color: rgba(251, 191, 36, 0.45);
+            background: rgba(120, 53, 15, 0.7);
+            color: #fde68a;
+        }
+
+        .q-type-dialog {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(6, 78, 59, 0.7);
+            color: #a7f3d0;
+        }
+
+        .q-type-speaking {
+            border-color: rgba(34, 211, 238, 0.55);
+            background: rgba(22, 78, 99, 0.85);
+            color: #a5f3fc;
+        }
+
+        .prompt-audio-trigger {
+            margin: 8px 0;
+            padding: 6px;
+            border-radius: 14px;
+        }
+
+        .q-zh-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        @media (min-width: 640px) {
+            .q-zh-text {
+                font-size: 42px;
+            }
+        }
+
+        .q-py-pill {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(100, 116, 139, 0.6);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fde047;
+        }
+
+        .q-instruction-text {
+            font-size: 13.5px;
+            color: #a5f3fc;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* กริดกระทงตัวเลือก */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            justify-items: center;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 640px) {
+            .options-grid.cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 640px;
+            }
+            .options-grid.cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .options-grid.cols-6 {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 680px;
+            }
+        }
+
+        /* การ์ดกระทง */
+        .krathong-card {
+            width: 100%;
+            max-width: 185px;
+            min-height: 172px;
+            border-radius: 24px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+            animation: floatWater 4s ease-in-out infinite;
+            transition: transform 0.25s, box-shadow 0.25s, opacity 0.25s;
+        }
+
+        .krathong-card:nth-child(even) {
+            animation-delay: -1.5s;
+            animation-duration: 4.5s;
+        }
+
+        .krathong-card:nth-child(3n) {
+            animation-delay: -2.8s;
+            animation-duration: 3.8s;
+        }
+
+        .theme-pink {
+            background: linear-gradient(180deg, rgba(236, 72, 153, 0.92), rgba(190, 18, 60, 0.94));
+            border: 2px solid rgba(249, 168, 212, 0.65);
+        }
+
+        .theme-purple {
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.92), rgba(67, 56, 202, 0.94));
+            border: 2px solid rgba(216, 180, 254, 0.65);
+        }
+
+        .theme-amber {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.92), rgba(194, 65, 12, 0.94));
+            border: 2px solid rgba(253, 224, 71, 0.65);
+        }
+
+        .theme-fuchsia {
+            background: linear-gradient(180deg, rgba(217, 70, 239, 0.92), rgba(190, 24, 93, 0.94));
+            border: 2px solid rgba(240, 171, 252, 0.65);
+        }
+
+        .krathong-card.error {
+            animation: shakeError 0.4s ease-in-out;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .krathong-card.matched {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            border-color: #6ee7b7 !important;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.85);
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .candle-group {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .incense {
+            width: 2px;
+            height: 12px;
+            background: rgba(253, 230, 138, 0.85);
+            border-radius: 2px;
+        }
+
+        .candle-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .candle-flame {
+            width: 8px;
+            height: 12px;
+            background: linear-gradient(0deg, #f97316, #fde047, #ffffff);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fde047;
+            animation: candleFlicker 1.2s ease-in-out infinite;
+        }
+
+        .candle-body {
+            width: 6px;
+            height: 8px;
+            background: #fef9c3;
+            border-radius: 2px;
+        }
+
+        .krathong-content {
+            text-align: center;
+            margin: auto 0;
+            padding: 4px;
+        }
+
+        .krathong-zh {
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .zh-xl { font-size: 30px; }
+        .zh-lg { font-size: 24px; }
+        .zh-md { font-size: 19px; line-height: 1.3; }
+        .zh-sm { font-size: 16px; line-height: 1.3; }
+
+        .krathong-py {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #fef08a;
+            background: rgba(0, 0, 0, 0.28);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        /* พื้นที่ฝึกพูด AI */
+        #speaking-area {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .speaking-card {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .speaking-hint {
+            font-size: 13.5px;
+            color: #a5f3fc;
+            margin-bottom: 14px;
+        }
+
+        .btn-mic {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            border: 4px solid rgba(254, 205, 211, 0.85);
+            background: linear-gradient(180deg, #f43f5e, #b91c1c);
+            color: #ffffff;
+            font-size: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(225, 29, 72, 0.5);
+        }
+
+        .btn-mic.recording {
+            background: linear-gradient(180deg, #f59e0b, #ea580c);
+            animation: micPulse 1.4s infinite;
+        }
+
+        .mic-status-text {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #fcd34d;
+            margin-top: 10px;
+        }
+
+        .ai-feedback-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid #475569;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .ai-badge-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .ai-badge {
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .badge-wait { background: rgba(59, 130, 246, 0.3); color: #bfdbfe; }
+        .badge-pass { background: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+        .badge-fail { background: rgba(244, 63, 94, 0.3); color: #fda4af; }
+
+        .btn-skip-speaking {
+            background: transparent;
+            border: none;
+            color: #bae6fd;
+            text-decoration: underline;
+            font-size: 12.5px;
+            padding: 6px 12px;
+        }
+
+        /* =========================================
+           หน้าจอสรุปคะแนน (Win Screen - สลับหน้าเต็มจอ)
+           ========================================= */
+        #win-screen {
+            width: 100%;
+            max-width: 480px;
+            margin: auto;
+            z-index: 10;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid rgba(250, 204, 21, 0.65);
+            border-radius: 28px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+        }
+
+        .win-emoji {
+            font-size: 52px;
+            margin-bottom: 10px;
+            animation: bounceAnimal 1.5s infinite;
+        }
+
+        .win-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #facc15;
+            margin-bottom: 6px;
+        }
+
+        .win-sub {
+            color: #bfdbfe;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .win-stats-grid {
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(71, 85, 105, 0.6);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        /* แถบแจ้งเตือนด้านล่าง */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            max-width: 92vw;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- พื้นหลังท้องฟ้ายามค่ำคืน ดวงจันทร์ และดวงดาว -->
+    <div id="stars-container"></div>
+    <div class="moon"></div>
+
+    <!-- ==========================================
+         หน้าที่ 1: หน้าจอเริ่มต้นเกม (ไม่มี Modal ซ้อนทับ)
+         ========================================== -->
+    <section id="start-screen">
+        <div class="start-animals">
+            <span class="animal-bounce">🐇</span>
+            <span>🪷</span>
+            <span class="animal-bounce" style="animation-delay: 0.25s;">🦒</span>
+        </div>
+        <h2 class="start-title">กระทงล่องน้ำ บทที่ 9</h2>
+        <p class="start-subtitle">兔子的尾巴很短 (กระต่ายหางสั้นมาก)</p>
+
+        <div class="lesson-summary-box">
+            <div class="lesson-summary-title">📚 ตะลุยโจทย์ทีละข้อ ครบทั้งหมด 22 ข้อ:</div>
+            <div class="summary-item"><strong style="color:#f472b6;">• คำตรงข้าม:</strong> 大 - 小, 高 - 矮, 长 - 短, 哥哥 - 弟弟, 爸爸 - 妈妈, 大象 - 小鸟</div>
+            <div class="summary-item"><strong style="color:#fbbf24;">• ประโยคบรรยาย:</strong> 兔子的尾巴 ↔ 很短, 长颈鹿的脖子 ↔ 很长 ฯลฯ</div>
+            <div class="summary-item"><strong style="color:#34d399;">• บทสนทนา ถาม-ตอบ:</strong> 谁很高？ ↔ 妈妈很高。, 谁的鼻子很长？ ↔ 大象的鼻子很长。</div>
+            <div class="summary-item"><strong style="color:#22d3ee;">• 🎙️ ฝึกพูด AI (4 ข้อ):</strong> พูดภาษาจีนใส่ไมค์ ให้ AI ตรวจความถูกต้อง!</div>
+        </div>
+
+        <div class="diff-select-label">เลือกจำนวนกระทงตัวเลือกต่อข้อ:</div>
+        <div class="start-diff-grid">
+            <button type="button" id="start-diff-3" class="start-diff-btn" data-count="3">3 ตัวเลือก</button>
+            <button type="button" id="start-diff-4" class="start-diff-btn active" data-count="4">4 ตัวเลือก (แนะนำ)</button>
+            <button type="button" id="start-diff-6" class="start-diff-btn" data-count="6">6 ตัวเลือก</button>
+        </div>
+
+        <button type="button" id="btn-start-game" class="btn-start-main">
+            🚀 เริ่มเกม (开始游戏)
+        </button>
+    </section>
+
+    <!-- ==========================================
+         หน้าที่ 2: หน้าจอเล่นเกม
+         ========================================== -->
+    <section id="game-screen" class="hidden">
+        <header class="game-header-title">
+            <h1>🪷 กระทงล่องน้ำ บทที่ 9 🛶</h1>
+            <p>加油2 第9课: 兔子的尾巴很短 (กระต่ายหางสั้นมาก)</p>
+        </header>
+
+        <!-- แถบสถานะและปุ่มควบคุม -->
+        <div class="control-bar">
+            <div class="diff-group">
+                <button type="button" id="btn-diff-3" class="diff-btn" data-count="3">3 ตัวเลือก</button>
+                <button type="button" id="btn-diff-4" class="diff-btn active" data-count="4">4 ตัวเลือก</button>
+                <button type="button" id="btn-diff-6" class="diff-btn" data-count="6">6 ตัวเลือก</button>
+            </div>
+
+            <div class="stats-group">
+                <div class="stat-box">
+                    <div class="stat-label">คะแนน</div>
+                    <div id="score" class="stat-val-score">0</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <div class="stat-label">เวลา</div>
+                    <div id="timer" class="stat-val-time">00:00</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <div class="stat-label">ข้อที่</div>
+                    <div id="question-progress" class="stat-val-prog">1/22</div>
+                </div>
+            </div>
+
+            <div class="action-btns">
+                <button type="button" id="btn-rate" class="ctrl-btn btn-rate" title="ปรับความเร็วเสียงอ่าน">
+                    <span id="rate-icon">🐢</span>
+                    <span id="rate-text">ช้า</span>
+                </button>
+                <button type="button" id="btn-speech" class="ctrl-btn btn-speech" title="เปิด/ปิดเสียงอ่าน">
+                    <span id="speech-icon">🔊</span>
+                    <span>เสียงอ่าน</span>
+                </button>
+                <button type="button" id="btn-hint" class="ctrl-btn btn-hint" title="ตัวช่วย">
+                    <span>💡</span>
+                    <span>ตัวช่วย (<span id="hint-count">3</span>)</span>
+                </button>
+                <button type="button" id="btn-home" class="ctrl-btn btn-home" title="กลับหน้าหลัก">
+                    <span>🏠</span>
+                    <span>หน้าหลัก</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- พื้นที่สายน้ำ โจทย์ และกระทงตัวเลือก -->
+        <main class="water-board">
+            <div class="prompt-box">
+                <div class="prompt-header">
+                    <span id="q-number-badge" class="q-num-badge">ข้อที่ 1 / 22</span>
+                    <span id="q-type-badge" class="q-type-badge">คำตรงข้าม</span>
+                </div>
+
+                <div id="prompt-audio-btn" class="prompt-audio-trigger clickable" title="แตะเพื่อฟังเสียงโจทย์ซ้ำ">
+                    <div id="q-zh" class="zh-font q-zh-text">大</div>
+                    <div class="q-py-pill">
+                        <span id="q-py">dà</span>
+                        <span>🔊</span>
+                    </div>
+                </div>
+
+                <div id="q-instruction" class="q-instruction-text">
+                    เลือกกระทงที่มีความหมายตรงข้ามกัน
+                </div>
+            </div>
+
+            <!-- กริดกระทงตัวเลือก -->
+            <div id="board" class="options-grid cols-4"></div>
+
+            <!-- พื้นที่ฝึกพูดใส่ไมค์ AI -->
+            <div id="speaking-area" class="hidden">
+                <div class="speaking-card">
+                    <p id="speaking-hint-text" class="speaking-hint">
+                        กดปุ่มไมโครโฟนด้านล่าง แล้วพูดประโยคภาษาจีนให้ชัดเจน
+                    </p>
+                    <button type="button" id="btn-mic" class="btn-mic">🎙️</button>
+                    <div id="mic-status" class="mic-status-text">แตะปุ่มไมค์เพื่อเริ่มพูด</div>
+
+                    <div id="ai-feedback-box" class="ai-feedback-box hidden">
+                        <div class="ai-badge-row">
+                            <span id="ai-result-badge" class="ai-badge badge-wait">กำลังตรวจ...</span>
+                            <span style="font-size:11px;color:#94a3b8;">🤖 AI ตรวจการออกเสียง</span>
+                        </div>
+                        <p id="ai-heard-text" style="color:#a5f3fc;margin-bottom:4px;"></p>
+                        <p id="ai-comment-text" style="color:#ffffff;line-height:1.45;"></p>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-skip-speaking" class="btn-skip-speaking">
+                    ข้ามข้อฝึกพูดนี้ (หากไม่มีไมโครโฟน) →
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <!-- ==========================================
+         หน้าที่ 3: หน้าจอสรุปคะแนน (ไม่มี Modal ซ้อนทับ)
+         ========================================== -->
+    <section id="win-screen" class="hidden">
+        <div class="win-emoji">🏆🪷🎉</div>
+        <h2 class="win-title">สุดยอด! พิชิตครบ 22 ข้อแล้ว!</h2>
+        <p class="win-sub">คุณฝึกทั้งคำตรงข้าม ประโยค บทสนทนา และการพูดครบทั้งหมดแล้ว</p>
+
+        <div class="win-stats-grid">
+            <div>
+                <div class="stat-label">คะแนนรวม</div>
+                <div id="final-score" class="stat-val-score">0</div>
+            </div>
+            <div>
+                <div class="stat-label">เวลาที่ใช้</div>
+                <div id="final-time" class="stat-val-time">00:00</div>
+            </div>
+            <div>
+                <div class="stat-label">ทำสำเร็จ</div>
+                <div id="final-total" class="stat-val-prog">22/22</div>
+            </div>
+        </div>
+
+        <button type="button" id="btn-play-again" class="btn-start-main">
+            เล่นใหม่อีกครั้ง 🛶
+        </button>
+    </section>
+
+    <!-- แถบแจ้งเตือนข้อความ -->
+    <div id="toast">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">ข้อความแจ้งเตือน</span>
+    </div>
+
+    <script>
+        // คลังข้อมูลรวม 18 ข้อจับคู่ จากหนังสือเรียน 加油2 บทที่ 9
+        const allLessonPairs = [
+            // คำตรงข้ามและคำศัพท์คู่ในบทเรียน
+            { type: "คำตรงข้าม", zh: "大", py: "dà", oppZh: "小", oppPy: "xiǎo" },
+            { type: "คำตรงข้าม", zh: "高", py: "gāo", oppZh: "矮", oppPy: "ǎi" },
+            { type: "คำตรงข้าม", zh: "长", py: "cháng", oppZh: "短", oppPy: "duǎn" },
+            { type: "คำตรงข้าม", zh: "哥哥", py: "gēge", oppZh: "弟弟", oppPy: "dìdi" },
+            { type: "คำตรงข้าม", zh: "爸爸", py: "bàba", oppZh: "妈妈", oppPy: "māma" },
+            { type: "คำตรงข้าม", zh: "大象", py: "dàxiàng", oppZh: "小鸟", oppPy: "xiǎo niǎo" },
+
+            // ประโยคและวลีบรรยายลักษณะในบทเรียน
+            { type: "ประโยค", zh: "兔子的尾巴", py: "tùzi de wěiba", oppZh: "很短", oppPy: "hěn duǎn" },
+            { type: "ประโยค", zh: "长颈鹿的脖子", py: "chángjǐnglù de bózi", oppZh: "很长", oppPy: "hěn cháng" },
+            { type: "ประโยค", zh: "大象的耳朵", py: "dàxiàng de ěrduo", oppZh: "很大", oppPy: "hěn dà" },
+            { type: "ประโยค", zh: "小鸟的眼睛", py: "xiǎo niǎo de yǎnjing", oppZh: "很小", oppPy: "hěn xiǎo" },
+            { type: "ประโยค", zh: "小猫的眼睛", py: "xiǎo māo de yǎnjing", oppZh: "很漂亮", oppPy: "hěn piàoliang" },
+            { type: "ประโยค", zh: "兔子的耳朵", py: "tùzi de ěrduo", oppZh: "很长", oppPy: "hěn cháng" },
+            { type: "ประโยค", zh: "小鱼的尾巴", py: "xiǎo yú de wěiba", oppZh: "很长", oppPy: "hěn cháng" },
+
+            // บทสนทนา ถาม-ตอบ จากบทเรียน
+            { type: "บทสนทนา", zh: "谁很高？", py: "Shéi hěn gāo?", oppZh: "妈妈很高。", oppPy: "Māma hěn gāo." },
+            { type: "บทสนทนา", zh: "妹妹高吗？", py: "Mèimei gāo ma?", oppZh: "妹妹很矮。", oppPy: "Mèimei hěn ǎi." },
+            { type: "บทสนทนา", zh: "谁很大？", py: "Shéi hěn dà?", oppZh: "大象很大。", oppPy: "Dàxiàng hěn dà." },
+            { type: "บทสนทนา", zh: "兔子的尾巴长吗？", py: "Tùzi de wěiba cháng ma?", oppZh: "兔子的尾巴很短。", oppPy: "Tùzi de wěiba hěn duǎn." },
+            { type: "บทสนทนา", zh: "谁的鼻子很长？", py: "Shéi de bízi hěn cháng?", oppZh: "大象的鼻子很长。", oppPy: "Dàxiàng de bízi hěn cháng." }
+        ];
+
+        // คลังข้อสอบฝึกพูดใส่ไมค์ตรวจคำตอบโดย AI (4 ข้อ)
+        const speakingPrompts = [
+            {
+                type: "ฝึกพูด AI",
+                isSpeaking: true,
+                promptZh: "兔子的尾巴很短。",
+                promptPy: "Tùzi de wěiba hěn duǎn.",
+                expectedZh: "兔子的尾巴很短",
+                instruction: "กดปุ่มไมค์ แล้วพูดประโยคด้านบนให้ชัดเจน",
+                hint: "ลองออกเสียงตามพินอิน: Tùzi de wěiba hěn duǎn"
+            },
+            {
+                type: "ฝึกพูด AI",
+                isSpeaking: true,
+                promptZh: "长颈鹿的脖子很长。",
+                promptPy: "Chángjǐnglù de bózi hěn cháng.",
+                expectedZh: "长颈鹿的脖子很长",
+                instruction: "กดปุ่มไมค์ แล้วพูดประโยคด้านบนให้ชัดเจน",
+                hint: "ลองออกเสียงตามพินอิน: Chángjǐnglù de bózi hěn cháng"
+            },
+            {
+                type: "ฝึกพูด AI",
+                isSpeaking: true,
+                promptZh: "大象很大，小鸟很小。",
+                promptPy: "Dàxiàng hěn dà, xiǎo niǎo hěn xiǎo.",
+                expectedZh: "大象很大，小鸟很小",
+                instruction: "กดปุ่มไมค์ แล้วพูดประโยคเปรียบเทียบขนาดด้านบน",
+                hint: "ลองออกเสียง: Dàxiàng hěn dà, xiǎo niǎo hěn xiǎo"
+            },
+            {
+                type: "ฝึกพูด AI",
+                isSpeaking: true,
+                promptZh: "谁的鼻子很长？",
+                promptPy: "Shéi de bízi hěn cháng?",
+                expectedZh: "大象的鼻子很长",
+                instruction: "ฟังคำถาม แล้วกดไมค์ตอบเป็นภาษาจีนว่า \"ช้างจมูกยาวมาก\"",
+                hint: "คำใบ้คำตอบ: 大象的鼻子很长 (Dàxiàng de bízi hěn cháng)"
+            }
+        ];
+
+        const krathongThemeClasses = ["theme-pink", "theme-purple", "theme-amber", "theme-fuchsia"];
+
+        // ตัวแปรสถานะเกม
+        let optionCount = 4;
+        let questionQueue = [];
+        let currentQuestionIndex = 0;
+        let currentQuestion = null;
+        let isProcessing = false;
+        let score = 0;
+        let hintsRemaining = 3;
+        let speechEnabled = true;
+        let speechRate = 0.62;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let audioCtx = null;
+        let isGameStarted = false;
+
+        // สถานะการบันทึกเสียงไมโครโฟน
+        let isRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let speechRecognition = null;
+
+        // ฟังก์ชันสลับหน้าจอ (Screen Switcher - ไม่มี Modal ซ้อนทับ)
+        function switchScreen(screenId) {
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("game-screen").classList.add("hidden");
+            document.getElementById("win-screen").classList.add("hidden");
+            document.getElementById(screenId).classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // สร้างดวงดาวบนท้องฟ้า
+        function createStars() {
+            const container = document.getElementById("stars-container");
+            if (!container) return;
+            for (let i = 0; i < 32; i++) {
+                const star = document.createElement("div");
+                const size = Math.random() * 3 + 1;
+                star.style.cssText = `
+                    position: absolute;
+                    top: ${Math.random() * 65}%;
+                    left: ${Math.random() * 100}%;
+                    width: ${size}px;
+                    height: ${size}px;
+                    background: #ffffff;
+                    border-radius: 50%;
+                    animation: twinkle ${Math.random() * 3 + 2}s infinite ease-in-out ${Math.random() * 2}s;
+                `;
+                container.appendChild(star);
+            }
+        }
+
+        // สร้างเสียงเอฟเฟกต์ด้วย Web Audio API ในตัวเบราว์เซอร์ (ไม่ต้องโหลดไฟล์ภายนอก)
+        function playSound(type) {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+
+                const playTone = (freq, startTime, duration, waveType = "sine") => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = waveType;
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.12, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                };
+
+                const now = audioCtx.currentTime;
+                if (type === "select") {
+                    playTone(523.25, now, 0.12);
+                } else if (type === "match") {
+                    playTone(523.25, now, 0.14);
+                    playTone(659.25, now + 0.08, 0.14);
+                    playTone(783.99, now + 0.16, 0.22);
+                } else if (type === "wrong") {
+                    playTone(220, now, 0.18, "triangle");
+                    playTone(185, now + 0.12, 0.22, "triangle");
+                } else if (type === "win") {
+                    playTone(523.25, now, 0.15);
+                    playTone(659.25, now + 0.12, 0.15);
+                    playTone(783.99, now + 0.24, 0.15);
+                    playTone(1046.5, now + 0.36, 0.35);
+                }
+            } catch (e) {
+                // ข้ามหากอุปกรณ์ปิดเสียง
+            }
+        }
+
+        // ระบบอ่านออกเสียงภาษาจีนแบบรอจนจบประโยค
+        function speakChinese(text, onCompleteCallback = null) {
+            let callbackFired = false;
+            const triggerDone = () => {
+                if (callbackFired) return;
+                callbackFired = true;
+                if (typeof onCompleteCallback === "function") {
+                    onCompleteCallback();
+                }
+            };
+
+            if (!speechEnabled || !("speechSynthesis" in window)) {
+                setTimeout(triggerDone, onCompleteCallback ? 650 : 0);
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "zh-CN";
+                utterance.rate = speechRate;
+
+                const estimatedMs = Math.max(1800, text.length * (speechRate < 0.75 ? 480 : 340) + 900);
+                const safetyTimer = setTimeout(() => {
+                    triggerDone();
+                }, estimatedMs);
+
+                utterance.onend = () => {
+                    clearTimeout(safetyTimer);
+                    setTimeout(triggerDone, 450);
+                };
+
+                utterance.onerror = () => {
+                    clearTimeout(safetyTimer);
+                    setTimeout(triggerDone, 300);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                setTimeout(triggerDone, 500);
+            }
+        }
+
+        function toggleSpeechRate() {
+            if (speechRate < 0.75) {
+                speechRate = 0.85;
+                document.getElementById("rate-icon").innerText = "🐇";
+                document.getElementById("rate-text").innerText = "ปกติ";
+                showToast("ความเร็วเสียงอ่าน: จังหวะปกติ", "🐇");
+            } else {
+                speechRate = 0.62;
+                document.getElementById("rate-icon").innerText = "🐢";
+                document.getElementById("rate-text").innerText = "ช้า";
+                showToast("ความเร็วเสียงอ่าน: จังหวะช้า ชัดเจน", "🐢");
+            }
+            if (currentQuestion && !isProcessing) {
+                speakChinese(currentQuestion.promptZh);
+            }
+        }
+
+        function toggleSpeech() {
+            speechEnabled = !speechEnabled;
+            if (!speechEnabled && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById("speech-icon").innerText = speechEnabled ? "🔊" : "🔇";
+            showToast(speechEnabled ? "เปิดเสียงอ่านภาษาจีนแล้ว" : "ปิดเสียงอ่านภาษาจีนแล้ว", speechEnabled ? "🔊" : "🔇");
+        }
+
+        let toastTimeout = null;
+        function showToast(msg, icon = "✨") {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-msg").innerText = msg;
+            document.getElementById("toast-icon").innerText = icon;
+            toast.classList.add("show");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2400);
+        }
+
+        // เลือกจำนวนตัวเลือกต่อข้อ
+        function updateDifficultySelection(count) {
+            optionCount = count;
+            document.querySelectorAll(".start-diff-btn").forEach(btn => {
+                btn.classList.toggle("active", Number(btn.dataset.count) === optionCount);
+            });
+            document.querySelectorAll(".diff-btn").forEach(btn => {
+                btn.classList.toggle("active", Number(btn.dataset.count) === optionCount);
+            });
+            if (isGameStarted && currentQuestion && !currentQuestion.isSpeaking) {
+                renderQuestion(currentQuestion);
+            }
+        }
+
+        // เริ่มเกมจากหน้าเริ่มต้น
+        function startGame() {
+            isGameStarted = true;
+            switchScreen("game-screen");
+            playSound("match");
+            resetFullSession();
+        }
+
+        // กลับหน้าหลัก
+        function goHome() {
+            stopActiveRecording();
+            clearInterval(timerInterval);
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            isGameStarted = false;
+            switchScreen("start-screen");
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+            const secs = String(secondsElapsed % 60).padStart(2, "0");
+            document.getElementById("timer").innerText = `${mins}:${secs}`;
+        }
+
+        // สร้างการ์ดกระทงตัวเลือก
+        function createOptionKrathongElement(optData, index) {
+            const themeClass = krathongThemeClasses[index % krathongThemeClasses.length];
+            const el = document.createElement("div");
+
+            const textLen = optData.zh.length;
+            let zhSizeClass = "zh-xl";
+            if (textLen >= 7) {
+                zhSizeClass = "zh-sm";
+            } else if (textLen >= 4) {
+                zhSizeClass = "zh-md";
+            } else if (textLen >= 2) {
+                zhSizeClass = "zh-lg";
+            }
+
+            el.className = `krathong-card ${themeClass}`;
+            el.dataset.isCorrect = optData.isCorrect ? "true" : "false";
+
+            el.innerHTML = `
+                <div class="candle-group">
+                    <div class="incense"></div>
+                    <div class="candle-unit">
+                        <div class="candle-flame"></div>
+                        <div class="candle-body"></div>
+                    </div>
+                    <div class="incense"></div>
+                </div>
+
+                <div class="krathong-content">
+                    <div class="zh-font krathong-zh ${zhSizeClass}">${optData.zh}</div>
+                    <div class="krathong-py">${optData.py}</div>
+                </div>
+
+                <svg viewBox="0 0 120 24" style="width:110px;height:20px;">
+                    <path d="M5,4 Q60,14 115,4 L102,20 Q60,25 18,20 Z" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                    <path d="M12,6 L25,18 M35,8 L45,20 M60,9 L60,21 M85,8 L75,20 M108,6 L95,18" stroke="#22c55e" stroke-width="1.2"/>
+                </svg>
+            `;
+
+            el.addEventListener("click", () => handleOptionClick(el, optData));
+            return el;
+        }
+
+        // เมื่อเลือกกระทงตัวเลือก
+        function handleOptionClick(el, optData) {
+            if (isProcessing || el.classList.contains("error") || el.classList.contains("matched")) return;
+
+            if (optData.isCorrect) {
+                isProcessing = true;
+                playSound("match");
+                el.classList.add("matched");
+
+                score += 100;
+                updateStatsUI();
+                showToast(`ถูกต้อง! ฟังเสียง "${optData.zh}" ให้จบก่อนไปข้อถัดไปนะ`, "🪷");
+
+                speakChinese(optData.zh, () => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex >= questionQueue.length) {
+                        handleAllQuestionsWin();
+                    } else {
+                        loadQuestion(currentQuestionIndex);
+                    }
+                });
+            } else {
+                speakChinese(optData.zh);
+                playSound("wrong");
+                el.classList.add("error");
+                score = Math.max(0, score - 15);
+                updateStatsUI();
+                showToast("ยังไม่ตรง ลองเลือกกระทงอื่นดูนะ!", "❌");
+            }
+        }
+
+        // ตัวช่วย (Hint)
+        function useHint() {
+            if (hintsRemaining <= 0 || isProcessing) {
+                showToast("ตัวช่วยหมดแล้ว!", "💡");
+                return;
+            }
+
+            if (currentQuestion && currentQuestion.isSpeaking) {
+                speakChinese(currentQuestion.expectedZh);
+                hintsRemaining--;
+                document.getElementById("hint-count").innerText = hintsRemaining;
+                showToast("ฟังตัวอย่างการออกเสียงคำตอบที่ถูกต้องนะ!", "🔊");
+                return;
+            }
+
+            const wrongOptions = Array.from(document.querySelectorAll('.krathong-card[data-is-correct="false"]:not(.error)'));
+            if (wrongOptions.length === 0) {
+                showToast("เหลือแต่คำตอบที่ถูกต้องแล้ว!", "✨");
+                return;
+            }
+
+            const randomWrong = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+            randomWrong.classList.add("error");
+
+            hintsRemaining--;
+            document.getElementById("hint-count").innerText = hintsRemaining;
+            playSound("select");
+            showToast("ตัดกระทงตัวเลือกที่ผิดออกให้ 1 ใบแล้ว!", "💡");
+        }
+
+        // ==========================================
+        // ระบบฝึกพูดใส่ไมค์ตรวจคำตอบโดย Gemini AI
+        // ==========================================
+        function stopActiveRecording() {
+            isRecording = false;
+            const micBtn = document.getElementById("btn-mic");
+            if (micBtn) {
+                micBtn.classList.remove("recording");
+                micBtn.innerText = "🎙️";
+            }
+            if (mediaRecorder && mediaRecorder.state && mediaRecorder.state !== "inactive") {
+                try { mediaRecorder.stop(); } catch (e) {}
+            }
+            if (speechRecognition) {
+                try { speechRecognition.stop(); } catch (e) {}
+            }
+        }
+
+        async function toggleMicRecording() {
+            if (isProcessing) return;
+
+            if (isRecording) {
+                stopActiveRecording();
+                return;
+            }
+
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                isRecording = true;
+                audioChunks = [];
+
+                const micBtn = document.getElementById("btn-mic");
+                micBtn.classList.add("recording");
+                micBtn.innerText = "⏹️";
+                document.getElementById("mic-status").innerText = "🔴 กำลังฟัง... พูดเสร็จแล้วกดปุ่มอีกครั้งเพื่อตรวจคำตอบ";
+                document.getElementById("ai-feedback-box").classList.add("hidden");
+
+                let recognizedTranscript = "";
+                const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SpeechRec) {
+                    speechRecognition = new SpeechRec();
+                    speechRecognition.lang = "zh-CN";
+                    speechRecognition.interimResults = false;
+                    speechRecognition.onresult = (event) => {
+                        if (event.results && event.results[0]) {
+                            recognizedTranscript = event.results[0][0].transcript;
+                        }
+                    };
+                    try { speechRecognition.start(); } catch (e) {}
+                }
+
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    stream.getTracks().forEach(track => track.stop());
+                    if (speechRecognition) {
+                        try { speechRecognition.stop(); } catch (e) {}
+                    }
+                    const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+                    await evaluateSpeechWithAI(audioBlob, recognizedTranscript);
+                };
+
+                mediaRecorder.start();
+
+                setTimeout(() => {
+                    if (isRecording) {
+                        stopActiveRecording();
+                    }
+                }, 7000);
+
+            } catch (err) {
+                showToast("ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณาอนุญาตการใช้ไมค์หรือกดข้ามข้อนี้", "⚠️");
+                document.getElementById("mic-status").innerText = "ไม่พบไมโครโฟน หรือยังไม่ได้อนุญาตสิทธิ์";
+            }
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64String = reader.result.split(",")[1];
+                    resolve(base64String);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function evaluateSpeechWithAI(audioBlob, fallbackTranscript) {
+            isProcessing = true;
+            const statusEl = document.getElementById("mic-status");
+            const feedbackBox = document.getElementById("ai-feedback-box");
+            const badgeEl = document.getElementById("ai-result-badge");
+            const heardEl = document.getElementById("ai-heard-text");
+            const commentEl = document.getElementById("ai-comment-text");
+
+            statusEl.innerText = "🤖 AI กำลังตั้งใจฟังและตรวจคำตอบ...";
+            feedbackBox.classList.remove("hidden");
+            badgeEl.className = "ai-badge badge-wait";
+            badgeEl.innerText = "กำลังประเมิน...";
+            heardEl.innerText = "";
+            commentEl.innerText = "รอสักครู่นะครับ...";
+
+            try {
+                const base64Audio = await blobToBase64(audioBlob);
+                const mimeType = audioBlob.type || "audio/webm";
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const promptText = `คุณคือคุณครูสอนภาษาจีนใจดีสำหรับเด็กประถม กำลังตรวจการพูดภาษาจีนจากบทเรียน 加油2 บทที่ 9
+โจทย์ที่แสดงบนหน้าจอ: "${currentQuestion.promptZh}" (${currentQuestion.promptPy})
+คำตอบเป้าหมายที่ถูกต้อง: "${currentQuestion.expectedZh}"
+ข้อมูลถอดเสียงเบื้องต้นจากเบราว์เซอร์ (ถ้ามี): "${fallbackTranscript}"
+
+กรุณาฟังเสียงพูดที่แนบมา แล้วประเมินว่าเด็กพูดได้ถูกต้องหรือใกล้เคียงกับคำตอบเป้าหมาย "${currentQuestion.expectedZh}" หรือไม่ (อนุโลมสำเนียงเด็กได้หากความหมายและคำหลักถูกต้อง)
+ตอบกลับเป็น JSON เท่านั้น ตามโครงสร้างนี้:
+{
+  "isCorrect": true หรือ false,
+  "heardChinese": "ข้อความภาษาจีนที่ได้ยินเด็กพูด (ถ้าไม่ได้ยินเสียงพูดให้ระบุว่า ไม่ได้ยินเสียงพูด)",
+  "feedbackThai": "คำชมหรือคำแนะนำสั้นๆ ภาษาไทยที่อ่อนโยนและให้กำลังใจเด็ก 1-2 ประโยค"
+}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: promptText },
+                            {
+                                inlineData: {
+                                    mimeType: mimeType,
+                                    data: base64Audio
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                isCorrect: { type: "BOOLEAN" },
+                                heardChinese: { type: "STRING" },
+                                feedbackThai: { type: "STRING" }
+                            },
+                            required: ["isCorrect", "heardChinese", "feedbackThai"]
+                        }
+                    }
+                };
+
+                let response = null;
+                const delays = [1000, 2000, 4000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok || attempt === delays.length) break;
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error("API request failed");
+                }
+
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const evaluation = JSON.parse(rawJson);
+
+                heardEl.innerText = `สิ่งที่ AI ได้ยิน: "${evaluation.heardChinese}"`;
+                commentEl.innerText = evaluation.feedbackThai;
+
+                if (evaluation.isCorrect) {
+                    playSound("match");
+                    score += 150;
+                    updateStatsUI();
+                    badgeEl.className = "ai-badge badge-pass";
+                    badgeEl.innerText = "✅ ถูกต้อง เก่งมาก!";
+                    statusEl.innerText = "🎉 เยี่ยมเลย! ฟังเสียงต้นฉบับจบแล้วจะไปข้อถัดไป";
+
+                    speakChinese(currentQuestion.expectedZh, () => {
+                        currentQuestionIndex++;
+                        if (currentQuestionIndex >= questionQueue.length) {
+                            handleAllQuestionsWin();
+                        } else {
+                            loadQuestion(currentQuestionIndex);
+                        }
+                    });
+                } else {
+                    playSound("wrong");
+                    badgeEl.className = "ai-badge badge-fail";
+                    badgeEl.innerText = "❌ ลองพูดอีกครั้งนะ";
+                    statusEl.innerText = "กดปุ่มไมค์เพื่อลองพูดใหม่อีกครั้ง";
+                    isProcessing = false;
+                }
+
+            } catch (error) {
+                const cleanTarget = currentQuestion.expectedZh.replace(/[，。？！\s]/g, "");
+                const cleanSpoken = (fallbackTranscript || "").replace(/[，。？！\s]/g, "");
+                const isMatch = cleanSpoken.length > 0 && (cleanSpoken.includes(cleanTarget) || cleanTarget.includes(cleanSpoken));
+
+                if (isMatch) {
+                    playSound("match");
+                    score += 150;
+                    updateStatsUI();
+                    badgeEl.className = "ai-badge badge-pass";
+                    badgeEl.innerText = "✅ ถูกต้อง เก่งมาก!";
+                    heardEl.innerText = `สิ่งที่ได้ยิน: "${fallbackTranscript}"`;
+                    commentEl.innerText = "ออกเสียงได้ชัดเจนมากครับ!";
+                    speakChinese(currentQuestion.expectedZh, () => {
+                        currentQuestionIndex++;
+                        if (currentQuestionIndex >= questionQueue.length) {
+                            handleAllQuestionsWin();
+                        } else {
+                            loadQuestion(currentQuestionIndex);
+                        }
+                    });
+                } else {
+                    playSound("wrong");
+                    badgeEl.className = "ai-badge badge-fail";
+                    badgeEl.innerText = "⚠️ ลองพูดใหม่อีกครั้ง";
+                    heardEl.innerText = fallbackTranscript ? `สิ่งที่ได้ยิน: "${fallbackTranscript}"` : "ไม่ได้ยินเสียงพูดชัดเจน";
+                    commentEl.innerText = "ลองกดปุ่มไมค์แล้วพูดใกล้ๆ ไมโครโฟนอีกครั้งนะครับ";
+                    statusEl.innerText = "แตะปุ่มไมค์เพื่อลองพูดใหม่";
+                    isProcessing = false;
+                }
+            }
+        }
+
+        function skipSpeakingQuestion() {
+            if (isProcessing) return;
+            stopActiveRecording();
+            showToast("ข้ามข้อฝึกพูดไปยังข้อถัดไป", "⏭️");
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= questionQueue.length) {
+                handleAllQuestionsWin();
+            } else {
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function updateStatsUI() {
+            document.getElementById("score").innerText = score;
+            const totalQ = questionQueue.length || (allLessonPairs.length + speakingPrompts.length);
+            const displayQ = Math.min(currentQuestionIndex + 1, totalQ);
+            document.getElementById("question-progress").innerText = `${displayQ}/${totalQ}`;
+        }
+
+        function handleAllQuestionsWin() {
+            clearInterval(timerInterval);
+            playSound("win");
+
+            const totalQ = questionQueue.length;
+            const timeBonus = Math.max(0, (totalQ * 12 - secondsElapsed) * 5);
+            score += timeBonus;
+            document.getElementById("score").innerText = score;
+
+            document.getElementById("final-score").innerText = score;
+            document.getElementById("final-time").innerText = document.getElementById("timer").innerText;
+            document.getElementById("final-total").innerText = `${totalQ}/${totalQ}`;
+
+            switchScreen("win-screen");
+        }
+
+        function resetFullSession() {
+            stopActiveRecording();
+            switchScreen("game-screen");
+
+            const matchingQueue = [...allLessonPairs]
+                .sort(() => Math.random() - 0.5)
+                .map(item => {
+                    const swapSides = Math.random() > 0.5;
+                    return {
+                        type: item.type,
+                        isSpeaking: false,
+                        promptZh: swapSides ? item.oppZh : item.zh,
+                        promptPy: swapSides ? item.oppPy : item.py,
+                        answerZh: swapSides ? item.zh : item.oppZh,
+                        answerPy: swapSides ? item.py : item.oppPy
+                    };
+                });
+
+            const shuffledSpeaking = [...speakingPrompts].sort(() => Math.random() - 0.5);
+            questionQueue = [...matchingQueue];
+            const insertPositions = [3, 8, 13, 18];
+            shuffledSpeaking.forEach((spQ, idx) => {
+                const pos = Math.min(insertPositions[idx], questionQueue.length);
+                questionQueue.splice(pos, 0, spQ);
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            hintsRemaining = 3;
+            document.getElementById("hint-count").innerText = hintsRemaining;
+
+            loadQuestion(0);
+            startTimer();
+        }
+
+        function loadQuestion(index) {
+            isProcessing = false;
+            stopActiveRecording();
+            currentQuestion = questionQueue[index];
+            updateStatsUI();
+            renderQuestion(currentQuestion);
+            if (isGameStarted) {
+                setTimeout(() => speakChinese(currentQuestion.promptZh), 200);
+            }
+        }
+
+        function renderQuestion(q) {
+            document.getElementById("q-number-badge").innerText = `ข้อที่ ${currentQuestionIndex + 1} / ${questionQueue.length}`;
+
+            const typeBadge = document.getElementById("q-type-badge");
+            const boardEl = document.getElementById("board");
+            const speakingAreaEl = document.getElementById("speaking-area");
+
+            document.getElementById("q-zh").innerText = q.promptZh;
+            document.getElementById("q-py").innerText = q.promptPy;
+
+            if (q.isSpeaking) {
+                typeBadge.innerText = "🎙️ ฝึกพูด (AI ตรวจเสียง)";
+                typeBadge.className = "q-type-badge q-type-speaking";
+                document.getElementById("q-instruction").innerText = q.instruction;
+
+                boardEl.classList.add("hidden");
+                speakingAreaEl.classList.remove("hidden");
+                document.getElementById("speaking-hint-text").innerText = q.hint;
+                document.getElementById("mic-status").innerText = "แตะปุ่มไมค์เพื่อเริ่มพูด";
+                document.getElementById("ai-feedback-box").classList.add("hidden");
+                return;
+            }
+
+            speakingAreaEl.classList.add("hidden");
+            boardEl.classList.remove("hidden");
+
+            typeBadge.innerText = q.type;
+            if (q.type === "คำตรงข้าม") {
+                typeBadge.className = "q-type-badge";
+                document.getElementById("q-instruction").innerText = "เลือกกระทงคำตรงข้ามให้ถูกต้อง";
+            } else if (q.type === "ประโยค") {
+                typeBadge.className = "q-type-badge q-type-sentence";
+                document.getElementById("q-instruction").innerText = "เลือกกระทงส่วนขยายหรือคำนามที่เข้าคู่กัน";
+            } else {
+                typeBadge.className = "q-type-badge q-type-dialog";
+                document.getElementById("q-instruction").innerText = "เลือกกระทงประโยคถาม-ตอบให้สัมพันธ์กัน";
+            }
+
+            const options = [{ zh: q.answerZh, py: q.answerPy, isCorrect: true }];
+            const usedTexts = new Set([q.answerZh, q.promptZh]);
+
+            const sameTypePool = [];
+            const otherTypePool = [];
+            allLessonPairs.forEach(item => {
+                const targetPool = item.type === q.type ? sameTypePool : otherTypePool;
+                targetPool.push({ zh: item.zh, py: item.py });
+                targetPool.push({ zh: item.oppZh, py: item.oppPy });
+            });
+
+            sameTypePool.sort(() => Math.random() - 0.5);
+            otherTypePool.sort(() => Math.random() - 0.5);
+            const distractorPool = [...sameTypePool, ...otherTypePool];
+
+            for (const candidate of distractorPool) {
+                if (options.length >= optionCount) break;
+                if (!usedTexts.has(candidate.zh)) {
+                    usedTexts.add(candidate.zh);
+                    options.push({ zh: candidate.zh, py: candidate.py, isCorrect: false });
+                }
+            }
+
+            options.sort(() => Math.random() - 0.5);
+
+            boardEl.className = `options-grid cols-${optionCount}`;
+            boardEl.innerHTML = "";
+            options.forEach((optData, idx) => {
+                boardEl.appendChild(createOptionKrathongElement(optData, idx));
+            });
+        }
+
+        // ผูก Event Listeners ทั้งหมดเมื่อโหลดหน้าเสร็จ (ไม่ใช้ inline onclick)
+        function initApp() {
+            createStars();
+            updateDifficultySelection(4);
+
+            // ปุ่มเลือกจำนวนตัวเลือกในหน้าเริ่มเกมและหน้าเล่นเกม
+            document.querySelectorAll(".start-diff-btn, .diff-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    updateDifficultySelection(Number(btn.dataset.count));
+                });
+            });
+
+            // ปุ่มเริ่มเกมและเล่นอีกครั้ง
+            document.getElementById("btn-start-game").addEventListener("click", startGame);
+            document.getElementById("btn-play-again").addEventListener("click", startGame);
+
+            // ปุ่มควบคุมบนแถบด้านบน
+            document.getElementById("btn-rate").addEventListener("click", toggleSpeechRate);
+            document.getElementById("btn-speech").addEventListener("click", toggleSpeech);
+            document.getElementById("btn-hint").addEventListener("click", useHint);
+            document.getElementById("btn-home").addEventListener("click", goHome);
+
+            // ปุ่มฟังเสียงโจทย์ซ้ำ
+            document.getElementById("prompt-audio-btn").addEventListener("click", () => {
+                if (currentQuestion && !isProcessing && !isRecording) {
+                    speakChinese(currentQuestion.promptZh);
+                }
+            });
+
+            // ปุ่มไมโครโฟนและปุ่มข้ามข้อฝึกพูด
+            document.getElementById("btn-mic").addEventListener("click", toggleMicRecording);
+            document.getElementById("btn-skip-speaking").addEventListener("click", skipSpeakingQuestion);
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>เกมสนามบินพางง - สื่อการสอนภาษาจีน</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt, Noto Sans SC, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Prompt:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Prompt', 'Mitr', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .font-chinese {
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    .font-mono-fids {
+      font-family: 'Share Tech Mono', monospace;
+    }
+    
+    /* Animations */
+    @keyframes plane-takeoff {
+      0% { transform: translate(-100%, 25px) scale(0.7) rotate(-4deg); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translate(340%, -60px) scale(1.1) rotate(10deg); opacity: 0.9; }
+    }
+    @keyframes card-appear {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes passenger-in {
+      0% { transform: translateX(50px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes passenger-out-happy {
+      0% { transform: translateX(0) scale(1); opacity: 1; }
+      40% { transform: translateY(-10px) scale(1.05) rotate(3deg); }
+      100% { transform: translateX(-80px) scale(0.9); opacity: 0; }
+    }
+    @keyframes passenger-out-sad {
+      0% { transform: translateX(0); opacity: 1; }
+      25% { transform: translateX(6px) rotate(-3deg); }
+      50% { transform: translateX(-6px) rotate(3deg); }
+      100% { transform: translateX(60px) scale(0.9); opacity: 0; }
+    }
+    @keyframes stamp-pop {
+      0% { transform: scale(2.4) rotate(-20deg); opacity: 0; }
+      65% { transform: scale(0.96) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 0.95; }
+    }
+    @keyframes float-subtle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .anim-plane { animation: plane-takeoff 18s linear infinite; }
+    .anim-card { animation: card-appear 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-passenger-enter { animation: passenger-in 0.45s ease-out forwards; }
+    .anim-passenger-happy { animation: passenger-out-happy 0.6s ease-in forwards; }
+    .anim-passenger-sad { animation: passenger-out-sad 0.6s ease-in forwards; }
+    .anim-stamp { animation: stamp-pop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .anim-float { animation: float-subtle 3s ease-in-out infinite; }
+
+    /* Pennant Flags */
+    .bunting-flag {
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+    }
+
+    /* Perforated Ticket Notches */
+    .ticket-notch-left {
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      background-color: #f1f5f9;
+      border-radius: 9999px;
+      border-right: 2px solid #cbd5e1;
+    }
+    .ticket-notch-right {
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      background-color: #f1f5f9;
+      border-radius: 9999px;
+      border-left: 2px solid #cbd5e1;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-[100dvh] max-h-[100dvh] w-full flex flex-col justify-between overflow-hidden">
+
+  <!-- TOP AIRPORT BUNTING BANNER & STATUS BAR -->
+  <header class="w-full bg-slate-900 border-b-2 border-amber-400 px-3 py-1 sm:px-5 sm:py-1.5 shadow-md flex-shrink-0 z-30 relative">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      
+      <!-- AIRPORT PENNANT FLAGS BANNER -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center space-x-0.5 sm:space-x-1 shadow-sm">
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">A</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">I</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">R</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">P</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">O</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">R</div>
+          <div class="bunting-flag bg-[#1E3A5F] text-[#F5B041] font-black text-xs sm:text-sm px-1.5 py-1 sm:px-2 sm:py-1.5 flex items-center justify-center">T</div>
+        </div>
+
+        <div class="ml-1 sm:ml-2">
+          <h1 class="text-sm sm:text-base font-black text-white tracking-wide flex items-center gap-1.5">
+            <span>สนามบินพางง</span>
+            <span class="text-amber-400 font-chinese text-xs sm:text-sm">迷糊机场</span>
+          </h1>
+          <div class="flex items-center gap-1 text-[10px] text-slate-300 font-medium hidden sm:flex">
+            <span>✈️ Terminal 1</span>
+            <span class="text-amber-400">•</span>
+            <span>Check-in Counter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Bar: Passport Flight Progress, Hearts, Score -->
+      <div class="flex items-center gap-1.5 sm:gap-3">
+        <!-- Stage Badge -->
+        <span id="stage-badge" class="bg-amber-400 text-slate-900 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-md shadow border border-amber-300">
+          ด่าน 1
+        </span>
+
+        <!-- Passport / Flight Counter -->
+        <div class="bg-slate-800 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-white font-bold text-xs flex items-center gap-1 border border-slate-700">
+          <span class="text-sm">📘</span>
+          <span class="hidden sm:inline text-slate-300 text-[11px]">เที่ยวบิน:</span>
+          <span id="progress-text" class="text-amber-300 font-black text-xs sm:text-sm font-mono-fids">0/10</span>
+        </div>
+
+        <!-- Hearts (3 Chances) -->
+        <div class="bg-slate-800 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center gap-0.5 border border-slate-700" title="โอกาสตอบผิดได้ไม่เกิน 3 ครั้ง">
+          <span id="heart-1" class="text-rose-400 text-xs sm:text-sm transition-transform">❤️</span>
+          <span id="heart-2" class="text-rose-400 text-xs sm:text-sm transition-transform">❤️</span>
+          <span id="heart-3" class="text-rose-400 text-xs sm:text-sm transition-transform">❤️</span>
+        </div>
+
+        <!-- Score Badge -->
+        <div class="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg font-black text-xs sm:text-sm flex items-center gap-1 shadow-md border border-amber-200">
+          <span>⭐</span>
+          <span id="score-val">0</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN SCENE CONTAINER -->
+  <main class="max-w-5xl mx-auto w-full px-2.5 sm:px-4 py-1.5 sm:py-2 flex-1 flex flex-col justify-between overflow-hidden min-h-0">
+    
+    <!-- AIRPORT SIGNAGE STRIP -->
+    <div class="flex items-center justify-between gap-1.5 flex-shrink-0 mb-1">
+      
+      <!-- Yellow Direction Signage Badge (Departures) -->
+      <div class="bg-[#F4B41A] text-slate-950 font-black text-[10px] sm:text-xs px-2.5 py-1 rounded-md shadow-sm flex items-center gap-1.5 border border-amber-500 flex-shrink-0">
+        <span class="bg-black text-white text-[9px] px-1 py-0.2 rounded font-mono">↑ ✈️</span>
+        <span id="stage-name">ด่านที่ 1: ตั๋วเที่ยวบินพร้อมคำแปลไทย</span>
+      </div>
+
+      <!-- FIDS Flip Ticker / Sound Toggle -->
+      <div class="flex items-center gap-1.5">
+        <div class="bg-slate-900 text-emerald-400 font-mono-fids text-[10px] px-2 py-0.5 rounded border border-slate-700 hidden md:flex items-center gap-1">
+          <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+          <span>ON TIME • GATE OPEN</span>
+        </div>
+        <button id="sound-btn" onclick="toggleMute()" class="bg-white hover:bg-slate-50 text-slate-800 px-2 py-0.5 rounded-md text-[11px] font-semibold border border-slate-300 flex items-center gap-1 shadow-sm">
+          <span id="sound-icon">🔊</span> <span class="hidden sm:inline">เสียงเปิด</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CLEAN AIRPORT TERMINAL SCENE DECORATED WITH SVG ELEMENTS -->
+    <section class="relative rounded-2xl sm:rounded-3xl border-2 border-slate-300 shadow-md flex-1 flex flex-col justify-between overflow-hidden min-h-[195px] sm:min-h-[235px] bg-gradient-to-b from-sky-100 via-sky-50 to-blue-100">
+      
+      <!-- AIRPORT ELEMENTS BACKGROUND LAYER -->
+      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        
+        <!-- Animated Plane on Distant Runway -->
+        <div class="absolute top-4 left-4 text-3xl sm:text-4xl anim-plane opacity-75">
+          ✈️
+        </div>
+
+        <!-- 1. FIDS Departure Board (Top Right) -->
+        <div class="absolute top-2 right-3 w-36 sm:w-44 bg-slate-950/90 rounded-md border border-slate-700 p-1 shadow-md opacity-85 hidden sm:block">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-0.5 mb-0.5 text-[8px] font-black text-[#F4B41A]">
+            <span>✈️ DEPARTURES</span>
+            <span class="text-emerald-400 font-mono-fids">GATE 01</span>
+          </div>
+          <div class="text-[7px] font-mono-fids text-slate-300 space-y-0.5">
+            <div class="flex justify-between"><span>09:15 BEIJING</span><span class="text-emerald-400">BOARDING</span></div>
+            <div class="flex justify-between"><span>09:30 SHANGHAI</span><span class="text-amber-400">ON TIME</span></div>
+          </div>
+        </div>
+
+        <!-- 2. Hanging Airport Direction Sign (Top Left) -->
+        <div class="absolute top-2 left-3 flex items-center gap-1 opacity-80 hidden sm:flex">
+          <div class="bg-[#1E3A5F] text-white text-[9px] font-black px-2 py-0.5 rounded-l-md flex items-center gap-1 border border-[#1E3A5F]">
+            <span>✈️</span> AIRPORT
+          </div>
+          <div class="bg-black text-[#F4B41A] text-[9px] font-black px-1.5 py-0.5 rounded-r-md border border-black">
+            ↘
+          </div>
+        </div>
+
+        <!-- 3. Airplane Oval Porthole Window (Right Side) -->
+        <div class="absolute bottom-6 right-2 w-14 sm:w-16 h-20 sm:h-24 bg-white/60 rounded-full border-4 border-slate-300 shadow-inner flex items-center justify-center p-1 opacity-60 hidden md:flex">
+          <div class="w-full h-full bg-gradient-to-b from-sky-400 via-sky-200 to-amber-100 rounded-full overflow-hidden flex items-center justify-center relative">
+            <span class="text-lg">☁️</span>
+            <div class="absolute bottom-0 w-full h-4 bg-emerald-600/40"></div>
+          </div>
+        </div>
+
+        <!-- 4. Hanging GATE Sign (Center Top) -->
+        <div class="absolute top-1 left-1/2 -translate-x-1/2 flex flex-col items-center opacity-70 pointer-events-none">
+          <div class="flex gap-4">
+            <div class="w-0.5 h-2 bg-slate-600"></div>
+            <div class="w-0.5 h-2 bg-slate-600"></div>
+          </div>
+          <div class="bg-slate-200 border border-slate-400 text-rose-700 font-black text-[9px] px-2 py-0.2 rounded shadow-sm tracking-wider">
+            GATE ↑
+          </div>
+        </div>
+
+        <!-- Glass Mullions Grid -->
+        <div class="absolute inset-0 flex justify-evenly opacity-15">
+          <div class="w-1 h-full bg-slate-600"></div>
+          <div class="w-1 h-full bg-slate-600"></div>
+        </div>
+      </div>
+
+      <!-- MAIN CHECK-IN INTERACTION (Staff + Dialogue Card + Passenger) -->
+      <div class="relative z-10 flex flex-row items-center justify-between gap-2 sm:gap-4 my-auto px-2 sm:px-4 max-w-4xl mx-auto w-full">
+        
+        <!-- 1. AIRPORT STAFF (LEFT) - Rotates between 3 provided characters -->
+        <div class="flex flex-col items-center flex-shrink-0 w-24 sm:w-28">
+          <div id="staff-avatar-box" class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-white/95 rounded-2xl border-2 sm:border-3 border-sky-400 shadow-md flex items-center justify-center p-1 transition-transform overflow-hidden">
+            <div id="staff-svg-container" class="w-full h-full flex items-center justify-center"></div>
+            <div id="staff-emotion" class="absolute top-1 right-1 text-base sm:text-xl hidden">✨</div>
+          </div>
+          
+          <div class="mt-1 bg-gradient-to-r from-sky-700 to-blue-800 text-white font-black text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full shadow border border-sky-300 text-center flex items-center gap-1">
+            <span>พนักงาน</span>
+            <span class="font-chinese text-sky-200">服务员</span>
+          </div>
+          <span id="staff-name-tag" class="text-[9px] text-sky-800 font-bold mt-0.5">พนักงานหลิน (Lin)</span>
+        </div>
+
+        <!-- 2. CENTRAL DIALOGUE CARD (BIG & PROMINENT QUESTION TEXT) -->
+        <div class="anim-float flex-1 bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-xl border-2 sm:border-3 border-sky-300 flex flex-col justify-between max-w-lg">
+          
+          <!-- Staff Question Row (BIG TEXT) -->
+          <div class="border-b border-sky-100 pb-2 mb-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-md">
+                  服务员 ถาม:
+                </span>
+                <button onclick="speakChinese('你要去哪儿？')" class="text-sky-600 hover:text-sky-900 text-xs p-1 rounded-full bg-sky-100 hover:bg-sky-200 transition-transform active:scale-95" title="ฟังเสียงคำถาม">
+                  🔊
+                </button>
+              </div>
+              <div class="text-xl sm:text-2xl md:text-3xl font-black text-sky-950 font-chinese tracking-wide mt-1">
+                你要去哪儿？
+              </div>
+              <div class="text-[11px] sm:text-xs font-bold text-sky-600 mt-0.5">
+                Nǐ yào qù nǎr? <span class="text-slate-500 font-normal">(คุณจะไปที่ไหนครับ/ค่ะ?)</span>
+              </div>
+            </div>
+
+            <button onclick="speakCurrentDialogue()" class="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-md active:scale-95 flex-shrink-0" title="ฟังประโยคตอบของผู้โดยสาร">
+              <span>🔊</span> <span class="hidden sm:inline">ฟังคำตอบ</span>
+            </button>
+          </div>
+
+          <!-- Passenger Response Row (PROMINENT CLUE WITH EMOJIS) -->
+          <div class="bg-gradient-to-r from-sky-50 to-indigo-50/70 rounded-xl p-2.5 sm:p-3 border border-sky-200">
+            <div class="flex items-center justify-between text-[11px] font-bold text-indigo-800 mb-1">
+              <span class="flex items-center gap-1">
+                <span>💬</span> <span id="passenger-label-tag">乘客 ตอบ:</span>
+              </span>
+              <span id="passenger-pronoun-thai" class="text-slate-500 text-[10px] sm:text-xs font-medium">
+                (ฉันต้องการจะไปที่...)
+              </span>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2">
+              <span id="passenger-phrase-zh" class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 font-chinese">
+                我要去...
+              </span>
+              <div id="passenger-emoji-box" class="bg-white px-2.5 py-1 rounded-xl border-2 border-amber-300 shadow-sm flex items-center gap-1 text-2xl sm:text-3xl tracking-wide">
+                🦁 🐼
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. AIRPORT PASSENGER (RIGHT) -->
+        <div id="passenger-wrapper" class="flex flex-col items-center flex-shrink-0 w-24 sm:w-28">
+          <div id="passenger-avatar-box" class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-white/95 rounded-2xl border-2 sm:border-3 border-indigo-400 shadow-md flex items-center justify-center text-4xl sm:text-5xl md:text-6xl p-1 transition-transform overflow-hidden anim-passenger-enter">
+            <span id="passenger-emoji">🧒</span>
+            <div id="passenger-emotion" class="absolute top-1 right-1 text-base sm:text-xl hidden">✨</div>
+          </div>
+
+          <div class="mt-1 bg-gradient-to-r from-indigo-700 to-purple-800 text-white font-black text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full shadow border border-indigo-300 text-center flex items-center gap-1">
+            <span>ผู้โดยสาร</span>
+            <span class="font-chinese text-indigo-200">乘客</span>
+          </div>
+          <span id="passenger-name-tag" class="text-[9px] text-indigo-900 font-bold mt-0.5 truncate max-w-[90px] text-center">น้องนักเรียน</span>
+        </div>
+
+      </div>
+
+      <!-- Bottom Check-in Desk Strip -->
+      <div class="relative z-10 w-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 h-4 sm:h-5 rounded-lg shadow-sm border-t border-slate-400 flex items-center justify-center flex-shrink-0">
+        <div class="text-[8px] sm:text-[10px] font-bold text-amber-300 tracking-widest uppercase flex items-center gap-1">
+          <span>✈️</span> เคาน์เตอร์จำหน่ายตั๋วและเช็คอินเที่ยวบิน สนามบินพางง <span>✈️</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- BOARDING PASS SELECTION (3 REALISTIC BOARDING PASSES - NO EMOJIS) -->
+    <section class="mt-1.5 sm:mt-2 flex-shrink-0">
+      <div class="flex items-center justify-between mb-1 px-1">
+        <h2 id="tickets-heading" class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide flex items-center gap-1">
+          <span>🎫</span> เลือกตั๋วเครื่องบิน (Boarding Pass) ให้ถูกต้อง:
+        </h2>
+        <span class="text-[10px] sm:text-[11px] text-slate-700 font-bold">(เลือก 1 ใน 3 ใบ)</span>
+      </div>
+
+      <div id="tickets-container" class="grid grid-cols-3 gap-2 sm:gap-3.5">
+        <!-- Dynamically injected boarding pass cards without emojis -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- COMPACT FOOTER -->
+  <footer class="bg-white/85 border-t border-slate-200 py-1 px-3 text-center text-[10px] sm:text-[11px] text-slate-700 font-medium flex-shrink-0">
+    สื่อการสอนภาษาจีนสำหรับเด็กประถม: บทสนทนาถามสถานที่ (你要去哪儿？) 🇨🇳✈️
+  </footer>
+
+  <!-- MODAL: STAGE CLEARED -->
+  <div id="stage-clear-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-white rounded-3xl max-w-sm sm:max-w-md w-full p-5 sm:p-6 text-center border-4 border-amber-400 shadow-2xl anim-card relative overflow-hidden">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-full flex items-center justify-center text-4xl sm:text-5xl mx-auto mb-2 border-4 border-amber-300">
+        🛫
+      </div>
+      <h2 id="stage-clear-title" class="text-xl sm:text-2xl font-black text-slate-950 mb-0.5">ผ่านด่านสำเร็จ!</h2>
+      <p id="stage-clear-subtitle" class="text-slate-600 text-xs sm:text-sm mb-3">ออกตั๋วเที่ยวบินให้ผู้โดยสารได้อย่างถูกต้อง</p>
+
+      <div class="bg-amber-50 rounded-2xl p-2.5 border-2 border-amber-200 mb-4 flex items-center justify-around">
+        <div>
+          <span class="text-[11px] text-slate-700 block font-bold">คะแนนด่าน</span>
+          <span id="stage-earned-score" class="text-base sm:text-lg font-black text-slate-950">+30</span>
+        </div>
+        <div class="h-7 w-px bg-amber-200"></div>
+        <div>
+          <span class="text-[11px] text-slate-700 block font-bold">โบนัสไม่ผิดเลย (Perfect)</span>
+          <span id="stage-bonus-score" class="text-base sm:text-lg font-black text-amber-600">+30 ⭐</span>
+        </div>
+      </div>
+
+      <button onclick="nextStage()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black py-3 px-5 rounded-2xl shadow-md border-2 border-amber-300 text-sm sm:text-base transition-transform active:scale-95 flex items-center justify-center gap-2">
+        <span>ลุยด่านต่อไป</span> <span>🚀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: VICTORY SCREEN (10 FLIGHTS) -->
+  <div id="victory-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-gradient-to-b from-amber-50 via-white to-sky-50 rounded-3xl max-w-sm sm:max-w-md w-full p-5 sm:p-6 text-center border-4 border-amber-400 shadow-2xl anim-card relative overflow-hidden">
+      <div class="text-5xl mb-1.5">🧑‍✈️</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-950 mb-1">ยอดนักบิน & เจ้าหน้าที่ดีเด่น!</h2>
+      <p class="text-slate-700 text-xs sm:text-sm font-semibold mb-3">
+        คุณเช็คอินเที่ยวบินครบทั้ง <span class="text-rose-600 font-black">10 เที่ยวบิน</span> สำเร็จแล้ว!
+      </p>
+
+      <div class="bg-gradient-to-r from-amber-300 to-yellow-400 p-3 rounded-2xl border-2 border-yellow-100 shadow-inner mb-3 text-slate-950">
+        <span class="text-xs font-bold block uppercase tracking-wider">คะแนนรวมทั้งหมด</span>
+        <span id="final-score" class="text-3xl sm:text-4xl font-black">190</span>
+        <span class="text-xs font-extrabold block mt-0.5">คะแนน (Points) ⭐</span>
+      </div>
+
+      <div class="bg-white/90 rounded-2xl p-2.5 border border-slate-200 mb-4 text-left max-h-28 overflow-y-auto">
+        <h4 class="text-[11px] font-bold text-slate-900 mb-1 flex items-center gap-1">
+          <span>📚</span> คำศัพท์สถานที่ภาษาจีนที่ได้เรียนรู้ (10 สถานที่ในรอบนี้):
+        </h4>
+        <div id="vocab-learned-tags" class="flex flex-wrap gap-1 text-[11px] font-chinese"></div>
+      </div>
+
+      <button onclick="restartGame()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 px-5 rounded-2xl shadow-md border-2 border-emerald-300 text-base transition-transform active:scale-95 flex items-center justify-center gap-2">
+        <span>เล่นใหม่อีกครั้ง</span> <span>🔄</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME OVER (MISSED FLIGHT) -->
+  <div id="gameover-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-white rounded-3xl max-w-sm sm:max-w-md w-full p-5 sm:p-6 text-center border-4 border-rose-400 shadow-2xl anim-card">
+      <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center text-4xl mx-auto mb-2 border-4 border-rose-300">
+        🚨
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-rose-600 mb-1">ตกไฟลท์บิน! (Missed Flight)</h2>
+      <p class="text-slate-600 text-xs sm:text-sm mb-3">
+        เลือกสถานที่ผิดเกิน 3 ครั้ง เครื่องบินออกไปแล้ว มาเริ่มใหม่กันนะ!
+      </p>
+
+      <div class="bg-rose-50 rounded-2xl p-2.5 border border-rose-200 mb-4">
+        <span class="text-xs text-rose-700 block font-bold">คะแนนที่ทำได้</span>
+        <span id="gameover-score" class="text-2xl sm:text-3xl font-black text-rose-800">40</span>
+      </div>
+
+      <button onclick="restartGame()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-3 px-5 rounded-2xl shadow-md border-2 border-rose-300 text-base transition-transform active:scale-95 flex items-center justify-center gap-2">
+        <span>จองตั๋วใหม่</span> <span>💪</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT GAME LOGIC -->
+  <script>
+    // --- 1. SVG CHARACTERS FOR THE 3 STAFF MEMBERS ---
+    const STAFF_CHARACTERS = [
+      {
+        id: "staff1",
+        name: "พนักงานหลิน (Lin)",
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full object-contain">
+            <ellipse cx="80" cy="22" rx="17" ry="15" fill="#5A341A" />
+            <circle cx="80" cy="30" r="10" fill="#E65100" />
+            <rect x="72" y="90" width="16" height="20" fill="#FBD8B5" />
+            <polygon points="62,105 80,130 98,105" fill="#FFFFFF" />
+            <path d="M45,110 L62,105 L80,135 L98,105 L115,110 L125,160 L35,160 Z" fill="#4B889B" />
+            <polygon points="76,110 84,110 86,145 80,152 74,145" fill="#E53935" />
+            <rect x="94" y="125" width="18" height="9" rx="2" fill="#FFFFFF" stroke="#37474F" stroke-width="1" />
+            <ellipse cx="80" cy="65" rx="30" ry="34" fill="#FBD8B5" />
+            <circle cx="50" cy="68" r="6" fill="#FBD8B5" />
+            <circle cx="110" cy="68" r="6" fill="#FBD8B5" />
+            <path d="M50,62 C50,40 60,35 80,35 C100,35 110,40 110,62 C105,48 95,44 80,45 C65,44 55,48 50,62 Z" fill="#5A341A" />
+            <ellipse cx="68" cy="65" rx="5" ry="6" fill="#3E2723" />
+            <circle cx="70" cy="63" r="2" fill="#FFFFFF" />
+            <ellipse cx="92" cy="65" rx="5" ry="6" fill="#3E2723" />
+            <circle cx="94" cy="63" r="2" fill="#FFFFFF" />
+            <rect x="58" y="55" width="20" height="18" rx="6" fill="none" stroke="#212121" stroke-width="2.5" />
+            <rect x="82" y="55" width="20" height="18" rx="6" fill="none" stroke="#212121" stroke-width="2.5" />
+            <line x1="78" y1="64" x2="82" y2="64" stroke="#212121" stroke-width="2.5" />
+            <path d="M72,82 Q80,90 88,82" fill="none" stroke="#D81B60" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M48,65 C45,35 115,35 112,65" fill="none" stroke="#37474F" stroke-width="3.5" />
+            <rect x="44" y="58" width="7" height="18" rx="3" fill="#263238" />
+            <rect x="109" y="58" width="7" height="18" rx="3" fill="#263238" />
+            <path d="M48,72 Q50,90 70,88" fill="none" stroke="#263238" stroke-width="2" />
+            <ellipse cx="71" cy="88" rx="3" ry="2" fill="#000000" />
+            <g transform="translate(25, 105) rotate(-10)">
+              <rect x="0" y="0" width="26" height="36" rx="3" fill="#1565C0" stroke="#0D47A1" stroke-width="1.5" />
+              <circle cx="13" cy="16" r="6" fill="#FDD835" />
+              <rect x="4" y="26" width="18" height="2" fill="#FFFFFF" />
+              <ellipse cx="14" cy="36" rx="10" ry="5" fill="#FBD8B5" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: "staff2",
+        name: "พนักงานเฉิน (Chen)",
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full object-contain">
+            <rect x="72" y="90" width="16" height="20" fill="#FCE0C6" />
+            <polygon points="62,105 80,130 98,105" fill="#FFFFFF" />
+            <path d="M45,110 L62,105 L80,135 L98,105 L115,110 L125,160 L35,160 Z" fill="#37474F" />
+            <polygon points="65,112 80,135 95,112 90,122 80,140 70,122" fill="#C79A63" />
+            <polygon points="76,110 84,110 85,142 80,148 75,142" fill="#263238" />
+            <rect x="94" y="125" width="18" height="9" rx="2" fill="#FFFFFF" stroke="#263238" stroke-width="1" />
+            <ellipse cx="80" cy="65" rx="30" ry="34" fill="#FCE0C6" />
+            <circle cx="50" cy="68" r="6" fill="#FCE0C6" />
+            <circle cx="110" cy="68" r="6" fill="#FCE0C6" />
+            <path d="M46,65 C44,38 60,28 82,28 C105,28 116,40 114,65 C108,44 88,40 75,44 C60,46 52,55 46,65 Z" fill="#D4A359" />
+            <path d="M72,34 C95,30 112,45 110,65 C105,50 92,45 72,48 Z" fill="#E2B774" />
+            <ellipse cx="68" cy="65" rx="5" ry="6" fill="#4E342E" />
+            <circle cx="70" cy="63" r="2" fill="#FFFFFF" />
+            <ellipse cx="92" cy="65" rx="5" ry="6" fill="#4E342E" />
+            <circle cx="94" cy="63" r="2" fill="#FFFFFF" />
+            <rect x="58" y="55" width="20" height="18" rx="6" fill="none" stroke="#212121" stroke-width="2.5" />
+            <rect x="82" y="55" width="20" height="18" rx="6" fill="none" stroke="#212121" stroke-width="2.5" />
+            <line x1="78" y1="64" x2="82" y2="64" stroke="#212121" stroke-width="2.5" />
+            <path d="M72,83 Q80,90 88,83" fill="none" stroke="#D81B60" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M48,65 C45,35 115,35 112,65" fill="none" stroke="#90A4AE" stroke-width="4" />
+            <rect x="44" y="58" width="7" height="18" rx="3" fill="#CFD8DC" stroke="#37474F" stroke-width="1.5" />
+            <rect x="109" y="58" width="7" height="18" rx="3" fill="#CFD8DC" stroke="#37474F" stroke-width="1.5" />
+            <path d="M48,72 Q50,90 70,88" fill="none" stroke="#37474F" stroke-width="2" />
+            <ellipse cx="71" cy="88" rx="3" ry="2" fill="#212121" />
+            <g transform="translate(25, 105) rotate(-10)">
+              <rect x="0" y="0" width="26" height="36" rx="3" fill="#1565C0" stroke="#0D47A1" stroke-width="1.5" />
+              <circle cx="13" cy="16" r="6" fill="#FDD835" />
+              <rect x="4" y="26" width="18" height="2" fill="#FFFFFF" />
+              <ellipse cx="14" cy="36" rx="10" ry="5" fill="#FCE0C6" />
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: "staff3",
+        name: "พนักงานหวัง (Wang)",
+        svg: `
+          <svg viewBox="0 0 160 160" class="w-full h-full object-contain">
+            <rect x="72" y="90" width="16" height="20" fill="#FBD8B5" />
+            <polygon points="62,105 80,130 98,105" fill="#FFFFFF" />
+            <path d="M45,110 L62,105 L80,135 L98,105 L115,110 L125,160 L35,160 Z" fill="#BCAAA4" />
+            <polygon points="76,110 84,110 86,145 80,152 74,145" fill="#1A237E" />
+            <rect x="94" y="125" width="18" height="10" rx="2" fill="#FFFFFF" stroke="#1A237E" stroke-width="1" />
+            <rect x="96" y="128" width="14" height="2" fill="#E53935" />
+            <ellipse cx="80" cy="65" rx="28" ry="32" fill="#FBD8B5" />
+            <circle cx="52" cy="68" r="6" fill="#FBD8B5" />
+            <circle cx="108" cy="68" r="6" fill="#FBD8B5" />
+            <path d="M52,60 C50,38 65,30 80,30 C95,30 108,38 108,60 C102,46 95,40 80,40 C65,40 58,46 52,60 Z" fill="#4E342E" />
+            <ellipse cx="68" cy="64" rx="4" ry="5" fill="#3E2723" />
+            <circle cx="69" cy="62" r="1.5" fill="#FFFFFF" />
+            <ellipse cx="92" cy="64" rx="4" ry="5" fill="#3E2723" />
+            <circle cx="93" cy="62" r="1.5" fill="#FFFFFF" />
+            <path d="M70,78 Q80,92 90,78 Z" fill="#D81B60" />
+            <path d="M72,78 Q80,84 88,78 Z" fill="#FFFFFF" />
+            <path d="M52,65 C50,36 110,36 108,65" fill="none" stroke="#263238" stroke-width="3" />
+            <circle cx="108" cy="68" r="6" fill="#263238" />
+            <path d="M108,70 Q105,86 86,85" fill="none" stroke="#263238" stroke-width="2" />
+            <ellipse cx="85" cy="85" rx="3" ry="2" fill="#000000" />
+            <g transform="translate(62, 115)">
+              <rect x="0" y="0" width="26" height="34" rx="3" fill="#1A237E" stroke="#0D47A1" stroke-width="1.5" />
+              <circle cx="13" cy="15" r="5" fill="#FDD835" />
+              <rect x="4" y="24" width="18" height="2" fill="#FFFFFF" />
+              <ellipse cx="13" cy="32" rx="12" ry="5" fill="#FBD8B5" />
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    // --- 2. VOCABULARY DATABASE (NO EMOJIS IN CHOICES) ---
+    const ALL_VOCABULARY = [
+      { id: "zoo", hanzi: "动物园", pinyin: "dòng wù yuán", thai: "สวนสัตว์" },
+      { id: "hotel", hanzi: "酒店", pinyin: "jiǔ diàn", thai: "โรงแรม" },
+      { id: "cafe", hanzi: "咖啡厅", pinyin: "kā fēi tīng", thai: "คาเฟ่ / ร้านกาแฟ" },
+      { id: "restaurant", hanzi: "饭店", pinyin: "fàn diàn", thai: "ร้านอาหาร / ภัตตาคาร" },
+      { id: "amusement_park", hanzi: "游乐园", pinyin: "yóu lè yuán", thai: "สวนสนุก" },
+      { id: "pharmacy", hanzi: "药店", pinyin: "yào diàn", thai: "ร้านขายยา" },
+      { id: "hospital", hanzi: "医院", pinyin: "yī yuàn", thai: "โรงพยาบาล" },
+      { id: "police", hanzi: "警察局", pinyin: "jǐng chá jú", thai: "สถานีตำรวจ" },
+      { id: "school", hanzi: "学校", pinyin: "xué xiào", thai: "โรงเรียน" },
+      { id: "post_office", hanzi: "邮局", pinyin: "yóu jú", thai: "ที่ทำการไปรษณีย์" },
+      { id: "supermarket", hanzi: "超市", pinyin: "chāo shì", thai: "ซูเปอร์มาร์เก็ต" },
+      { id: "library", hanzi: "图书馆", pinyin: "tú shū guǎn", thai: "ห้องสมุด" },
+      { id: "park", hanzi: "公园", pinyin: "gōng yuán", thai: "สวนสาธารณะ" },
+      { id: "bank", hanzi: "银行", pinyin: "yín háng", thai: "ธนาคาร" },
+      { id: "cinema", hanzi: "电影院", pinyin: "diàn yǐng yuàn", thai: "โรงภาพยนตร์" },
+      { id: "museum", hanzi: "博物馆", pinyin: "bó wù guǎn", thai: "พิพิธภัณฑ์" },
+      { id: "beach", hanzi: "海滩", pinyin: "hǎi tān", thai: "ชายหาด / ทะเล" },
+      { id: "bakery", hanzi: "面包店", pinyin: "miàn bāo diàn", thai: "ร้านขนมปัง" },
+      { id: "bookstore", hanzi: "书店", pinyin: "shū diàn", thai: "ร้านหนังสือ" },
+      { id: "stadium", hanzi: "体育馆", pinyin: "tǐ yù guǎn", thai: "สนามกีฬา / โรงยิม" }
+    ];
+
+    const ALL_PASSENGER_PERSONAS = [
+      { pronounZh: "我要去", pronounTh: "ฉันจะไปที่...", emoji: "🧒", name: "น้องนักเดินทาง" },
+      { pronounZh: "我们全家要去", pronounTh: "ครอบครัวของพวกเราจะไปที่...", emoji: "👨‍👩‍👧‍👦", name: "ครอบครัวสุขสันต์" },
+      { pronounZh: "我爸爸要去", pronounTh: "คุณพ่อของฉันจะไปที่...", emoji: "👨‍💼", name: "คุณพ่อสุดเท่" },
+      { pronounZh: "我妈妈要去", pronounTh: "คุณแม่ของฉันจะไปที่...", emoji: "👩", name: "คุณแม่ใจดี" },
+      { pronounZh: "我和朋友要去", pronounTh: "ฉันและเพื่อนๆ จะไปที่...", emoji: "🧑‍🤝‍🧑", name: "แก๊งเพื่อนซี้" },
+      { pronounZh: "我姐姐要去", pronounTh: "พี่สาวของฉันจะไปที่...", emoji: "👧", name: "พี่สาวคนสวย" },
+      { pronounZh: "我爷爷奶奶要去", pronounTh: "คุณปู่คุณย่าจะไปที่...", emoji: "👴👵", name: "คุณปู่คุณย่า" },
+      { pronounZh: "我老师要去", pronounTh: "คุณครูของฉันจะไปที่...", emoji: "👩‍🏫", name: "คุณครูผู้ใจดี" },
+      { pronounZh: "我弟弟要去", pronounTh: "น้องชายของฉันจะไปที่...", emoji: "👦", name: "น้องชายตัวแสบ" },
+      { pronounZh: "我们公司要去", pronounTh: "บริษัทของพวกเราจะไปที่...", emoji: "💼", name: "คณะดูงาน" }
+    ];
+
+    // --- 3. GAME STATE MANAGEMENT ---
+    let totalFlightsCompleted = 0;
+    let score = 0;
+    let mistakes = 0;
+    const maxMistakes = 3;
+    let isSoundOn = true;
+    let isLocked = false;
+    let isCurrentStageFlawless = true;
+
+    const STAGE_CONFIG = [
+      { stage: 1, name: "ด่านที่ 1: ตั๋วเที่ยวบินพร้อมคำแปลไทย", flights: 3, showPinyin: true, showThai: true },
+      { stage: 2, name: "ด่านที่ 2: ตั๋วเที่ยวบินตัวจีนและพินอิน", flights: 4, showPinyin: true, showThai: false },
+      { stage: 3, name: "ด่านที่ 3: ตั๋วเที่ยวบินตัวจีนล้วนสุดท้าทาย", flights: 3, showPinyin: false, showThai: false }
+    ];
+
+    let currentStageIndex = 0;
+    let stageFlightCounter = 0;
+    let currentTargetPlace = null;
+    let currentPassenger = null;
+    let currentStaffIndex = 0;
+
+    let sessionVocabQueue = [];
+    let sessionPersonaQueue = [];
+    let completedPlacesList = [];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // --- 4. SOUND SYNTHESIS ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!isSoundOn) return;
+      try {
+        initAudio();
+        setTimeout(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        }, delay * 1000);
+      } catch (e) {
+        console.warn("Audio error:", e);
+      }
+    }
+
+    const SFX = {
+      correct: () => {
+        playTone(523.25, 'sine', 0.12, 0);
+        playTone(659.25, 'sine', 0.12, 0.08);
+        playTone(783.99, 'sine', 0.12, 0.16);
+        playTone(1046.50, 'triangle', 0.35, 0.24);
+      },
+      wrong: () => {
+        playTone(280, 'sawtooth', 0.18, 0);
+        playTone(180, 'sawtooth', 0.35, 0.12);
+      },
+      stamp: () => {
+        playTone(130, 'triangle', 0.08, 0);
+      },
+      stageClear: () => {
+        playTone(587.33, 'triangle', 0.12, 0);
+        playTone(739.99, 'triangle', 0.12, 0.1);
+        playTone(880.00, 'triangle', 0.15, 0.2);
+        playTone(1174.66, 'sine', 0.4, 0.3);
+      },
+      victory: () => {
+        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+          playTone(f, 'sine', 0.25, i * 0.1);
+        });
+      }
+    };
+
+    function toggleMute() {
+      isSoundOn = !isSoundOn;
+      document.getElementById('sound-icon').textContent = isSoundOn ? '🔊' : '🔇';
+      document.getElementById('sound-btn').querySelector('span:last-child').textContent = isSoundOn ? 'เสียงเปิด' : 'ปิดเสียง';
+    }
+
+    function speakChinese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.85;
+      utterance.pitch = 1.1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentDialogue() {
+      if (!currentTargetPlace || !currentPassenger) return;
+      speakChinese(`${currentPassenger.pronounZh}${currentTargetPlace.hanzi}`);
+    }
+
+    // --- 5. INITIALIZE ---
+    function initGame() {
+      totalFlightsCompleted = 0;
+      currentStageIndex = 0;
+      stageFlightCounter = 0;
+      currentStaffIndex = 0;
+      score = 0;
+      mistakes = 0;
+      isCurrentStageFlawless = true;
+      isLocked = false;
+      completedPlacesList = [];
+
+      sessionVocabQueue = shuffleArray(ALL_VOCABULARY);
+      sessionPersonaQueue = shuffleArray(ALL_PASSENGER_PERSONAS);
+
+      updateHeaderStats();
+      setupStageUI();
+      loadNextPassenger();
+    }
+
+    function restartGame() {
+      document.getElementById('victory-modal').classList.add('hidden');
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('stage-clear-modal').classList.add('hidden');
+      initGame();
+    }
+
+    function setupStageUI() {
+      const curStage = STAGE_CONFIG[currentStageIndex];
+      document.getElementById('stage-badge').textContent = `ด่าน ${curStage.stage}`;
+      document.getElementById('stage-name').textContent = curStage.name;
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('progress-text').textContent = `${totalFlightsCompleted}/10`;
+      document.getElementById('score-val').textContent = score;
+
+      for (let i = 1; i <= 3; i++) {
+        const heartEl = document.getElementById(`heart-${i}`);
+        if (i <= (maxMistakes - mistakes)) {
+          heartEl.textContent = '❤️';
+          heartEl.classList.remove('opacity-25', 'grayscale');
+        } else {
+          heartEl.textContent = '🖤';
+          heartEl.classList.add('opacity-25', 'grayscale');
+        }
+      }
+    }
+
+    function loadNextPassenger() {
+      if (totalFlightsCompleted >= 10) {
+        triggerVictory();
+        return;
+      }
+
+      isLocked = false;
+
+      const curStaff = STAFF_CHARACTERS[currentStaffIndex % STAFF_CHARACTERS.length];
+      document.getElementById('staff-svg-container').innerHTML = curStaff.svg;
+      document.getElementById('staff-name-tag').textContent = curStaff.name;
+
+      currentTargetPlace = sessionVocabQueue[totalFlightsCompleted];
+      currentPassenger = sessionPersonaQueue[totalFlightsCompleted % sessionPersonaQueue.length];
+
+      completedPlacesList.push(currentTargetPlace);
+
+      const passengerBox = document.getElementById('passenger-avatar-box');
+      const passengerEmoji = document.getElementById('passenger-emoji');
+      const passengerName = document.getElementById('passenger-name-tag');
+      const passengerEmotion = document.getElementById('passenger-emotion');
+      const staffEmotion = document.getElementById('staff-emotion');
+
+      const phraseZh = document.getElementById('passenger-phrase-zh');
+      const emojiBox = document.getElementById('passenger-emoji-box');
+      const phraseTh = document.getElementById('passenger-pronoun-thai');
+
+      passengerBox.className = "relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-white/95 rounded-2xl border-2 sm:border-3 border-indigo-400 shadow-md flex items-center justify-center text-4xl sm:text-5xl md:text-6xl p-1 transition-transform overflow-hidden anim-passenger-enter";
+      passengerEmotion.classList.add('hidden');
+      staffEmotion.classList.add('hidden');
+
+      passengerEmoji.textContent = currentPassenger.emoji;
+      passengerName.textContent = currentPassenger.name;
+
+      phraseZh.textContent = `${currentPassenger.pronounZh}...`;
+      emojiBox.textContent = currentTargetPlace.emojiClue;
+      phraseTh.textContent = `(${currentPassenger.pronounTh})`;
+
+      setTimeout(() => {
+        speakChinese(`你要去哪儿？`);
+      }, 300);
+
+      generateBoardingPasses(currentTargetPlace);
+    }
+
+    // --- 8. GENERATE AIR TICKET / BOARDING PASSES (NO EMOJIS IN CHOICES) ---
+    function generateBoardingPasses(correctPlace) {
+      const container = document.getElementById('tickets-container');
+      container.innerHTML = '';
+
+      const curStage = STAGE_CONFIG[currentStageIndex];
+
+      const distractors = ALL_VOCABULARY.filter(v => v.id !== correctPlace.id);
+      const shuffledDistractors = shuffleArray(distractors).slice(0, 2);
+      const options = shuffleArray([correctPlace, ...shuffledDistractors]);
+
+      options.forEach((opt, idx) => {
+        const ticketBtn = document.createElement('div');
+        ticketBtn.className = `relative bg-white hover:bg-amber-50/50 rounded-2xl p-2 sm:p-3 border-2 sm:border-3 border-slate-300 hover:border-amber-500 shadow-sm hover:shadow-md cursor-pointer transition-all transform hover:-translate-y-0.5 active:scale-95 text-center flex flex-col justify-between group overflow-hidden`;
+
+        let pinyinHTML = curStage.showPinyin ? `<div class="text-xs sm:text-sm font-bold text-[#1E3A5F] tracking-wide mt-1">${opt.pinyin}</div>` : '';
+        let thaiHTML = curStage.showThai ? `<div class="mt-1 pt-1 border-t border-dashed border-slate-200"><span class="text-[10px] sm:text-xs font-bold text-slate-800 bg-amber-100/80 px-2 py-0.5 rounded-md inline-block truncate max-w-full">${opt.thai}</span></div>` : '';
+
+        ticketBtn.innerHTML = `
+          <!-- Perforation Notches -->
+          <div class="ticket-notch-left"></div>
+          <div class="ticket-notch-right"></div>
+
+          <!-- Top Ribbon (AIR TICKET) -->
+          <div class="bg-gradient-to-r from-[#29B6F6] to-[#0288D1] text-white rounded-t-lg -mx-2 -mt-2 px-2 py-1 flex items-center justify-between mb-1 shadow-sm">
+            <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
+              <span>✈️</span> AIR TICKET
+            </span>
+            <span class="text-[8px] sm:text-[9px] bg-white text-[#0288D1] font-black px-1.5 py-0.2 rounded font-mono-fids">GATE 0${idx + 1}</span>
+          </div>
+
+          <!-- Main Location Chinese Characters (NO EMOJI) -->
+          <div class="my-1 sm:my-2">
+            <div class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 font-chinese tracking-wide leading-tight">${opt.hanzi}</div>
+            ${pinyinHTML}
+          </div>
+
+          ${thaiHTML}
+
+          <!-- Barcode Strip at Bottom -->
+          <div class="mt-1 pt-1 border-t border-dashed border-slate-200 flex items-center justify-between opacity-60 text-[8px] font-mono">
+            <span class="tracking-tighter">||| | |||| || |</span>
+            <span class="text-[7px]">BOARDING PASS</span>
+          </div>
+
+          <!-- Audio Pronunciation Button -->
+          <button class="absolute top-1.5 right-1.5 text-white hover:text-amber-200 text-xs p-0.5 rounded-full bg-white/20 hover:bg-white/40" onclick="event.stopPropagation(); speakChinese('${opt.hanzi}')" title="ฟังเสียงอ่าน">
+            🔊
+          </button>
+
+          <!-- Approved Stamp Overlay -->
+          <div id="stamp-mark-${idx}" class="absolute inset-0 flex items-center justify-center pointer-events-none hidden">
+            <div class="border-2 sm:border-4 border-emerald-600 text-emerald-600 font-black text-xs sm:text-base px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl uppercase tracking-wider bg-white/95 shadow-xl anim-stamp">
+              ✓ APPROVED ออกตั๋ว
+            </div>
+          </div>
+        `;
+
+        ticketBtn.onclick = () => handleTicketSelection(opt.id === correctPlace.id, ticketBtn, idx, opt);
+        container.appendChild(ticketBtn);
+      });
+    }
+
+    // --- 9. HANDLE PLAYER SELECTION ---
+    function handleTicketSelection(isCorrect, btnElement, choiceIndex, selectedOpt) {
+      if (isLocked) return;
+      isLocked = true;
+
+      const passengerBox = document.getElementById('passenger-avatar-box');
+      const passengerEmotion = document.getElementById('passenger-emotion');
+      const staffEmotion = document.getElementById('staff-emotion');
+      const stampMark = document.getElementById(`stamp-mark-${choiceIndex}`);
+
+      if (isCorrect) {
+        SFX.correct();
+        SFX.stamp();
+
+        totalFlightsCompleted++;
+        stageFlightCounter++;
+        score += 10;
+        updateHeaderStats();
+
+        if (stampMark) stampMark.classList.remove('hidden');
+
+        staffEmotion.textContent = "🎫✨";
+        staffEmotion.classList.remove('hidden');
+
+        passengerBox.classList.remove('anim-passenger-enter');
+        passengerBox.classList.add('anim-passenger-happy', 'border-emerald-400', 'bg-emerald-50');
+        passengerEmotion.textContent = "😄✈️";
+        passengerEmotion.classList.remove('hidden');
+
+        speakChinese(`太棒了！去${selectedOpt.hanzi}`);
+
+        currentStaffIndex++;
+
+        setTimeout(() => {
+          proceedNextStep();
+        }, 1100);
+
+      } else {
+        SFX.wrong();
+        mistakes++;
+        isCurrentStageFlawless = false;
+        updateHeaderStats();
+
+        btnElement.classList.add('border-rose-500', 'bg-rose-50');
+
+        passengerBox.classList.remove('anim-passenger-enter');
+        passengerBox.classList.add('anim-passenger-sad', 'border-rose-400', 'bg-rose-50');
+        passengerEmotion.textContent = "😢💦";
+        passengerEmotion.classList.remove('hidden');
+
+        staffEmotion.textContent = "❓😐";
+        staffEmotion.classList.remove('hidden');
+
+        if (mistakes >= maxMistakes) {
+          setTimeout(() => {
+            triggerGameOver();
+          }, 850);
+          return;
+        }
+
+        currentStaffIndex++;
+
+        setTimeout(() => {
+          proceedNextStep();
+        }, 1100);
+      }
+    }
+
+    // --- 10. PROGRESSION LOGIC ---
+    function proceedNextStep() {
+      const curStage = STAGE_CONFIG[currentStageIndex];
+
+      if (stageFlightCounter >= curStage.flights) {
+        triggerStageClear();
+      } else {
+        loadNextPassenger();
+      }
+    }
+
+    function triggerStageClear() {
+      SFX.stageClear();
+
+      const earnedBonus = isCurrentStageFlawless ? 30 : 0;
+      score += earnedBonus;
+      updateHeaderStats();
+
+      document.getElementById('stage-clear-title').textContent = `ผ่านด่านที่ ${currentStageIndex + 1} เรียบร้อย!`;
+      document.getElementById('stage-earned-score').textContent = `+${STAGE_CONFIG[currentStageIndex].flights * 10}`;
+      document.getElementById('stage-bonus-score').textContent = earnedBonus > 0 ? `+30 คะแนน ⭐ (Perfect!)` : `0 คะแนน`;
+
+      document.getElementById('stage-clear-modal').classList.remove('hidden');
+    }
+
+    function nextStage() {
+      document.getElementById('stage-clear-modal').classList.add('hidden');
+      currentStageIndex++;
+      stageFlightCounter = 0;
+      isCurrentStageFlawless = true;
+
+      if (currentStageIndex >= STAGE_CONFIG.length || totalFlightsCompleted >= 10) {
+        triggerVictory();
+      } else {
+        setupStageUI();
+        loadNextPassenger();
+      }
+    }
+
+    function triggerVictory() {
+      SFX.victory();
+      document.getElementById('final-score').textContent = score;
+
+      const vocabContainer = document.getElementById('vocab-learned-tags');
+      vocabContainer.innerHTML = '';
+      completedPlacesList.forEach(v => {
+        const tag = document.createElement('span');
+        tag.className = "bg-amber-100 border border-amber-300 text-slate-900 px-1.5 py-0.5 rounded-lg flex items-center gap-0.5 font-bold";
+        tag.innerHTML = `${v.hanzi} <span class="text-slate-500 text-[9px] font-sans">(${v.pinyin})</span>`;
+        vocabContainer.appendChild(tag);
+      });
+
+      document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    function triggerGameOver() {
+      document.getElementById('gameover-score').textContent = score;
+      document.getElementById('gameover-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initGame();
+    });
+  </script>
+</body>
+</html>

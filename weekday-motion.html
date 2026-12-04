@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมเรียนรู้วันในภาษาจีน (星期)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MediaPipe Hands & Camera Utils (Pinned Versions to avoid loadGraph error) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #ffd1dc; /* Fallback color */
+        }
+
+        /* Camera Background */
+        #video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror camera */
+            z-index: 0;
+        }
+
+        /* Canvas for drawing cursor */
+        #interaction-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 50;
+            pointer-events: none; /* Let clicks pass through if needed, though we use virtual clicks */
+        }
+
+        /* UI Overlay */
+        #ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            pointer-events: none; /* Only specific elements will be interactable */
+        }
+
+        /* Glassmorphism style for panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            pointer-events: auto;
+        }
+
+        /* Interactable elements target */
+        .interactable {
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+
+        /* Hover effect applied by JS */
+        .is-hovered {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 200, 0, 0.8);
+            border-color: #ffb800;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s infinite;
+        }
+        
+        .loading-text:after {
+            content: '...';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+            40% { color: inherit; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+            60% { text-shadow: .25em 0 0 inherit, .5em 0 0 rgba(0,0,0,0);}
+            80%, 100% { text-shadow: .25em 0 0 inherit, .5em 0 0 inherit;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Video element for Camera -->
+    <video id="video-background" autoplay playsinline></video>
+    
+    <!-- Canvas for Cursor and Hover arcs -->
+    <canvas id="interaction-canvas"></canvas>
+
+    <!-- UI Container -->
+    <div id="ui-layer" class="flex flex-col items-center justify-between p-4 md:p-8">
+        
+        <!-- START SCREEN -->
+        <div id="screen-start" class="glass-panel max-w-2xl w-full p-8 text-center mt-10 md:mt-20 animate-float flex flex-col items-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-pink-500 mb-4 drop-shadow-md">🐼 เรียนรู้วันในภาษาจีน 🐼<br><span class="text-3xl text-purple-600">星期 (Xīngqī)</span></h1>
+            
+            <div id="loading-indicator" class="text-xl font-bold text-gray-600 my-4 loading-text">
+                กำลังเปิดกล้องและโหลดระบบจับการเคลื่อนไหว
+            </div>
+
+            <div id="start-content" class="hidden flex-col items-center w-full">
+                <p class="text-lg md:text-xl text-gray-700 mb-6 bg-yellow-100 p-4 rounded-xl inline-block border-2 border-yellow-300">
+                    ✋ <b>วิธีเล่น:</b> ถอยห่างจากกล้อง ขยับมือเพื่อบังคับเป้า <br>
+                    วางมือทับคำตอบค้างไว้ 2 วินาทีเพื่อเลือก
+                </p>
+                <!-- Play button (Interactable) -->
+                <button id="btn-start" class="interactable bg-gradient-to-r from-pink-400 to-purple-500 text-white font-bold text-3xl py-4 px-12 rounded-full shadow-lg border-4 border-white animate-pulse-soft">
+                    เริ่มเกมเลย! ⭐
+                </button>
+            </div>
+            
+            <div class="absolute -top-12 -left-12 text-6xl animate-float" style="animation-delay: 1s;">☁️</div>
+            <div class="absolute -bottom-10 -right-10 text-6xl animate-float" style="animation-delay: 2s;">🌈</div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="screen-game" class="hidden w-full h-full flex flex-col justify-between absolute inset-0 p-4 md:p-8 pointer-events-none">
+            
+            <!-- Top HUD -->
+            <div class="flex justify-between items-start w-full">
+                <div class="glass-panel px-6 py-2 text-xl font-bold text-purple-600">
+                    ข้อที่: <span id="question-number">1/10</span>
+                </div>
+                <div class="glass-panel px-6 py-2 text-xl font-bold text-pink-600">
+                    คะแนน: <span id="score-display">0</span>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="glass-panel mx-auto max-w-3xl w-full text-center p-6 mt-4 md:mt-10 animate-float" style="animation-duration: 6s;">
+                <h2 id="question-text" class="text-3xl md:text-5xl font-bold text-gray-800">วันจันทร์ ภาษาจีนคือ?</h2>
+            </div>
+
+            <!-- Options Container (Left & Right layout to not block face) -->
+            <div class="flex-grow flex items-center justify-between w-full px-2 md:px-10 mt-8 pointer-events-none">
+                <!-- Option 1 -->
+                <div id="option-0" class="option-btn interactable glass-panel w-[40%] md:w-1/3 p-6 text-center text-3xl md:text-5xl font-bold text-blue-600 cursor-pointer hover:bg-blue-50 transition-colors">
+                    ตัวเลือก 1
+                </div>
+                <!-- Option 2 -->
+                <div id="option-1" class="option-btn interactable glass-panel w-[40%] md:w-1/3 p-6 text-center text-3xl md:text-5xl font-bold text-green-600 cursor-pointer hover:bg-green-50 transition-colors">
+                    ตัวเลือก 2
+                </div>
+            </div>
+
+            <!-- Bottom Area (Next Button & Feedback) -->
+            <div class="h-32 flex items-end justify-center w-full mb-4">
+                <div id="feedback-msg" class="hidden glass-panel px-8 py-4 text-3xl font-bold text-white shadow-xl">
+                    <!-- Correct/Wrong msg -->
+                </div>
+                <button id="btn-next" class="hidden interactable bg-yellow-400 text-gray-800 font-bold text-3xl py-4 px-12 rounded-full shadow-lg border-4 border-white animate-pulse-soft">
+                    ข้อถัดไป ⏭️
+                </button>
+            </div>
+            
+            <!-- Decorations -->
+            <div class="absolute top-1/3 left-4 text-5xl animate-float hidden md:block">🎈</div>
+            <div class="absolute top-2/3 right-4 text-5xl animate-float hidden md:block" style="animation-delay: 1.5s;">🧸</div>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="screen-end" class="hidden glass-panel max-w-xl w-full p-10 text-center m-auto animate-float flex flex-col items-center">
+            <h1 class="text-5xl font-extrabold text-purple-600 mb-6">สรุปคะแนน 🏆</h1>
+            <p class="text-3xl text-gray-700 mb-2">คุณทำได้</p>
+            <p class="text-7xl font-black text-pink-500 mb-8"><span id="final-score">8</span> / 10</p>
+            
+            <button id="btn-restart" class="interactable bg-gradient-to-r from-green-400 to-blue-500 text-white font-bold text-3xl py-4 px-12 rounded-full shadow-lg border-4 border-white animate-pulse-soft">
+                เล่นอีกครั้ง 🔄
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. DATASET ---
+        const gameData = [
+            { q: "วันจันทร์ ภาษาจีนคือ?", a: "星期一", options: ["星期一", "星期三"] },
+            { q: "วันอังคาร ภาษาจีนคือ?", a: "星期二", options: ["星期四", "星期二"] },
+            { q: "วันพุธ ภาษาจีนคือ?", a: "星期三", options: ["星期三", "星期五"] },
+            { q: "วันพฤหัสบดี ภาษาจีนคือ?", a: "星期四", options: ["星期二", "星期四"] },
+            { q: "วันศุกร์ ภาษาจีนคือ?", a: "星期五", options: ["星期五", "星期六"] },
+            { q: "วันเสาร์ ภาษาจีนคือ?", a: "星期六", options: ["星期天", "星期六"] },
+            { q: "วันอาทิตย์ ภาษาจีนคือ?", a: "星期日", options: ["星期一", "星期日"] },
+            { q: "วันหยุดสุดสัปดาห์ ภาษาจีนคือ?", a: "周末", options: ["周末", "星期"] },
+            { q: "ถ้าวันนี้คือวันจันทร์ พรุ่งนี้คือวันอะไร?", a: "星期二", options: ["星期天", "星期二"] },
+            { q: "ถ้าพรุ่งนี้คือวันศุกร์ วันนี้คือวันอะไร?", a: "星期四", options: ["星期四", "星期六"] }
+        ];
+
+        // Shuffle options function
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- 2. STATE VARIABLES ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let gameState = 'init'; // init, playing, answered, end
+        let isCameraReady = false;
+
+        // Interaction Variables
+        const HOVER_DURATION = 2000; // 2 seconds
+        let hoveredElementId = null;
+        let hoverStartTime = 0;
+        let cursorX = -100;
+        let cursorY = -100;
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('screen-start'),
+            game: document.getElementById('screen-game'),
+            end: document.getElementById('screen-end')
+        };
+        const elements = {
+            loading: document.getElementById('loading-indicator'),
+            startContent: document.getElementById('start-content'),
+            btnStart: document.getElementById('btn-start'),
+            btnNext: document.getElementById('btn-next'),
+            btnRestart: document.getElementById('btn-restart'),
+            qText: document.getElementById('question-text'),
+            qNum: document.getElementById('question-number'),
+            scoreDisp: document.getElementById('score-display'),
+            opt0: document.getElementById('option-0'),
+            opt1: document.getElementById('option-1'),
+            feedback: document.getElementById('feedback-msg'),
+            finalScore: document.getElementById('final-score'),
+            canvas: document.getElementById('interaction-canvas'),
+            video: document.getElementById('video-background')
+        };
+        const ctx = elements.canvas.getContext('2d');
+
+        // --- 3. AUDIO SYSTEM ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.1, 0.2); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.1, 0.2), 100); // E5
+            setTimeout(() => playTone(783.99, 'sine', 0.3, 0.2), 200); // G5
+        }
+
+        function playWrongSound() {
+            playTone(300, 'sawtooth', 0.1, 0.2);
+            setTimeout(() => playTone(250, 'sawtooth', 0.3, 0.2), 150);
+        }
+
+        function speakChinese(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel ongoing speech
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9; // Slightly slower for clarity
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- 4. GAME LOGIC ---
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            screens[screenName].classList.remove('hidden');
+        }
+
+        function startGame() {
+            initAudio();
+            score = 0;
+            currentQuestionIndex = 0;
+            elements.scoreDisp.innerText = score;
+            gameState = 'playing';
+            showScreen('game');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            gameState = 'playing';
+            const q = gameData[currentQuestionIndex];
+            elements.qNum.innerText = `${currentQuestionIndex + 1}/${gameData.length}`;
+            elements.qText.innerText = q.q;
+            
+            // Hide feedback and next button
+            elements.feedback.classList.add('hidden');
+            elements.btnNext.classList.add('hidden');
+            
+            // Setup options
+            let options = [...q.options];
+            shuffleArray(options);
+            
+            elements.opt0.innerText = options[0];
+            elements.opt0.classList.remove('opacity-50');
+            elements.opt0.dataset.value = options[0];
+            
+            elements.opt1.innerText = options[1];
+            elements.opt1.classList.remove('opacity-50');
+            elements.opt1.dataset.value = options[1];
+            
+            // Speak only the options (as requested "อ่านคำศัพท์ในข้อนั้น")
+            // Or read question then options. Let's read the correct answer context if possible, 
+            // but reading options is safer. Let's read option 1 then option 2.
+            setTimeout(() => {
+                 speakChinese(options[0] + " , หรือ , " + options[1]);
+            }, 500);
+        }
+
+        function checkAnswer(selectedElement) {
+            if (gameState !== 'playing') return;
+            gameState = 'answered';
+            
+            const selectedVal = selectedElement.dataset.value;
+            const correctVal = gameData[currentQuestionIndex].a;
+            
+            elements.feedback.classList.remove('hidden');
+            
+            if (selectedVal === correctVal) {
+                // Correct
+                score++;
+                elements.scoreDisp.innerText = score;
+                playCorrectSound();
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    zIndex: 100
+                });
+                
+                elements.feedback.innerText = "ถูกต้อง! 🎉";
+                elements.feedback.className = "glass-panel px-8 py-4 text-3xl font-bold shadow-xl !bg-green-500 !text-white !border-green-300";
+                speakChinese("对了! " + correctVal); // Dui le!
+                
+            } else {
+                // Wrong
+                playWrongSound();
+                elements.feedback.innerText = "ผิดครับ ลองใหม่นะ 😅";
+                elements.feedback.className = "glass-panel px-8 py-4 text-3xl font-bold shadow-xl !bg-red-500 !text-white !border-red-300";
+                
+                // Dim the wrong option
+                selectedElement.classList.add('opacity-50');
+                
+                // Allow try again instead of moving next immediately
+                setTimeout(() => {
+                    gameState = 'playing';
+                    elements.feedback.classList.add('hidden');
+                }, 2000);
+                return; // Stop here, don't show next button yet
+            }
+
+            // If correct, show Next button
+            elements.btnNext.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < gameData.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            gameState = 'end';
+            elements.finalScore.innerText = score;
+            showScreen('end');
+            if(score >= 8) {
+                 confetti({ particleCount: 300, spread: 100, origin: { y: 0.3 } });
+            }
+        }
+
+        // Action Router based on Element ID
+        function triggerElementAction(id, element) {
+            if (id === 'btn-start') {
+                startGame();
+            } else if (id === 'btn-next') {
+                nextQuestion();
+            } else if (id === 'btn-restart') {
+                startGame();
+            } else if (id.startsWith('option-')) {
+                checkAnswer(element);
+            }
+        }
+
+        // --- 5. HAND TRACKING & INTERACTION ---
+        function resizeCanvas() {
+            elements.canvas.width = window.innerWidth;
+            elements.canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function isPointInsideRect(x, y, rect) {
+            return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        }
+
+        function checkIntersections(x, y) {
+            const interactables = document.querySelectorAll('.interactable');
+            let foundElement = null;
+
+            interactables.forEach(el => {
+                // Skip hidden elements or parents
+                if (el.offsetParent === null || el.classList.contains('hidden') || el.classList.contains('opacity-50')) return;
+                
+                const rect = el.getBoundingClientRect();
+                if (isPointInsideRect(x, y, rect)) {
+                    foundElement = el;
+                }
+            });
+
+            return foundElement;
+        }
+
+        function onResults(results) {
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const landmarks = results.multiHandLandmarks[0];
+                
+                // Get Index Finger Tip (Landmark 8)
+                const indexFinger = landmarks[8];
+                
+                // Map to screen coordinates.
+                // MediaPipe output is [0,1]. Since video is object-fit: cover, we need to map carefully.
+                // For simplicity and since we mirror the video via CSS, we map X inverted.
+                
+                const videoRatio = elements.video.videoWidth / elements.video.videoHeight;
+                const windowRatio = window.innerWidth / window.innerHeight;
+                
+                let renderW, renderH, offsetX = 0, offsetY = 0;
+                
+                if (windowRatio > videoRatio) {
+                    // Window wider, video cropped vertically
+                    renderW = window.innerWidth;
+                    renderH = window.innerWidth / videoRatio;
+                    offsetY = (window.innerHeight - renderH) / 2;
+                } else {
+                    // Window taller, video cropped horizontally
+                    renderH = window.innerHeight;
+                    renderW = window.innerHeight * videoRatio;
+                    offsetX = (window.innerWidth - renderW) / 2;
+                }
+
+                // Calculate exact pixel position taking CSS mirroring into account
+                cursorX = (1 - indexFinger.x) * renderW + offsetX;
+                cursorY = indexFinger.y * renderH + offsetY;
+
+                // 1. Draw Cursor (Cute Star/Circle)
+                ctx.beginPath();
+                ctx.arc(cursorX, cursorY, 15, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ff007f'; // Pink core
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'white';
+                ctx.stroke();
+
+                // 2. Interaction Logic
+                const currentHoverTarget = checkIntersections(cursorX, cursorY);
+
+                if (currentHoverTarget) {
+                    if (hoveredElementId !== currentHoverTarget.id) {
+                        // Started hovering a new element
+                        hoveredElementId = currentHoverTarget.id;
+                        hoverStartTime = Date.now();
+                        
+                        // Remove visual hover from all, add to current
+                        document.querySelectorAll('.interactable').forEach(el => el.classList.remove('is-hovered'));
+                        currentHoverTarget.classList.add('is-hovered');
+                    } else {
+                        // Continuing to hover
+                        const elapsed = Date.now() - hoverStartTime;
+                        const progress = Math.min(elapsed / HOVER_DURATION, 1);
+
+                        // Draw Progress Arc around cursor
+                        ctx.beginPath();
+                        ctx.arc(cursorX, cursorY, 25, -Math.PI / 2, (-Math.PI / 2) + (2 * Math.PI * progress));
+                        ctx.lineWidth = 6;
+                        ctx.strokeStyle = '#ffcc00'; // Yellow loading
+                        ctx.stroke();
+
+                        if (progress >= 1) {
+                            // Trigger action
+                            triggerElementAction(hoveredElementId, currentHoverTarget);
+                            
+                            // Reset hover state to prevent rapid multiple triggers
+                            currentHoverTarget.classList.remove('is-hovered');
+                            hoveredElementId = null;
+                            hoverStartTime = Date.now() + 1000; // Cooldown
+                        }
+                    }
+                } else {
+                    // Not hovering anything interactable
+                    if (hoveredElementId) {
+                        document.getElementById(hoveredElementId)?.classList.remove('is-hovered');
+                        hoveredElementId = null;
+                    }
+                }
+            } else {
+                // No hands detected
+                if (hoveredElementId) {
+                    document.getElementById(hoveredElementId)?.classList.remove('is-hovered');
+                    hoveredElementId = null;
+                }
+            }
+        }
+
+        // --- 6. INITIALIZATION ---
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } 
+                });
+                elements.video.srcObject = stream;
+                
+                elements.video.onloadedmetadata = () => {
+                     // Camera is running, now initialize MediaPipe
+                     const hands = new Hands({
+                        locateFile: (file) => {
+                            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${file}`;
+                        }
+                    });
+                    
+                    hands.setOptions({
+                        maxNumHands: 1, // Track only 1 hand for easier control
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.7,
+                        minTrackingConfidence: 0.7
+                    });
+                    
+                    hands.onResults(onResults);
+
+                    const camera = new Camera(elements.video, {
+                        onFrame: async () => {
+                            await hands.send({image: elements.video});
+                        },
+                        width: 1280,
+                        height: 720
+                    });
+                    
+                    // Await initialization before starting the camera to prevent loadGraph error
+                    hands.initialize().then(() => {
+                        camera.start().then(() => {
+                            // System Ready
+                            elements.loading.classList.add('hidden');
+                            elements.startContent.classList.remove('hidden');
+                            elements.startContent.classList.add('flex');
+                        });
+                    }).catch(err => {
+                        console.error("Failed to initialize MediaPipe Hands:", err);
+                        elements.loading.innerText = "❌ เกิดข้อผิดพลาดในการโหลดโมเดลจับการเคลื่อนไหว";
+                        elements.loading.classList.remove('loading-text');
+                        elements.loading.classList.add('text-red-500');
+                    });
+                };
+            } catch (err) {
+                console.error("Camera access denied or error: ", err);
+                elements.loading.innerText = "❌ ไม่สามารถเข้าถึงกล้องได้ กรุณาอนุญาตการใช้กล้องและรีเฟรชหน้าเว็บ";
+                elements.loading.classList.remove('loading-text');
+                elements.loading.classList.add('text-red-500');
+            }
+        }
+
+        // Start initialization on load
+        window.onload = () => {
+            initCamera();
+        };
+
+    </script>
+</body>
+</html>

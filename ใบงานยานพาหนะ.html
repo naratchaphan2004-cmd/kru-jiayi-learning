@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบงานภาษาจีน: 交通工具大冒险</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #fdf2f8; }
+        .chinese { font-family: 'Noto Sans SC', sans-serif; }
+        .cute-title { font-family: 'Nunito', 'Sarabun', sans-serif; }
+        
+        /* Sprite Magic 🪄 - CSS to crop and fit the images perfectly */
+        .sprite-container {
+            overflow: hidden;
+            position: relative;
+            display: inline-block;
+            background-color: white;
+            transition: transform 0.2s;
+        }
+        .card-s1 { 
+            width: 85px; height: 115px; 
+            border-radius: 12px; border: 3px solid #fff; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+        }
+        .card-s2 { 
+            width: 85px; height: 125px; 
+            border-radius: 12px; border: 3px solid #fff; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+        }
+        .sprite-container:hover { transform: scale(1.05); }
+
+        /* ป้องกัน Tailwind บีบรูป */
+        .img-s1 { position: absolute; width: 170px !important; height: 460px !important; max-width: none !important; }
+        .img-s2 { position: absolute; width: 255px !important; height: 375px !important; max-width: none !important; }
+
+        /* Sprite 1 Offsets (ตัดรูปจากรวม 8 ภาพ) */
+        .s1-firetruck { transform: translate(0px, -345px); }
+        .s1-ambulance { transform: translate(-85px, -230px); }
+        .s1-police { transform: translate(-85px, -345px); }
+        .s1-ship { transform: translate(-85px, 0px); }
+
+        /* Sprite 2 Offsets (ตัดรูปจากรวม 9 ภาพ) */
+        .s2-bike { transform: translate(-170px, 0px); }
+        .s2-schoolbus { transform: translate(-85px, -125px); }
+        .s2-motorcycle { transform: translate(-85px, -250px); }
+        .s2-subway { transform: translate(-170px, -250px); }
+
+        /* การตั้งค่าหน้ากระดาษ A4 สำหรับการพิมพ์ PDF */
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        /* Print Optimization */
+        @media print {
+            body { background-color: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .no-print { display: none !important; }
+            .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+            .page-break { page-break-before: always; }
+            .worksheet-container { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 0 !important; border: none !important;}
+        }
+
+        .dot-line { border-bottom: 2px dotted #cbd5e1; flex-grow: 1; margin: 0 10px; position: relative; top: -5px; }
+
+        /* พินอิน Ruby */
+        ruby { ruby-align: center; margin: 0 2px; }
+        rt { font-family: 'Nunito', 'Sarabun', sans-serif; font-size: 0.85rem; color: #8b5cf6; font-weight: normal; }
+    </style>
+</head>
+
+<body class="py-10 px-4 text-gray-700">
+
+    <div class="max-w-4xl mx-auto bg-white p-10 worksheet-container shadow-xl rounded-[2.5rem] border-8 border-pink-200 relative">
+        
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 bg-indigo-50 p-6 rounded-3xl border-4 border-indigo-200 border-dashed avoid-break">
+            <div class="text-center md:text-left mb-4 md:mb-0">
+                <h1 class="text-3xl font-extrabold text-indigo-600 cute-title tracking-wide mb-2">🚗 แอดเวนเจอร์ยานพาหนะ! 🚀</h1>
+                <p class="text-xl text-indigo-500 font-semibold">บทที่ 3: <span class="chinese text-3xl text-pink-500">你怎么去动物园？</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm w-full md:w-auto text-sm font-bold text-gray-600 space-y-2 border-2 border-indigo-100">
+                <p>ชื่อ-นามสกุล: <span class="inline-block w-40 border-b-2 border-gray-300"></span></p>
+                <div class="flex gap-4">
+                    <p>ชั้น: <span class="inline-block w-16 border-b-2 border-gray-300"></span></p>
+                    <p>เลขที่: <span class="inline-block w-12 border-b-2 border-gray-300"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Bank (คลังคำศัพท์) -->
+        <div class="mb-8 avoid-break bg-sky-50 p-6 rounded-3xl border-2 border-sky-200">
+            <h2 class="text-xl font-bold text-sky-700 mb-4 flex items-center gap-2">
+                <span class="text-2xl">📚</span> คลังคำศัพท์ยานพาหนะ (ดูรูปภาพเพื่อช่วยทำแบบฝึกหัดนะ!)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <img src="https://i.postimg.cc/htMzjCmb/Chat-GPT-Image-8-s-kh-2569-15-24-09.png" alt="Vocabulary 1" class="w-full rounded-2xl border-4 border-white shadow-md">
+                <img src="https://i.postimg.cc/0NQ6JpGp/transportation-chinese-pinyin.png" alt="Vocabulary 2" class="w-full rounded-2xl border-4 border-white shadow-md">
+            </div>
+        </div>
+
+        <!-- ข้อ 1: โยงเส้นจับคู่ -->
+        <div class="mb-8 avoid-break bg-rose-50 p-6 rounded-3xl border-2 border-rose-100">
+            <h2 class="text-xl font-bold text-rose-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🔍</span> ข้อ 1: แอบมองยานพาหนะ (โยงเส้นจับคู่ภาพและคำแปลให้ถูกต้อง)
+            </h2>
+            <div class="flex flex-col gap-4 px-4">
+                <div class="flex items-center justify-between">
+                    <div class="sprite-container card-s1"><img src="https://i.postimg.cc/htMzjCmb/Chat-GPT-Image-8-s-kh-2569-15-24-09.png" class="img-s1 s1-firetruck" alt="firetruck"></div>
+                    <div class="dot-line"></div>
+                    <div class="bg-white px-4 py-2 rounded-xl border-2 border-rose-200 font-bold text-lg shadow-sm">เรือสำราญ</div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="sprite-container card-s1"><img src="https://i.postimg.cc/htMzjCmb/Chat-GPT-Image-8-s-kh-2569-15-24-09.png" class="img-s1 s1-ambulance" alt="ambulance"></div>
+                    <div class="dot-line"></div>
+                    <div class="bg-white px-4 py-2 rounded-xl border-2 border-rose-200 font-bold text-lg shadow-sm">รถตำรวจ</div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="sprite-container card-s1"><img src="https://i.postimg.cc/htMzjCmb/Chat-GPT-Image-8-s-kh-2569-15-24-09.png" class="img-s1 s1-police" alt="police"></div>
+                    <div class="dot-line"></div>
+                    <div class="bg-white px-4 py-2 rounded-xl border-2 border-rose-200 font-bold text-lg shadow-sm">รถดับเพลิง</div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="sprite-container card-s1"><img src="https://i.postimg.cc/htMzjCmb/Chat-GPT-Image-8-s-kh-2569-15-24-09.png" class="img-s1 s1-ship" alt="ship"></div>
+                    <div class="dot-line"></div>
+                    <div class="bg-white px-4 py-2 rounded-xl border-2 border-rose-200 font-bold text-lg shadow-sm">รถพยาบาล</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- ข้อ 2: เลือกคำกริยา -->
+        <div class="mb-8 avoid-break bg-blue-50 p-6 rounded-3xl border-2 border-blue-100">
+            <h2 class="text-xl font-bold text-blue-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🪄</span> ข้อ 2: เวทมนตร์แห่งคำกริยา (ติ๊กถูก ✔️ หน้า 坐 หรือ 骑 ให้ถูกต้อง)
+            </h2>
+            <p class="text-sm text-gray-500 mb-4 bg-white p-2 rounded-lg inline-block shadow-sm">💡 <b>คำใบ้:</b> 坐 (zuò) = นั่ง (เข้าไปข้างใน), 骑 (qí) = ขี่ (คร่อม)</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+                <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-blue-100">
+                    <div class="sprite-container card-s2"><img src="https://i.postimg.cc/0NQ6JpGp/transportation-chinese-pinyin.png" class="img-s2 s2-bike" alt="bike"></div>
+                    <div class="flex flex-col gap-3 text-lg font-bold">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">坐</span> (zuò)</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">骑</span> (qí)</label>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-blue-100">
+                    <div class="sprite-container card-s2"><img src="https://i.postimg.cc/0NQ6JpGp/transportation-chinese-pinyin.png" class="img-s2 s2-schoolbus" alt="schoolbus"></div>
+                    <div class="flex flex-col gap-3 text-lg font-bold">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">坐</span> (zuò)</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">骑</span> (qí)</label>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-blue-100">
+                    <div class="sprite-container card-s2"><img src="https://i.postimg.cc/0NQ6JpGp/transportation-chinese-pinyin.png" class="img-s2 s2-motorcycle" alt="motorcycle"></div>
+                    <div class="flex flex-col gap-3 text-lg font-bold">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">坐</span> (zuò)</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">骑</span> (qí)</label>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm border border-blue-100">
+                    <div class="sprite-container card-s2"><img src="https://i.postimg.cc/0NQ6JpGp/transportation-chinese-pinyin.png" class="img-s2 s2-subway" alt="subway"></div>
+                    <div class="flex flex-col gap-3 text-lg font-bold">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">坐</span> (zuò)</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-blue-500"> <span class="chinese text-2xl">骑</span> (qí)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ข้อ 3: จัดกลุ่มความเร็ว -->
+        <div class="mb-8 avoid-break bg-emerald-50 p-6 rounded-3xl border-2 border-emerald-100">
+            <h2 class="text-xl font-bold text-emerald-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🚀</span> ข้อ 3: ประลองความเร็ว! (แยกประเภทยานพาหนะที่กำหนดให้ถูกต้อง)
+            </h2>
+            <div class="flex justify-center gap-4 mb-6 flex-wrap">
+                <span class="bg-white px-4 py-2 rounded-full border-2 border-emerald-200 font-bold chinese text-xl shadow-sm">飞机</span>
+                <span class="bg-white px-4 py-2 rounded-full border-2 border-emerald-200 font-bold chinese text-xl shadow-sm">自行车</span>
+                <span class="bg-white px-4 py-2 rounded-full border-2 border-emerald-200 font-bold chinese text-xl shadow-sm">地铁</span>
+                <span class="bg-white px-4 py-2 rounded-full border-2 border-emerald-200 font-bold chinese text-xl shadow-sm">走路</span>
+            </div>
+            <div class="grid grid-cols-2 gap-8 text-center">
+                <div class="bg-white p-4 rounded-2xl border-4 border-dashed border-red-300">
+                    <h3 class="text-2xl font-bold text-red-500 mb-2 chinese">快 (เร็ว) 💨</h3>
+                    <p class="border-b-2 border-gray-300 my-4 h-8"></p>
+                    <p class="border-b-2 border-gray-300 my-4 h-8"></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border-4 border-dashed border-blue-300">
+                    <h3 class="text-2xl font-bold text-blue-500 mb-2 chinese">慢 (ช้า) 🐢</h3>
+                    <p class="border-b-2 border-gray-300 my-4 h-8"></p>
+                    <p class="border-b-2 border-gray-300 my-4 h-8"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ข้อ 4: เรียงประโยค -->
+        <div class="mb-8 avoid-break bg-yellow-50 p-6 rounded-3xl border-2 border-yellow-100">
+            <h2 class="text-xl font-bold text-yellow-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🧩</span> ข้อ 4: ต่อจิ๊กซอว์ประโยค (เรียงคำที่กำหนดให้เป็นประโยคที่สมบูรณ์)
+            </h2>
+            <div class="space-y-6">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-yellow-100">
+                    <div class="flex gap-2 mb-3 flex-wrap">
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">动物园</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">去</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">怎么</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">你</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">？</span>
+                    </div>
+                    <p class="text-gray-500">ตอบ: <span class="inline-block w-full border-b-2 border-dashed border-gray-400 mt-2"></span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-yellow-100">
+                    <div class="flex gap-2 mb-3 flex-wrap">
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">汽车</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">坐</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">去</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">我</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">学校</span>
+                        <span class="bg-yellow-100 px-3 py-1 rounded-lg border border-yellow-300 chinese text-xl">。</span>
+                    </div>
+                    <p class="text-gray-500">ตอบ: <span class="inline-block w-full border-b-2 border-dashed border-gray-400 mt-2"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- ข้อ 5: นักสืบพินอิน -->
+        <div class="mb-8 avoid-break bg-purple-50 p-6 rounded-3xl border-2 border-purple-100">
+            <h2 class="text-xl font-bold text-purple-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🧐</span> ข้อ 5: นักสืบพินอิน (วงกลมคำศัพท์ภาษาจีนที่ตรงกับพินอิน)
+            </h2>
+            <div class="space-y-4 text-center">
+                <div class="bg-white p-4 rounded-xl flex items-center justify-between border border-purple-100 shadow-sm">
+                    <span class="text-xl font-bold text-purple-700 bg-purple-100 px-4 py-1 rounded-full">1. fēi jī</span>
+                    <div class="flex gap-4 chinese text-2xl">
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">司机</span>
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">手机</span>
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">飞机</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl flex items-center justify-between border border-purple-100 shadow-sm">
+                    <span class="text-xl font-bold text-purple-700 bg-purple-100 px-4 py-1 rounded-full">2. huǒ chē</span>
+                    <div class="flex gap-4 chinese text-2xl">
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">汽车</span>
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">火车</span>
+                        <span class="border-2 border-gray-200 rounded-lg px-4 py-2">卡车</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ข้อ 6: สถานการณ์ฉุกเฉิน -->
+        <div class="mb-8 avoid-break bg-orange-50 p-6 rounded-3xl border-2 border-orange-100 mt-6">
+            <h2 class="text-xl font-bold text-orange-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🚥</span> ข้อ 6: สถานการณ์ฉุกเฉิน! (เลือกคำศัพท์ไปเติมในช่องว่าง)
+            </h2>
+            <div class="flex justify-center gap-4 mb-6">
+                <span class="bg-white px-4 py-2 rounded-xl border-2 border-orange-200 chinese text-xl shadow-sm">消防车</span>
+                <span class="bg-white px-4 py-2 rounded-xl border-2 border-orange-200 chinese text-xl shadow-sm">救护车</span>
+                <span class="bg-white px-4 py-2 rounded-xl border-2 border-orange-200 chinese text-xl shadow-sm">飞机</span>
+                <span class="bg-white px-4 py-2 rounded-xl border-2 border-orange-200 chinese text-xl shadow-sm">警车</span>
+            </div>
+            <div class="space-y-4 bg-white p-5 rounded-2xl border border-orange-100 text-lg">
+                <p>1. 🚨 ไฟไหม้บ้านแล้ว! รีบโทรเรียก <span class="inline-block w-32 border-b-2 border-black mx-2 text-center text-orange-500 chinese"></span> มาด่วน!</p>
+                <p>2. 🤕 คุณยายป่วยหนัก ต้องรีบพาไปโรงพยาบาลด้วย <span class="inline-block w-32 border-b-2 border-black mx-2 text-center text-orange-500 chinese"></span></p>
+                <p>3. ✈️ พรุ่งนี้ฉันต้องเดินทางไปประเทศจีน ฉันจะนั่ง <span class="inline-block w-32 border-b-2 border-black mx-2 text-center text-orange-500 chinese"></span> ไป</p>
+                <p>4. 👮‍♂️ มีขโมยขึ้นบ้าน! ต้องให้ <span class="inline-block w-32 border-b-2 border-black mx-2 text-center text-orange-500 chinese"></span> มาจับผู้ร้าย</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-8 avoid-break">
+            <!-- ข้อ 7: บทสนทนา -->
+            <div class="bg-teal-50 p-6 rounded-3xl border-2 border-teal-100">
+                <h2 class="text-xl font-bold text-teal-600 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">💬</span> ข้อ 7: บทสนทนาพาสนุก
+                </h2>
+                <div class="flex gap-3 mb-4 justify-center">
+                    <span class="bg-white px-4 py-1 rounded-full border-2 border-teal-200 font-bold chinese text-xl text-teal-600 shadow-sm">坐</span>
+                    <span class="bg-white px-4 py-1 rounded-full border-2 border-teal-200 font-bold chinese text-xl text-teal-600 shadow-sm">骑</span>
+                    <span class="bg-white px-4 py-1 rounded-full border-2 border-teal-200 font-bold chinese text-xl text-teal-600 shadow-sm">去</span>
+                </div>
+                <div class="space-y-4 bg-white p-4 rounded-xl border border-teal-100">
+                    <p class="font-bold">A: 你怎么去动物园？</p>
+                    <p>B: 我 <span class="inline-block w-12 border-b-2 border-gray-400"></span> 校车 <span class="inline-block w-12 border-b-2 border-gray-400"></span>。</p>
+                    <hr class="my-2 border-dashed">
+                    <p class="font-bold">A: 哥哥怎么去学校？</p>
+                    <p>B: 哥哥 <span class="inline-block w-12 border-b-2 border-gray-400"></span> 自行车去学校。</p>
+                </div>
+            </div>
+
+            <!-- ข้อ 8: อักษรที่หายไป -->
+            <div class="bg-cyan-50 p-6 rounded-3xl border-2 border-cyan-100">
+                <h2 class="text-xl font-bold text-cyan-600 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🕵️‍♀️</span> ข้อ 8: ตามหาอักษรจีน
+                </h2>
+                <div class="space-y-4 bg-white p-4 rounded-xl border border-cyan-100 chinese text-2xl text-center">
+                    <p>1. 公交 <span class="inline-block w-16 border-b-2 border-gray-400"></span> (chē)</p>
+                    <p>2. 出 <span class="inline-block w-16 border-b-2 border-gray-400"></span> 车 (zū)</p>
+                    <p>3. 走 <span class="inline-block w-16 border-b-2 border-gray-400"></span> (lù)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- ข้อ 9: อ่านเรื่องราว -->
+        <div class="mb-8 avoid-break bg-fuchsia-50 p-6 rounded-3xl border-2 border-fuchsia-100 relative mt-4">
+            <span class="absolute -top-4 -left-4 text-5xl">📖</span>
+            <h2 class="text-xl font-bold text-fuchsia-600 mb-4 ml-6">ข้อ 9: อ่านเรื่องราวสุดป่วน (ติ๊ก ✔️ หน้าข้อที่ถูก และ ❌ ข้อที่ผิด)</h2>
+            
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-fuchsia-200 mb-4 text-2xl chinese leading-loose text-center">
+                <ruby>今<rt>jīn</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>星<rt>xīng</rt></ruby><ruby>期<rt>qī</rt></ruby><ruby>一<rt>yī</rt></ruby>。<ruby>我<rt>wǒ</rt></ruby><ruby>早<rt>zǎo</rt></ruby><ruby>上<rt>shang</rt></ruby><ruby>七<rt>qī</rt></ruby><ruby>点<rt>diǎn</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>。<br>
+                <ruby>我<rt>wǒ</rt></ruby><ruby>坐<rt>zuò</rt></ruby><ruby>校<rt>xiào</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>学<rt>xué</rt></ruby><ruby>校<rt>xiào</rt></ruby>。<ruby>爸<rt>bà</rt></ruby><ruby>爸<rt>ba</rt></ruby><ruby>骑<rt>qí</rt></ruby><ruby>摩<rt>mó</rt></ruby><ruby>托<rt>tuō</rt></ruby><ruby>车<rt>chē</rt></ruby><ruby>去<rt>qù</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>班<rt>bān</rt></ruby>。
+            </div>
+            
+            <div class="space-y-3 px-4 text-lg">
+                <p class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full border-2 border-gray-300 inline-block"></span> 
+                    1. วันนี้คือวันอาทิตย์ (星期天)
+                </p>
+                <p class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full border-2 border-gray-300 inline-block"></span> 
+                    2. "ฉัน" นั่งรถโรงเรียนไปโรงเรียน
+                </p>
+                <p class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full border-2 border-gray-300 inline-block"></span> 
+                    3. คุณพ่อขี่รถจักรยานยนต์ไปทำงาน
+                </p>
+            </div>
+        </div>
+
+        <!-- ข้อ 10: วาดรูป -->
+        <div class="mb-4 avoid-break bg-pink-50 p-6 rounded-3xl border-4 border-dashed border-pink-300">
+            <h2 class="text-xl font-bold text-pink-600 mb-4 flex items-center gap-2">
+                <span class="text-2xl">🎫</span> ข้อ 10: ตั๋วโดยสารทะลุมิติ! (ออกแบบตั๋วเดินทางของตัวเอง)
+            </h2>
+            <p class="mb-4 text-gray-600">จินตนาการว่าหนูจะเดินทางไปที่ไหนก็ได้ ให้กรอกข้อมูลลงในตั๋วโดยสารให้สมบูรณ์!</p>
+            
+            <!-- Boarding Pass Design -->
+            <div class="w-full bg-gradient-to-r from-pink-100 to-purple-100 p-4 sm:p-6 rounded-2xl border-2 border-pink-200 shadow-md relative overflow-hidden flex flex-col sm:flex-row">
+                <!-- Left Section (Info) -->
+                <div class="bg-white p-5 rounded-xl border-l-8 border-pink-400 shadow-sm flex-grow z-10">
+                    <h3 class="font-bold text-xl text-pink-500 mb-3 border-b-2 border-pink-100 pb-2">✈️ VIP BOARDING PASS</h3>
+                    <div class="space-y-4 text-lg">
+                        <p class="flex items-center gap-2">
+                            <span class="text-gray-500 font-semibold w-24">ผู้โดยสาร:</span> 
+                            <span class="border-b-2 border-dashed border-gray-400 flex-grow inline-block h-6"></span>
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <span class="text-gray-500 font-semibold w-24">ไปที่ไหน (<span class="chinese text-pink-400">去</span>):</span> 
+                            <span class="border-b-2 border-dashed border-gray-400 flex-grow inline-block h-6"></span>
+                        </p>
+                        <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                            <span class="text-gray-500 font-semibold">กริยาที่ใช้:</span>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="verb" class="w-4 h-4 accent-pink-500"> <span class="chinese text-xl">坐</span></label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="verb" class="w-4 h-4 accent-pink-500"> <span class="chinese text-xl">骑</span></label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="verb" class="w-4 h-4 accent-pink-500"> <span class="chinese text-xl">走路</span></label>
+                        </div>
+                        <p class="flex items-center gap-2">
+                            <span class="text-gray-500 font-semibold w-24">ยานพาหนะ:</span> 
+                            <span class="border-b-2 border-dashed border-gray-400 flex-grow inline-block h-6"></span>
+                        </p>
+                    </div>
+                </div>
+                <!-- Right Section (Barcode) -->
+                <div class="bg-white p-4 rounded-xl border-l-2 sm:border-l-0 sm:border-t-0 border-dashed border-gray-300 ml-0 mt-4 sm:mt-0 sm:ml-4 flex flex-row sm:flex-col items-center justify-center gap-2 z-10 w-full sm:w-24">
+                    <span class="text-sm font-bold text-gray-400 tracking-widest sm:rotate-90 origin-center whitespace-nowrap">HAVE A GOOD TRIP</span>
+                    <div class="flex sm:flex-col gap-1 w-full h-12 sm:h-full justify-center">
+                        <div class="h-full sm:h-auto w-1 sm:w-full bg-gray-800"></div>
+                        <div class="h-full sm:h-auto w-2 sm:w-full bg-gray-800"></div>
+                        <div class="h-full sm:h-auto w-1 sm:w-full bg-gray-800"></div>
+                        <div class="h-full sm:h-auto w-3 sm:w-full bg-gray-800"></div>
+                        <div class="h-full sm:h-auto w-1 sm:w-full bg-gray-800"></div>
+                        <div class="h-full sm:h-auto w-2 sm:w-full bg-gray-800"></div>
+                    </div>
+                </div>
+                
+                <!-- Background decoration -->
+                <div class="absolute -right-10 -bottom-10 text-9xl opacity-20 rotate-12">🚀</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Print Button -->
+    <div class="max-w-4xl mx-auto mt-8 mb-10 no-print text-center">
+        <button onclick="window.print()" class="bg-indigo-500 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:bg-indigo-600 hover:scale-105 transition-all">
+            🖨️ พิมพ์ใบงานสุดน่ารัก (Print)
+        </button>
+    </div>
+
+</body>
+</html>

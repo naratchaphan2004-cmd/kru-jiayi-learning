@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศึกมนตราแห่งฤดูกาล</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Mali', cursive;
+            background-color: #0f172a;
+            color: white;
+            overflow: hidden;
+            touch-action: manipulation;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Battle Stage Styles --- */
+        #battle-stage {
+            height: 40vh;
+            min-height: 220px;
+            flex-shrink: 0;
+            position: relative;
+            background: linear-gradient(to bottom, #1e3a8a, #0f172a);
+            transition: background 1s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 20px 10%;
+            overflow: hidden;
+            border-bottom: 4px solid #334155;
+        }
+
+        /* Characters */
+        .character {
+            transition: transform 0.3s ease, filter 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Animations */
+        @keyframes idle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .anim-idle { animation: idle 3s ease-in-out infinite; }
+
+        @keyframes float-enemy {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .anim-enemy-idle { animation: float-enemy 4s ease-in-out infinite; }
+
+        /* Actions */
+        .hero-attack { transform: translateX(50px) scale(1.1); }
+        .enemy-attack { transform: translateX(-50px) scale(1.1); }
+        
+        /* New SVG Specific Animations */
+        @keyframes cast-spell {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(-30deg) scale(1.2); }
+            100% { transform: rotate(0deg); }
+        }
+        .anim-cast .hero-arm { animation: cast-spell 0.5s ease-out; transform-origin: 20px 20px; }
+
+        @keyframes hurt {
+            0%, 100% { transform: translateX(0); filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5)); }
+            20%, 60% { transform: translateX(-15px); filter: drop-shadow(0 10px 20px rgba(255,0,0,0.8)) brightness(1.5) sepia(1) hue-rotate(-50deg) saturate(5); }
+            40%, 80% { transform: translateX(15px); }
+        }
+        .anim-hurt { animation: hurt 0.5s; }
+
+        @keyframes fade-out {
+            to { opacity: 0; transform: scale(0) rotate(180deg); }
+        }
+        .anim-die { animation: fade-out 0.8s forwards; }
+
+        /* Projectile */
+        .projectile {
+            position: absolute;
+            font-size: 3rem;
+            z-index: 20;
+            transition: all 0.5s cubic-bezier(0.5, 0, 0.8, 1);
+            filter: drop-shadow(0 0 15px currentColor);
+        }
+
+        /* --- UI Stage Styles --- */
+        #ui-stage {
+            flex: 1;
+            overflow-y: auto; /* อนุญาตให้เลื่อนขึ้นลงได้ถ้ายาวเกินจอ */
+            background: #1e293b;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rpg-dialog {
+            background: rgba(15, 23, 42, 0.9);
+            border: 3px solid #64748b;
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .btn-choice:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <!-- Battle Stage (Top Half) -->
+    <div id="battle-stage">
+        <!-- Hero Character (SVG) -->
+        <div id="hero" class="character anim-idle">
+            <svg width="120" height="150" viewBox="0 0 120 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Cape -->
+                <path d="M30 60 C 20 90, 10 130, 15 145 C 35 140, 85 140, 105 145 C 110 130, 100 90, 90 60 Z" fill="#4338ca"/>
+                <!-- Body -->
+                <rect x="40" y="60" width="40" height="70" rx="10" fill="#3b82f6"/>
+                <rect x="35" y="130" width="15" height="15" rx="5" fill="#1e3a8a"/>
+                <rect x="70" y="130" width="15" height="15" rx="5" fill="#1e3a8a"/>
+                <!-- Head -->
+                <circle cx="60" cy="40" r="25" fill="#fcd34d"/>
+                <!-- Eyes -->
+                <circle cx="50" cy="35" r="4" fill="#1e293b"/>
+                <circle cx="70" cy="35" r="4" fill="#1e293b"/>
+                <!-- Hat -->
+                <path d="M20 25 L100 25 L60 0 Z" fill="#312e81"/>
+                <path d="M10 25 L110 25 L110 30 L10 30 Z" fill="#3730a3"/>
+                <!-- Arm & Wand (Animated Group) -->
+                <g class="hero-arm" transform="translate(70, 70)">
+                    <rect x="0" y="-5" width="40" height="12" rx="6" fill="#3b82f6"/>
+                    <!-- Hand -->
+                    <circle cx="40" cy="1" r="8" fill="#fcd34d"/>
+                    <!-- Wand -->
+                    <rect x="40" y="-20" width="4" height="40" rx="2" fill="#78350f" transform="rotate(20 40 1)"/>
+                    <circle cx="55" cy="-15" r="6" fill="#fef08a" filter="drop-shadow(0 0 5px #fef08a)"/>
+                </g>
+            </svg>
+        </div>
+        
+        <!-- Center Effects/Text -->
+        <div id="battle-text" class="absolute top-1/4 left-1/2 transform -translate-x-1/2 text-2xl font-bold text-yellow-300 opacity-0 transition-opacity duration-300 z-30"></div>
+
+        <!-- Enemy Character (SVG) -->
+        <div id="enemy" class="character anim-enemy-idle">
+            <svg id="enemy-svg" width="120" height="150" viewBox="0 0 120 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Shadow -->
+                <ellipse cx="60" cy="140" rx="40" ry="10" fill="rgba(0,0,0,0.3)"/>
+                <!-- Body (Color varies by level) -->
+                <path id="enemy-body" d="M20 70 C 20 20, 100 20, 100 70 C 110 100, 100 130, 90 135 C 70 145, 50 145, 30 135 C 20 130, 10 100, 20 70 Z" fill="#64748b"/>
+                <!-- Horns -->
+                <path d="M30 40 Q 15 15 35 10 Q 40 25 45 30 Z" fill="#334155"/>
+                <path d="M90 40 Q 105 15 85 10 Q 80 25 75 30 Z" fill="#334155"/>
+                <!-- Eye Base -->
+                <ellipse cx="60" cy="65" rx="25" ry="25" fill="#ffffff"/>
+                <!-- Pupil -->
+                <circle cx="60" cy="65" r="8" fill="#ef4444">
+                    <animate attributeName="cx" values="55;65;55" dur="3s" repeatCount="indefinite" />
+                </circle>
+                <!-- Mouth -->
+                <path d="M45 100 Q 60 120 75 100 Q 60 110 45 100 Z" fill="#1e293b"/>
+                <!-- Spikes/Details -->
+                <circle cx="30" cy="80" r="4" fill="rgba(0,0,0,0.2)"/>
+                <circle cx="90" cy="90" r="5" fill="rgba(0,0,0,0.2)"/>
+                <circle cx="40" cy="115" r="3" fill="rgba(0,0,0,0.2)"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- UI Stage (Bottom Half) -->
+    <div id="ui-stage" class="w-full max-w-3xl mx-auto hidden flex-col">
+        
+        <!-- Status Bar -->
+        <div class="flex justify-between text-sm md:text-base mb-2 px-1">
+            <span id="level-display" class="text-blue-300 font-bold">ด่าน: 1/10</span>
+            <span class="text-green-400 font-bold">คริสตัลพลัง: <span id="score-display">0</span></span>
+        </div>
+
+        <!-- Dialog Box -->
+        <div class="rpg-dialog min-h-[80px]">
+            <p id="narrative-text" class="text-base md:text-xl leading-relaxed text-gray-100">กำลังเตรียมเวทมนตร์...</p>
+        </div>
+
+        <!-- Listen Button -->
+        <button onclick="playVoice()" id="listen-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-xl border-b-4 border-indigo-800 active:border-b-0 active:translate-y-1 mb-3 mx-auto w-full md:w-auto flex justify-center items-center gap-2 text-base md:text-lg animate-pulse">
+            <span>👂</span> ฟังเสียงร่ายเวทย์
+        </button>
+
+        <!-- Options -->
+        <div id="options-container" class="grid grid-cols-2 gap-2 md:gap-3 flex-1 pb-4">
+            <!-- Buttons injected here -->
+        </div>
+
+        <!-- Next Button -->
+        <button id="next-btn" onclick="nextQuestion()" class="hidden bg-green-600 hover:bg-green-500 text-white font-bold py-3 md:py-4 rounded-xl border-b-4 border-green-800 active:border-b-0 active:translate-y-1 text-lg md:text-xl mt-2">
+            เดินหน้าต่อไป ➔
+        </button>
+    </div>
+
+    <!-- Start / End Screens (Overlay) -->
+    <div id="overlay" class="absolute inset-0 bg-slate-900 z-50 flex flex-col items-center justify-center p-4 md:p-6 text-center overflow-y-auto">
+        <div id="start-content" class="my-auto">
+            <div class="text-6xl md:text-8xl mb-4 md:mb-6">🧙‍♂️⚔️🐉</div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 md:mb-4 text-yellow-400 drop-shadow-lg">ศึกมนตราแห่งฤดูกาล</h1>
+            <p class="text-base md:text-xl mb-6 md:mb-8 text-blue-200">ฟังเสียงเวทมนตร์ภาษาจีน แล้วตอบโต้ศัตรูให้ตรงจุด!</p>
+            <button onclick="startGame()" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-3 px-8 md:py-4 md:px-10 rounded-full text-xl md:text-2xl shadow-[0_0_20px_rgba(234,179,8,0.5)] transform transition hover:scale-105">
+                เริ่มการต่อสู้!
+            </button>
+        </div>
+        <div id="end-content" class="hidden my-auto">
+            <div class="text-6xl md:text-8xl mb-4 md:mb-6">🏰🎉</div>
+            <h1 class="text-3xl md:text-4xl font-bold mb-3 md:mb-4 text-green-400">กอบกู้โลกสำเร็จ!</h1>
+            <p class="text-xl md:text-2xl mb-6 md:mb-8">คุณเก็บคริสตัลเวทย์ได้: <span id="final-score" class="text-yellow-400 font-bold text-3xl">0</span>/10</p>
+            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 md:py-4 md:px-10 rounded-full text-xl md:text-2xl border-b-4 border-blue-800 active:border-b-0 active:translate-y-1">
+                เล่นอีกครั้ง
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data & Storyline
+        const gameData = [
+            { bg: 'linear-gradient(to bottom, #171717, #000000)', enemyColor: '#334155', spell: '☀️', story: "ความมืดปกคลุม! เราต้องใช้เวทย์ 'แสงอาทิตย์' เพื่อขจัดความมืด ฟังรหัสเวทย์นี้!", word: "晴天", correct: "晴天", options: [{ zh: "晴天", py: "qíng tiān", i: "☀️" }, { zh: "下雨", py: "xià yǔ", i: "🌧️" }, { zh: "下雪", py: "xià xuě", i: "❄️" }, { zh: "刮风", py: "guā fēng", i: "💨" }] },
+            { bg: 'linear-gradient(to bottom, #7f1d1d, #450a0a)', enemyColor: '#ef4444', spell: '🌧️', story: "ปีศาจไฟบุกทำลายป่า! รีบใช้เวทย์ 'ฝนตก' ดับไฟเร็วเข้า!", word: "下雨", correct: "下雨", options: [{ zh: "阴天", py: "yīn tiān", i: "☁️" }, { zh: "下雨", py: "xià yǔ", i: "🌧️" }, { zh: "夏天", py: "xià tiān", i: "🔥" }, { zh: "晴天", py: "qíng tiān", i: "☀️" }] },
+            { bg: 'linear-gradient(to bottom, #166534, #064e3b)', enemyColor: '#10b981', spell: '💨', story: "หมอกพิษหนาจนมองไม่เห็น! ใช้เวทย์ 'ลมพัด' เป่ามันไปซะ!", word: "刮风", correct: "刮风", options: [{ zh: "下雪", py: "xià xuě", i: "❄️" }, { zh: "刮风", py: "guā fēng", i: "💨" }, { zh: "秋天", py: "qiū tiān", i: "🍂" }, { zh: "春天", py: "chūn tiān", i: "🌸" }] },
+            { bg: 'linear-gradient(to bottom, #1e3a8a, #172554)', enemyColor: '#3b82f6', spell: '❄️', story: "สัตว์ประหลาดวารีกำลังอาละวาด! ใช้ 'หิมะ' แช่แข็งมัน!", word: "下雪", correct: "下雪", options: [{ zh: "晴天", py: "qíng tiān", i: "☀️" }, { zh: "刮风", py: "guā fēng", i: "💨" }, { zh: "下雪", py: "xià xuě", i: "❄️" }, { zh: "冬天", py: "dōng tiān", i: "⛄" }] },
+            { bg: 'linear-gradient(to bottom, #ea580c, #7c2d12)', enemyColor: '#f59e0b', spell: '☁️', story: "แสงแดดแผดเผาจนดินแห้งแล้ง! เรียก 'เมฆ' มาบังแดดด่วน!", word: "阴天", correct: "阴天", options: [{ zh: "阴天", py: "yīn tiān", i: "☁️" }, { zh: "下雨", py: "xià yǔ", i: "🌧️" }, { zh: "下雪", py: "xià xuě", i: "❄️" }, { zh: "夏天", py: "xià tiān", i: "🔥" }] },
+            { bg: 'linear-gradient(to bottom, #3f6212, #14532d)', enemyColor: '#84cc16', spell: '🌸', story: "ดอกไม้เวทย์มนต์กำลังจะตาย! ใช้เวทย์ 'ฤดูใบไม้ผลิ' ฟื้นฟูมัน!", word: "春天", correct: "春天", options: [{ zh: "夏天", py: "xià tiān", i: "🔥" }, { zh: "冬天", py: "dōng tiān", i: "⛄" }, { zh: "春天", py: "chūn tiān", i: "🌸" }, { zh: "刮风", py: "guā fēng", i: "💨" }] },
+            { bg: 'linear-gradient(to bottom, #0c4a6e, #082f49)', enemyColor: '#0ea5e9', spell: '🔥', story: "โกเลมน้ำแข็งขวางทาง! ละลายมันด้วยพลัง 'ฤดูร้อน'!", word: "夏天", correct: "夏天", options: [{ zh: "秋天", py: "qiū tiān", i: "🍂" }, { zh: "夏天", py: "xià tiān", i: "🔥" }, { zh: "阴天", py: "yīn tiān", i: "☁️" }, { zh: "晴天", py: "qíng tiān", i: "☀️" }] },
+            { bg: 'linear-gradient(to bottom, #b45309, #78350f)', enemyColor: '#d97706', spell: '🍂', story: "ศัตรูซ่อนในพุ่มไม้หนา! บังคับให้ 'ฤดูใบไม้ร่วง' เพื่อเปิดโปงมัน!", word: "秋天", correct: "秋天", options: [{ zh: "春天", py: "chūn tiān", i: "🌸" }, { zh: "秋天", py: "qiū tiān", i: "🍂" }, { zh: "下雨", py: "xià yǔ", i: "🌧️" }, { zh: "下雪", py: "xià xuě", i: "❄️" }] },
+            { bg: 'linear-gradient(to bottom, #991b1b, #450a0a)', enemyColor: '#be123c', spell: '⛄', story: "อุกกาบาตไฟพุ่งมา! สร้างเกราะป้องกันด้วย 'ฤดูหนาว'!", word: "冬天", correct: "冬天", options: [{ zh: "刮风", py: "guā fēng", i: "💨" }, { zh: "春天", py: "chūn tiān", i: "🌸" }, { zh: "冬天", py: "dōng tiān", i: "⛄" }, { zh: "夏天", py: "xià tiān", i: "🔥" }] },
+            { bg: 'linear-gradient(to bottom, #4c1d95, #2e1065)', enemyColor: '#9333ea', spell: '☀️', story: "บอสมังกรวารีเสกพายุฝน (下雨)! ตอบโต้ด้วย 'แสงอาทิตย์' ฟังเสียงแล้วกดเลย!", word: "晴天", correct: "晴天", options: [{ zh: "下雨", py: "xià yǔ", i: "🌧️" }, { zh: "晴天", py: "qíng tiān", i: "☀️" }, { zh: "下雪", py: "xià xuě", i: "❄️" }, { zh: "刮风", py: "guā fēng", i: "💨" }] }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let isAnimating = false;
+
+        // Audio System
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSfx(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'shoot') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'hit') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        function playVoice() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(gameData[currentIdx].word);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+                
+                const btn = document.getElementById('listen-btn');
+                btn.classList.remove('animate-pulse');
+                btn.classList.add('scale-95', 'opacity-80');
+                setTimeout(() => btn.classList.remove('scale-95', 'opacity-80'), 200);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('overlay').classList.add('hidden');
+            document.getElementById('start-content').classList.add('hidden');
+            document.getElementById('ui-stage').classList.remove('hidden');
+            document.getElementById('ui-stage').classList.add('flex');
+            loadLevel();
+        }
+
+        function loadLevel() {
+            isAnimating = false;
+            const q = gameData[currentIdx];
+            
+            // Setup Stage
+            document.getElementById('battle-stage').style.background = q.bg;
+            document.getElementById('level-display').innerText = `ด่าน: ${currentIdx + 1}/10`;
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('narrative-text').innerHTML = q.story;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('listen-btn').classList.add('animate-pulse');
+            
+            // Setup Characters
+            const enemy = document.getElementById('enemy');
+            const enemyBody = document.getElementById('enemy-body');
+            enemyBody.setAttribute('fill', q.enemyColor); // Change enemy color based on level
+            enemy.className = 'character anim-enemy-idle'; // reset classes
+            enemy.style.opacity = '1';
+            enemy.style.transform = '';
+            
+            const hero = document.getElementById('hero');
+            hero.className = 'character anim-idle';
+            document.getElementById('battle-text').style.opacity = '0';
+
+            // Setup Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            const shuffled = q.options.sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-choice bg-slate-700 hover:bg-slate-600 border-2 border-slate-500 rounded-xl py-2 px-1 text-center transition flex flex-col items-center justify-center min-h-[75px]";
+                btn.innerHTML = `<span class="text-2xl md:text-3xl drop-shadow-md mb-1">${opt.i}</span><span class="text-sm md:text-base font-bold">${opt.zh}</span><span class="text-xs text-blue-200 mt-1">${opt.py}</span>`;
+                btn.onclick = () => handleAnswer(opt.zh, btn);
+                optsContainer.appendChild(btn);
+            });
+            
+            optsContainer.classList.remove('hidden');
+        }
+
+        function handleAnswer(ans, btn) {
+            if (isAnimating) return;
+            isAnimating = true; // Lock inputs
+            
+            const q = gameData[currentIdx];
+            if (ans === q.correct) {
+                // SUCCESS SEQUENCE
+                score++;
+                document.getElementById('score-display').innerText = score;
+                btn.classList.replace('bg-slate-700', 'bg-green-600');
+                btn.classList.replace('border-slate-500', 'border-green-400');
+                document.getElementById('narrative-text').innerHTML = `<span class="text-green-400 font-bold">✨ ร่ายเวทย์สำเร็จ! พลังเวทย์ทำงาน!</span>`;
+                
+                heroAttackSequence(q.spell);
+            } else {
+                // FAIL SEQUENCE
+                btn.classList.replace('bg-slate-700', 'bg-red-600');
+                btn.classList.replace('border-slate-500', 'border-red-400');
+                document.getElementById('narrative-text').innerHTML = `<span class="text-red-400 font-bold">💥 เวทมนตร์ผิดพลาด! ระวัง!</span>`;
+                
+                enemyAttackSequence();
+                
+                setTimeout(() => {
+                    btn.classList.replace('bg-red-600', 'bg-slate-700');
+                    btn.classList.replace('border-red-400', 'border-slate-500');
+                    isAnimating = false; // Unlock to try again
+                    document.getElementById('narrative-text').innerHTML = q.story; // Reset text
+                }, 1500);
+            }
+        }
+
+        function heroAttackSequence(spellEmoji) {
+            const hero = document.getElementById('hero');
+            const enemy = document.getElementById('enemy');
+            const stage = document.getElementById('battle-stage');
+            
+            // 1. Hero lunges forward and casts spell
+            hero.classList.remove('anim-idle');
+            hero.classList.add('hero-attack', 'anim-cast');
+            playSfx('shoot');
+
+            // 2. Spawn projectile
+            const proj = document.createElement('div');
+            proj.className = 'projectile';
+            proj.innerText = spellEmoji;
+            
+            // Calculate starting position relative to the battle stage
+            const heroRect = hero.getBoundingClientRect();
+            const stageRect = stage.getBoundingClientRect();
+            
+            proj.style.left = (heroRect.right - stageRect.left - 20) + 'px';
+            proj.style.top = (heroRect.top - stageRect.top + heroRect.height/2 - 20) + 'px';
+            stage.appendChild(proj);
+
+            // 3. Move projectile to enemy
+            setTimeout(() => {
+                const enemyRect = enemy.getBoundingClientRect();
+                proj.style.left = (enemyRect.left - stageRect.left + 20) + 'px';
+                proj.style.top = (enemyRect.top - stageRect.top + enemyRect.height/2 - 20) + 'px';
+            }, 50); // small delay to allow CSS to register initial pos
+
+            // 4. Impact!
+            setTimeout(() => {
+                proj.remove();
+                hero.classList.remove('hero-attack', 'anim-cast');
+                hero.classList.add('anim-idle');
+                
+                playSfx('hit');
+                enemy.classList.remove('anim-enemy-idle');
+                enemy.classList.add('anim-hurt');
+                
+                const bText = document.getElementById('battle-text');
+                bText.innerText = "CRITICAL HIT!";
+                bText.style.opacity = '1';
+
+                // 5. Enemy dies
+                setTimeout(() => {
+                    enemy.classList.remove('anim-hurt');
+                    enemy.classList.add('anim-die');
+                    bText.style.opacity = '0';
+                    
+                    document.getElementById('options-container').classList.add('hidden');
+                    document.getElementById('next-btn').classList.remove('hidden');
+                }, 500);
+
+            }, 500); // Wait for transit
+        }
+
+        function enemyAttackSequence() {
+            const hero = document.getElementById('hero');
+            const enemy = document.getElementById('enemy');
+            
+            // 1. Enemy lunges
+            enemy.classList.remove('anim-enemy-idle');
+            enemy.classList.add('enemy-attack');
+            
+            // 2. Hero gets hit
+            setTimeout(() => {
+                playSfx('error');
+                enemy.classList.remove('enemy-attack');
+                enemy.classList.add('anim-enemy-idle');
+                
+                hero.classList.remove('anim-idle');
+                hero.classList.add('anim-hurt');
+                
+                setTimeout(() => {
+                    hero.classList.remove('anim-hurt');
+                    hero.classList.add('anim-idle');
+                }, 500);
+            }, 300);
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < gameData.length) {
+                loadLevel();
+            } else {
+                // Game Over Screen
+                document.getElementById('ui-stage').classList.add('hidden');
+                document.getElementById('ui-stage').classList.remove('flex');
+                document.getElementById('battle-stage').style.filter = 'blur(5px)';
+                
+                document.getElementById('overlay').classList.remove('hidden');
+                document.getElementById('end-content').classList.remove('hidden');
+                document.getElementById('final-score').innerText = score;
+                playSfx('shoot'); setTimeout(() => playSfx('shoot'), 200); setTimeout(() => playSfx('hit'), 400);
+            }
+        }
+    </script>
+</body>
+</html>

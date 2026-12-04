@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>โดมิโนคำคุณศัพท์ภาษาจีน 3 มิติ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pad: clamp(8px, 2.5vw, 16px);
+            --chip: clamp(30px, 4.32vh, 44px);
+            --hud: max(96px, 18vh);
+            --tray: 22vh;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(#ece0ff, #ffe8ef 45%);
+            font-family: 'Mali', sans-serif;
+            font-weight: 700;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: auto;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hud-chip {
+            position: fixed;
+            height: var(--chip);
+            font-size: calc(var(--chip) * 0.5);
+            background: #fffffff0;
+            border-radius: 999px;
+            color: #46356e;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border-style: solid;
+            border-width: 3px;
+            white-space: nowrap;
+            line-height: 1.5;
+            overflow-x: clip;
+            overflow-y: visible;
+        }
+        #trail {
+            top: var(--pad);
+            left: var(--pad);
+            border-color: #c8f2c2;
+            display: none;
+        }
+        #btn-howto-ingame {
+            margin-left: 8px;
+            background: #e9dfff;
+            border-radius: 50%;
+            width: calc(var(--chip) - 8px);
+            height: calc(var(--chip) - 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #score {
+            top: var(--pad);
+            right: var(--pad);
+            border-color: #ffd23f;
+            display: none;
+        }
+        #mid {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            top: calc(var(--pad) + var(--chip) + 6px);
+            max-width: 96vw;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 20;
+            align-items: center;
+            pointer-events: none;
+        }
+        .mid-pill {
+            background: #fffffff0;
+            border-radius: 999px;
+            color: #46356e;
+            padding: 4px 16px;
+            white-space: nowrap;
+            line-height: 1.5;
+            overflow-x: clip;
+            overflow-y: visible;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        #inst {
+            border: 3px solid #ff8fab;
+            font-size: clamp(16px, 5vw, 28px);
+        }
+        #chant {
+            border: none;
+            font-size: clamp(18px, 7.5vw, 40px);
+        }
+        .chant-gold {
+            color: #f5a800;
+        }
+        #toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(var(--tray) + 6px);
+            max-width: min(84vw, 560px);
+            background: #ffffff;
+            border-radius: 16px;
+            border-style: solid;
+            border-width: 3px;
+            color: #46356e;
+            font-size: clamp(15px, 4.2vw, 22px);
+            padding: 10px 20px;
+            text-align: center;
+            z-index: 60;
+            white-space: normal;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            min-width: 0;
+            display: none;
+        }
+        #tray {
+            position: fixed;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            height: calc(var(--tray) - 8px);
+            border-radius: 22px;
+            background: #ffffff8c;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 2vw;
+            z-index: 20;
+        }
+        .card {
+            flex: 0 1 230px;
+            min-width: 0;
+            height: calc(100% - 2 * var(--pad));
+            background: #fffaf0;
+            border: 4px solid #b79cff;
+            border-radius: 18px;
+            box-shadow: 0 4px 0 #d9c8f5;
+            color: #46356e;
+            font-size: clamp(22px, min(10.8vw, 6.3vh), 56px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            white-space: nowrap;
+            line-height: 1.5;
+            overflow-x: clip;
+            overflow-y: visible;
+            padding: 0 8px;
+        }
+        .card.tried {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        #push {
+            width: clamp(64px, 16.8vh, 140px);
+            height: clamp(64px, 16.8vh, 140px);
+            background: #ff6fae;
+            border: 5px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 8px 0 #d0558a;
+            color: #ffffff;
+            font-size: clamp(20px, 4vh, 36px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: pulse 1s infinite alternate;
+            white-space: nowrap;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.06); }
+        }
+        #start {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 28px;
+            width: min(88vw, 440px);
+            background: #ffffff;
+            border: 5px solid #ff6fae;
+            border-radius: 26px;
+            z-index: 40;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            cursor: pointer;
+            text-align: center;
+        }
+        #start-title {
+            color: #ff6fae;
+            font-size: clamp(30px, 9vw, 46px);
+            animation: breath 2s infinite ease-in-out;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+        @keyframes breath {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.95); }
+        }
+        #start-sub {
+            color: #46356e;
+            font-size: clamp(16px, 4vw, 22px);
+            margin-top: 8px;
+            white-space: normal;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        #end {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .end-card {
+            width: min(92vw, 560px);
+            max-height: 90vh;
+            background: #ffffff;
+            border: 5px solid #ffd23f;
+            border-radius: 26px;
+            padding: 24px;
+            text-align: center;
+            color: #46356e;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .end-title { font-size: clamp(24px, 6vw, 36px); line-height: 1.5; }
+        .end-stars { font-size: 48px; letter-spacing: 8px; }
+        .end-poem { font-size: clamp(18px, 5vw, 24px); line-height: 1.5; background: #fffaf0; padding: 12px; border-radius: 12px; width: 100%; white-space: pre-wrap; }
+        .end-score { font-size: clamp(20px, 5.5vw, 28px); color: #ff6fae; }
+        .btn-restart {
+            background: #ff9f1c;
+            border: none;
+            border-bottom: 4px solid #dd7f00;
+            border-radius: 999px;
+            color: white;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 24px;
+            padding: 12px 32px;
+            cursor: pointer;
+            width: 100%;
+            height: 56px;
+        }
+        #howto {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: #2b244073;
+            backdrop-filter: blur(4px);
+            display: none;
+            overflow-y: auto;
+            padding: 16px;
+            flex-direction: column;
+        }
+        .howto-card {
+            background: #ffffff;
+            margin: auto;
+            width: min(92vw, 28rem);
+            border-radius: 28px;
+            padding: 24px;
+            color: #2b2440;
+        }
+        .howto-title { font-size: 32px; text-align: center; margin-bottom: 16px; }
+        .howto-goal { color: #dd7f00; font-size: 18px; margin-bottom: 16px; text-align: center; line-height: 1.5; }
+        .howto-step {
+            background: #fff8ed;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .howto-tip { color: #6b6480; font-size: 15px; text-align: center; margin-bottom: 20px; line-height: 1.5; }
+        .btn-howto {
+            background: #ff9f1c;
+            border: none;
+            border-bottom: 4px solid #dd7f00;
+            border-radius: 999px;
+            color: white;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 22px;
+            width: 100%;
+            height: 56px;
+            cursor: pointer;
+        }
+        #count {
+            position: fixed;
+            top: 30vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            color: #ffffff;
+            font-size: 26vmin;
+            -webkit-text-stroke: 4px #46356e;
+            display: none;
+            pointer-events: none;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="trail" class="hud-chip">สาย 1/4<div id="btn-howto-ingame">❔</div></div>
+    <div id="score" class="hud-chip">⭐ 0</div>
+    
+    <div id="mid">
+        <div id="inst" class="mid-pill"></div>
+        <div id="chant" class="mid-pill"></div>
+    </div>
+    
+    <div id="tray">
+        <div class="card" id="card0"></div>
+        <div class="card" id="card1"></div>
+        <div class="card" id="card2"></div>
+        <div id="push">ผลัก!</div>
+    </div>
+    
+    <div id="start">
+        <div id="start-title">แตะเพื่อเริ่ม!</div>
+        <div id="start-sub">ต่อโดมิโนคำศัพท์ให้เรียงเป็นประโยคที่ถูกต้อง แล้วผลักให้ล้มไปตีกระดิ่ง 🔔</div>
+    </div>
+    
+    <div id="toast"></div>
+    <div id="count"></div>
+    
+    <div id="end">
+        <div class="end-card">
+            <div class="end-title" id="end-msg"></div>
+            <div class="end-stars" id="end-stars"></div>
+            <div class="end-poem" id="end-poem"></div>
+            <div class="end-score" id="end-score"></div>
+            <button class="btn-restart" id="btn-restart">เล่นอีกครั้ง 🔄</button>
+        </div>
+    </div>
+
+    <div id="howto">
+        <div class="howto-card">
+            <div class="howto-title">วิธีเล่น</div>
+            <div class="howto-goal">🎯 ต่อโดมิโนคำศัพท์ให้ล้มเป็นสายยาว ไปตีกระดิ่งให้ดังกริ๊ง!</div>
+            <div class="howto-step"><span>👀</span><span>อ่านโจทย์ประโยคภาษาไทยและดูว่า <b>คำคุณศัพท์</b> ในข้อนั้นคือคำว่าอะไร</span></div>
+            <div class="howto-step"><span>👆</span><span>แตะเลือกโดมิโนคำศัพท์ภาษาจีนด้านล่างเพื่อเติมลงในช่องว่างให้ประโยคสมบูรณ์</span></div>
+            <div class="howto-step"><span>💥</span><span>ตั้งครบแล้วกด ผลัก! แล้วอ่านคำตามไปพร้อมกันทีละตัวที่ล้ม</span></div>
+            <div class="howto-tip">💡 ถ้าโดมิโนหยุดกลางทาง แปลว่าคำนั้นยังไม่ตรงความหมาย ลองเปลี่ยนแล้วผลักใหม่ได้เลย ไม่เสียอะไรเลย!</div>
+            <button class="btn-howto" id="btn-howto-start">เริ่มเล่น! 🚀</button>
+            <button class="btn-howto" id="btn-howto-close" style="display:none;">เข้าใจแล้ว! 👍</button>
+        </div>
+    </div>
+
+<script>
+const FONT = "'Mali', sans-serif";
+
+const SENTENCES = [
+    { emo: "👦🏼", seq: ["马丁", "你", "真", "棒"], hint: "มาร์ติน เธอเก่งจริงๆ", adjHint: "เก่ง", gaps: [{idx: 1, c: ["你", "我", "她"]}, {idx: 3, c: ["棒", "错", "看"]}] },
+    { emo: "👦🏻", seq: ["哥哥", "很", "帅"], hint: "พี่ชายหล่อมาก", adjHint: "หล่อ", gaps: [{idx: 1, c: ["很", "在", "是"]}, {idx: 2, c: ["帅", "漂亮", "可爱"]}] },
+    { emo: "👩🏻", seq: ["姐姐", "真", "漂亮"], hint: "พี่สาวสวยจริงๆ", adjHint: "สวย", gaps: [{idx: 1, c: ["真", "会", "有"]}, {idx: 2, c: ["漂亮", "帅", "酷"]}] },
+    { emo: "👧🏻", seq: ["妹妹", "很", "可爱"], hint: "น้องสาวน่ารักมาก", adjHint: "น่ารัก", gaps: [{idx: 0, c: ["妹妹", "爸爸", "哥哥"]}, {idx: 2, c: ["可爱", "帅", "酷"]}] },
+    { emo: "👦🏻", seq: ["弟弟", "真", "聪明"], hint: "น้องชายฉลาดจริงๆ", adjHint: "ฉลาด", gaps: [{idx: 1, c: ["真", "在", "吃"]}, {idx: 2, c: ["聪明", "漂亮", "酷"]}] },
+    { emo: "👨🏻", seq: ["爸爸", "开", "车", "真", "酷"], hint: "พ่อขับรถเท่จริงๆ", adjHint: "เท่", gaps: [{idx: 1, c: ["开", "做", "打"]}, {idx: 4, c: ["酷", "漂亮", "可爱"]}] },
+    { emo: "👩🏻", seq: ["妈妈", "做", "饭", "很", "厉害"], hint: "แม่ทำอาหารเก่งมาก", adjHint: "เก่งมาก", gaps: [{idx: 1, c: ["做", "看", "跳"]}, {idx: 4, c: ["厉害", "帅", "漂亮"]}] },
+    { emo: "👦🏻", seq: ["哥哥", "打", "球", "不错"], hint: "พี่ชายตีปิงปองไม่เลว", adjHint: "ไม่เลว", gaps: [{idx: 1, c: ["打", "游", "开"]}, {idx: 3, c: ["不错", "可爱", "漂亮"]}] },
+    { emo: "👦🏼", seq: ["他", "游", "泳", "真", "棒"], hint: "เขาว่ายน้ำเก่งจริงๆ", adjHint: "เก่ง", gaps: [{idx: 1, c: ["游", "走", "跑"]}, {idx: 4, c: ["棒", "错", "看"]}] },
+    { emo: "👧🏻", seq: ["她", "跳", "舞", "很", "漂亮"], hint: "หล่อนเต้นรำสวยมาก", adjHint: "สวย", gaps: [{idx: 1, c: ["跳", "做", "开"]}, {idx: 4, c: ["漂亮", "帅", "酷"]}] },
+    { emo: "👦🏻", seq: ["弟弟", "说", "汉语", "真", "聪明"], hint: "น้องพูดภาษาจีนฉลาดจริงๆ", adjHint: "ฉลาด", gaps: [{idx: 1, c: ["说", "看", "听"]}, {idx: 4, c: ["聪明", "帅", "酷"]}] },
+    { emo: "🐶", seq: ["小狗", "真", "可爱"], hint: "ลูกหมาน่ารักจริงๆ", adjHint: "น่ารัก", gaps: [{idx: 0, c: ["小狗", "哥哥", "老师"]}, {idx: 2, c: ["可爱", "帅", "酷"]}] },
+    { emo: "👩🏻‍🏫", seq: ["老师", "很", "漂亮"], hint: "คุณครูสวยมาก", adjHint: "สวย", gaps: [{idx: 0, c: ["老师", "弟弟", "哥哥"]}, {idx: 2, c: ["漂亮", "帅", "酷"]}] },
+    { emo: "👦🏻", seq: ["朋友", "真", "酷"], hint: "เพื่อนเท่จริงๆ", adjHint: "เท่", gaps: [{idx: 0, c: ["朋友", "小猫", "小狗"]}, {idx: 2, c: ["酷", "漂亮", "可爱"]}] },
+    { emo: "🐱", seq: ["小猫", "很", "可爱"], hint: "ลูกแมวน่ารักมาก", adjHint: "น่ารัก", gaps: [{idx: 0, c: ["小猫", "爸爸", "爷爷"]}, {idx: 2, c: ["可爱", "帅", "酷"]}] }
+];
+
+let totalGapsInGame = 0;
+let gameState = 'HOWTO'; 
+let pausedFrom = 'HOWTO';
+let trailIndex = 0;
+let score = 0;
+let streak = 0;
+let firstTryCorrect = 0;
+let poem = [];
+let slots = [];
+let gapSlots = [];
+let families = [];
+
+let gapIndex = 0;
+let frontIndex = 0;
+let frontT = 0;
+let stopIndex = -1;
+let pushedThisTrail = false;
+let isPlacing = false;
+let wobbleT = 0;
+let countdownT = 0;
+let lastCount = 0;
+let bellRung = false;
+let doneT = 0;
+
+let renderer, scene, camera, clock;
+let dominoGroup = new THREE.Group();
+let bellGroup = null;
+let H_arr = [];
+let hit_arr = [];
+let angle_arr = [];
+let meshes = [];
+let gapMeshes = [];
+let labels = [];
+
+let W, SH, hud, band, baseFov;
+let camEye = new THREE.Vector3(0, 15, 15);
+let camLook = new THREE.Vector3(0, 0, 0);
+let targetEye = new THREE.Vector3();
+let targetLook = new THREE.Vector3();
+
+let audioCtx = null;
+let dpr = 1;
+let lastT = 0;
+
+function ci(i, n) {
+    return Number.isFinite(i) ? Math.max(0, Math.min(n - 1, Math.floor(i))) : 0;
+}
+
+function el(id) { return document.getElementById(id); }
+function show(id) { el(id).style.display = 'flex'; }
+function hide(id) { el(id).style.display = 'none'; }
+
+function getAudio() {
+    if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch (e) { console.error(e); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
+
+function playTone(freq, type, dur, vol, slideTo=null) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+    }
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+}
+
+const scaleFreqs = [523, 587, 659, 784, 880, 1047];
+
+function playHit(idx) {
+    const f = scaleFreqs[Math.min(idx, scaleFreqs.length - 1)];
+    playTone(f, 'sine', 0.5, 0.3);
+}
+
+function playStop() {
+    playTone(260, 'triangle', 0.22, 0.4, 130);
+}
+
+function playBell() {
+    [523, 659, 784, 1047].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'sine', 1.5, 0.4), i * 75);
+    });
+}
+
+function shuffle(arr) {
+    let a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function shadeColor(color, percent) {
+    let R = (color >> 16) & 0xff;
+    let G = (color >> 8) & 0xff;
+    let B = color & 0xff;
+    if (percent > 1) {
+        let p = percent - 1;
+        R = Math.floor(R + (255 - R) * p);
+        G = Math.floor(G + (255 - G) * p);
+        B = Math.floor(B + (255 - B) * p);
+    } else {
+        R = Math.floor(R * percent);
+        G = Math.floor(G * percent);
+        B = Math.floor(B * percent);
+    }
+    return (R << 16) | (G << 8) | B;
+}
+
+function createTextCanvas(text, bodyColor, isShort) {
+    const cw = isShort ? 192 : 256;
+    const ch = isShort ? 256 : 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.fillStyle = '#' + bodyColor.toString(16).padStart(6, '0');
+    ctx.fillRect(0, 0, cw, ch);
+    
+    ctx.fillStyle = '#fffaf0';
+    ctx.strokeStyle = '#' + shadeColor(bodyColor, 0.75).toString(16).padStart(6, '0');
+    ctx.lineWidth = 6;
+    
+    const bx = 14, by = 28, bw = cw - 28, bh = ch - 56, cut = 26;
+    ctx.beginPath();
+    ctx.moveTo(bx + cut, by);
+    ctx.lineTo(bx + bw - cut, by);
+    ctx.lineTo(bx + bw, by + cut);
+    ctx.lineTo(bx + bw, by + bh - cut);
+    ctx.lineTo(bx + bw - cut, by + bh);
+    ctx.lineTo(bx + cut, by + bh);
+    ctx.lineTo(bx, by + bh - cut);
+    ctx.lineTo(bx, by + cut);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    ctx.fillStyle = '#46356e';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    if (isShort) {
+        if (!isNaN(text)) {
+            let n = parseInt(text);
+            ctx.fillStyle = '#ffffff';
+            let r = 16, cx = cw/2, cy = ch/2;
+            ctx.beginPath();
+            if (n===1) { ctx.arc(cx,cy,r,0,Math.PI*2); }
+            else if (n===2) { ctx.arc(cx-30,cy-30,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy+30,r,0,Math.PI*2); }
+            else if (n===3) { ctx.arc(cx,cy,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-35,cy-35,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+35,cy+35,r,0,Math.PI*2); }
+            else if (n===4) { ctx.arc(cx-30,cy-30,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy+30,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-30,cy+30,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy-30,r,0,Math.PI*2); }
+            else if (n===5) { ctx.arc(cx,cy,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-35,cy-35,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+35,cy+35,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-35,cy+35,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+35,cy-35,r,0,Math.PI*2); }
+            else { ctx.arc(cx-30,cy-40,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy+40,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-30,cy+40,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy-40,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx-30,cy,r,0,Math.PI*2); ctx.closePath(); ctx.arc(cx+30,cy,r,0,Math.PI*2); }
+            ctx.fill();
+        }
+    } else {
+        if (text.includes('อีโมจิ')) {
+            let [emo, w] = text.split('|');
+            ctx.font = `80px ${FONT}`;
+            ctx.fillText(emo, 128, 100);
+            let fz = 60;
+            ctx.font = `700 ${fz}px ${FONT}`;
+            while(ctx.measureText(w).width > 196 && fz > 20) {
+                fz -= 4;
+                ctx.font = `700 ${fz}px ${FONT}`;
+            }
+            ctx.fillText(w, 128, 205);
+        } else {
+            let fz = 120;
+            ctx.font = `700 ${fz}px ${FONT}`;
+            while(ctx.measureText(text).width > 196 && fz > 20) {
+                fz -= 4;
+                ctx.font = `700 ${fz}px ${FONT}`;
+            }
+            ctx.fillText(text, 128, 125);
+        }
+        
+        ctx.fillStyle = '#ff9fbf';
+        ctx.beginPath(); ctx.arc(128-40, 350, 8, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(128+40, 350, 8, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(128, 365, 15, 0, Math.PI); ctx.fill();
+    }
+    
+    return new THREE.CanvasTexture(canvas);
+}
+
+function updateLabel(index, gold) {
+    if (!meshes[index]) return;
+    const slot = slots[index];
+    const isShort = slot.H === 1.2;
+    let txt = slot.word;
+    if (index === 0 && !isShort) txt = families[trailIndex].emo + '|' + (slot.word || '');
+    if (isShort) txt = ((index%6)+1).toString();
+    const tex = createTextCanvas(txt, slot.bodyColor, isShort);
+    
+    const matArr = meshes[index].material;
+    matArr[5].map = tex;
+    matArr[5].needsUpdate = true;
+    
+    if (gold && !isShort) {
+        const cw = 256, ch = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(tex.image, 0, 0);
+        ctx.strokeStyle = '#ffd23f';
+        ctx.lineWidth = 12;
+        const bx = 14, by = 28, bw = cw - 28, bh = ch - 56, cut = 26;
+        ctx.beginPath();
+        ctx.moveTo(bx + cut, by); ctx.lineTo(bx + bw - cut, by); ctx.lineTo(bx + bw, by + cut);
+        ctx.lineTo(bx + bw, by + bh - cut); ctx.lineTo(bx + bw - cut, by + bh); ctx.lineTo(bx + cut, by + bh);
+        ctx.lineTo(bx, by + bh - cut); ctx.lineTo(bx, by + cut); ctx.closePath();
+        ctx.stroke();
+        const ntex = new THREE.CanvasTexture(canvas);
+        matArr[5].map = ntex;
+        matArr[5].needsUpdate = true;
+    }
+}
+
+function createScene() {
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+    
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xfbe9d0, 18, 30);
+    
+    camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(0, 15, 15);
+    camera.lookAt(0, 0, 0);
+    
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffe7f0, 0.7);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    dirLight.position.set(6, 14, 8);
+    scene.add(dirLight);
+    
+    const floorGeo = new THREE.PlaneGeometry(400, 400);
+    floorGeo.rotateX(-Math.PI/2);
+    const floorMat = new THREE.MeshBasicMaterial({color: 0xfff4e0, fog: true});
+    scene.add(new THREE.Mesh(floorGeo, floorMat));
+    
+    scene.add(dominoGroup);
+}
+
+function buildTrail() {
+    for (let i = dominoGroup.children.length - 1; i >= 0; i--) {
+        const obj = dominoGroup.children[i];
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => { if(m.map) m.map.dispose(); m.dispose();});
+            else { if(obj.material.map) obj.material.map.dispose(); obj.material.dispose(); }
+        }
+        dominoGroup.remove(obj);
+    }
+    meshes = []; gapMeshes = []; labels = [];
+    slots = []; gapSlots = [];
+    H_arr = []; hit_arr = []; angle_arr = [];
+    if (bellGroup) { scene.remove(bellGroup); bellGroup = null; }
+    
+    const fam = families[trailIndex];
+    
+    let logicalBlocks = [];
+    for (let i = 0; i < fam.seq.length; i++) {
+        let gapData = fam.gaps.find(g => g.idx === i);
+        if (gapData) {
+            logicalBlocks.push({ type: 'gap', isGap: true, ok: false, choices: shuffle(gapData.c), correctWord: gapData.c[0] });
+        } else {
+            logicalBlocks.push({ type: 'word', word: fam.seq[i], ok: true });
+        }
+    }
+    
+    const shortColors = [0xffb3c7, 0xb8e6ff, 0xc8f2c2, 0xffe08a];
+    
+    let p = new THREE.Vector3(0,0,0);
+    let A = [0.25, 0.3, 0.35, 0.45, 0.45][trailIndex];
+    
+    let slotIdx = 0;
+    let gapIndexCounter = 0;
+    
+    for (let lb of logicalBlocks) {
+        let h_ang = -A * Math.sin(slotIdx * 0.42);
+        let color = slotIdx === 0 ? 0xff8fab : 0xb79cff;
+        
+        let s = { 
+            H: 1.8, 
+            word: lb.word, 
+            isGap: !!lb.isGap, 
+            ok: lb.ok, 
+            tried: [], 
+            scored: false, 
+            fired: false, 
+            choices: lb.choices, 
+            correctWord: lb.correctWord,
+            bodyColor: color, 
+            pos: p.clone(), 
+            h_ang: h_ang, 
+            gapIndexNum: lb.isGap ? gapIndexCounter++ : undefined 
+        };
+        slots.push(s);
+        if (s.isGap) gapSlots.push(slotIdx);
+        slotIdx++;
+        p.add(new THREE.Vector3(1.05 * Math.sin(h_ang), 0, 1.05 * Math.cos(h_ang)));
+        
+        for (let j=0; j<2; j++) {
+            h_ang = -A * Math.sin(slotIdx * 0.42);
+            let s_short = { H: 1.2, isGap: false, ok: true, tried: [], scored: false, fired: false, bodyColor: shortColors[slotIdx%4], pos: p.clone(), h_ang: h_ang };
+            slots.push(s_short);
+            slotIdx++;
+            p.add(new THREE.Vector3(1.05 * Math.sin(h_ang), 0, 1.05 * Math.cos(h_ang)));
+        }
+    }
+    
+    const geomWord = new THREE.BoxGeometry(0.9, 1.8, 0.3).translate(0, 0.9, -0.15);
+    const geomShort = new THREE.BoxGeometry(0.9, 1.2, 0.3).translate(0, 0.6, -0.15);
+    
+    for (let i = 0; i < slots.length; i++) {
+        let slot = slots[i];
+        let grp = new THREE.Group();
+        grp.position.copy(slot.pos);
+        grp.rotation.y = slot.h_ang;
+        
+        if (slot.isGap) {
+            let gapGeo = new THREE.BoxGeometry(0.9, 1.8, 0.3).translate(0, 0.9, -0.15);
+            let gapMat = new THREE.MeshBasicMaterial({color: 0xffe08a, transparent: true, opacity: 0.3, depthWrite: false, fog: false});
+            let m = new THREE.Mesh(gapGeo, gapMat);
+            let edge = new THREE.LineSegments(new THREE.EdgesGeometry(gapGeo), new THREE.LineBasicMaterial({color: 0xffffff}));
+            m.add(edge);
+            grp.add(m);
+            gapMeshes[i] = m;
+        } else {
+            let k = [0.85, 0.85, 1.12, 0.72, 1];
+            let mats = [];
+            for (let f=0; f<5; f++) mats.push(new THREE.MeshBasicMaterial({color: shadeColor(slot.bodyColor, k[f]), fog: false}));
+            mats.push(new THREE.MeshBasicMaterial({color: 0xffffff, fog: false})); 
+            let m = new THREE.Mesh(slot.H === 1.8 ? geomWord : geomShort, mats);
+            let edge = new THREE.LineSegments(new THREE.EdgesGeometry(slot.H === 1.8 ? geomWord : geomShort), new THREE.LineBasicMaterial({color: shadeColor(slot.bodyColor, 0.62), transparent: true, opacity: 0.55}));
+            m.add(edge);
+            grp.add(m);
+            meshes[i] = m;
+        }
+        
+        dominoGroup.add(grp);
+        H_arr[i] = slot.H;
+        angle_arr[i] = 0;
+        
+        if (!slot.isGap) updateLabel(i, false);
+    }
+    
+    for (let i = 0; i < slots.length - 1; i++) {
+        let s = 1.05, T = 0.3;
+        hit_arr[i] = H_arr[i] <= H_arr[i+1] ? Math.asin((s-T)/H_arr[i]) : Math.atan((s-T)/H_arr[i+1]);
+    }
+    hit_arr[slots.length-1] = 37.6 * Math.PI / 180;
+    
+    let h_ang = -A * Math.sin(slotIdx * 0.42);
+    p.add(new THREE.Vector3(1.1 * Math.sin(h_ang), 0, 1.1 * Math.cos(h_ang)));
+    bellGroup = new THREE.Group();
+    bellGroup.position.copy(p);
+    bellGroup.rotation.y = h_ang;
+    let base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.12), new THREE.MeshLambertMaterial({color: 0xc9a2ff}));
+    let ball = new THREE.Mesh(new THREE.SphereGeometry(0.42), new THREE.MeshLambertMaterial({color: 0xffd23f}));
+    ball.position.y = 0.75;
+    bellGroup.add(base);
+    bellGroup.add(ball);
+    scene.add(bellGroup);
+}
+
+function renderTray() {
+    isPlacing = false;
+    hide('push');
+    for (let i=0; i<3; i++) hide('card'+i);
+    
+    if (gameState === 'BUILD') {
+        if (gapIndex >= gapSlots.length) {
+            gameState = 'READY';
+            renderTray();
+            return;
+        }
+        show('tray');
+        let idx = gapSlots[gapIndex];
+        let slot = slots[idx];
+        for (let i=0; i<3; i++) {
+            let c = el('card'+i);
+            c.innerText = slot.choices[i];
+            c.className = 'card';
+            if (slot.tried.includes(slot.choices[i])) c.classList.add('tried');
+            c.style.display = 'flex';
+            adjustFontSize(c);
+            c.onclick = (e) => { e.stopPropagation(); onCardClick(idx, slot.choices[i], i); };
+        }
+    } else if (gameState === 'STOPPED') {
+        show('tray');
+        let idx = stopIndex + 1;
+        let slot = slots[idx];
+        for (let i=0; i<3; i++) {
+            let c = el('card'+i);
+            c.innerText = slot.choices[i];
+            c.className = 'card';
+            if (slot.tried.includes(slot.choices[i])) c.classList.add('tried');
+            c.style.display = 'flex';
+            adjustFontSize(c);
+            c.onclick = (e) => { e.stopPropagation(); onCardClick(idx, slot.choices[i], i); };
+        }
+    } else if (gameState === 'READY') {
+        show('tray');
+        show('push');
+    } else {
+        hide('tray');
+    }
+}
+
+function adjustFontSize(el) {
+    el.style.fontSize = 'clamp(22px, min(10.8vw, 6.3vh), 56px)';
+    let fz = parseFloat(window.getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && fz > 14) {
+        fz -= 2;
+        el.style.fontSize = fz + 'px';
+    }
+}
+
+function onCardClick(idx, word, btnIndex) {
+    if (isPlacing) return;
+    isPlacing = true;
+    let slot = slots[idx];
+    if (slot.tried.includes(word)) { isPlacing = false; return; }
+    
+    slot.word = word;
+    slot.ok = (word === slot.correctWord);
+    
+    let k = [0.85, 0.85, 1.12, 0.72, 1];
+    let mats = [];
+    for (let f=0; f<5; f++) mats.push(new THREE.MeshBasicMaterial({color: shadeColor(slot.bodyColor, k[f]), fog: false}));
+    mats.push(new THREE.MeshBasicMaterial({color: 0xffffff, fog: false})); 
+    let geomWord = new THREE.BoxGeometry(0.9, 1.8, 0.3).translate(0, 0.9, -0.15);
+    let m = new THREE.Mesh(geomWord, mats);
+    let edge = new THREE.LineSegments(new THREE.EdgesGeometry(geomWord), new THREE.LineBasicMaterial({color: shadeColor(slot.bodyColor, 0.62), transparent: true, opacity: 0.55}));
+    m.add(edge);
+    
+    let grp = dominoGroup.children[idx];
+    grp.remove(gapMeshes[idx]);
+    grp.add(m);
+    meshes[idx] = m;
+    slot.isGap = false;
+    
+    updateLabel(idx, false);
+    
+    if (gameState === 'BUILD') gapIndex++;
+    
+    setTimeout(() => {
+        if (gameState === 'BUILD' && gapIndex >= gapSlots.length) gameState = 'READY';
+        else if (gameState === 'STOPPED') gameState = 'READY';
+        renderTray();
+    }, 250);
+}
+
+function pushDomino() {
+    if (gameState !== 'READY') return;
+    if (!pushedThisTrail) {
+        pushedThisTrail = true;
+        let oks = gapSlots.filter(idx => slots[idx].ok).length;
+        firstTryCorrect += oks;
+        countdownT = 1.35;
+        frontIndex = 0;
+    } else {
+        frontIndex = stopIndex;
+        frontT = slots[frontIndex].H === 1.8 ? 0.5 : 0.18;
+    }
+    stopIndex = -1;
+    if (frontIndex === 0) frontT = 0;
+    gameState = 'CASCADE';
+    hide('tray');
+}
+
+el('push').onpointerdown = (e) => { e.preventDefault(); pushDomino(); };
+
+function onFront(i) {
+    let slot = slots[i];
+    if (slot.fired) return;
+    slot.fired = true;
+    if (slot.H === 1.8) {
+        playHit(i);
+        updateLabel(i, true);
+        if (i > 0) {
+            let chant = el('chant');
+            chant.innerHTML += (chant.innerHTML ? ' · ' : '') + `<span class="chant-gold">${slot.word}</span>`;
+        }
+        if (slot.gapIndexNum !== undefined && slot.ok && !slot.scored) {
+            slot.scored = true;
+            streak++;
+            score += 100 + Math.max(0, streak - 1) * 25;
+            el('score').innerText = '⭐ ' + score;
+        }
+    }
+}
+
+function showToast(msg, color) {
+    let t = el('toast');
+    t.innerText = msg;
+    t.style.borderColor = color;
+    show('toast');
+    setTimeout(() => hide('toast'), 1500);
+}
+
+const compliments = ["กริ๊ง! ล้มครบทั้งสายเลย", "ว้าว! สายนี้ตรงความหมายเป๊ะเลย"];
+const comforts = ["อุ๊ย! โดมิโนไม่ยอมล้ม~ ลองเช็กความหมายดีๆ", "❓ คำนั้นไม่ได้แปลว่าแบบนี้~ เปลี่ยนตัวนี้แล้วผลักต่อได้เลย"];
+
+function newGame() {
+    hide('end');
+    clearTimeout();
+    gameState = 'HOWTO';
+    pausedFrom = 'HOWTO';
+    trailIndex = 0;
+    score = 0;
+    streak = 0;
+    firstTryCorrect = 0;
+    poem = [];
+    isPlacing = false;
+    bellRung = false;
+    el('score').innerText = '⭐ 0';
+    
+    families = shuffle(SENTENCES).slice(0, 5);
+    totalGapsInGame = families.reduce((sum, fam) => sum + fam.gaps.length, 0);
+    
+    gapIndex = 0; frontIndex = 0; frontT = 0; stopIndex = -1; pushedThisTrail = false;
+    
+    buildTrail();
+    let fam = families[trailIndex];
+    el('inst').innerHTML = `โจทย์: ${fam.hint}<br><span style="font-size:0.7em; color:#d0558a;">(คำคุณศัพท์: ${fam.adjHint})</span>`;
+    el('inst').style.textAlign = "center";
+    el('chant').innerHTML = "";
+    
+    show('howto');
+    hide('btn-howto-close');
+    show('btn-howto-start');
+    
+    onResize();
+}
+
+function startGame() {
+    gameState = 'IDLE';
+    show('start');
+    hide('trail'); hide('score'); hide('mid');
+}
+
+function startTrail() {
+    gameState = 'BUILD';
+    hide('start');
+    show('trail'); show('score'); show('mid');
+    el('trail').innerHTML = "สาย " + Math.min(trailIndex+1, 5) + "/5<div id='btn-howto-ingame'>❔</div>";
+    el('btn-howto-ingame').onclick = (e) => {
+        e.stopPropagation();
+        if (gameState === 'HOWTO' || gameState === 'PAUSED') return;
+        pausedFrom = gameState;
+        gameState = 'PAUSED';
+        hide('btn-howto-start');
+        show('btn-howto-close');
+        show('howto');
+    };
+    renderTray();
+}
+
+el('btn-howto-start').onclick = (e) => { e.stopPropagation(); hide('howto'); startGame(); setTimeout(()=>{}, 300); };
+el('btn-howto-close').onclick = (e) => { e.stopPropagation(); hide('howto'); gameState = pausedFrom; setTimeout(()=>{}, 300); };
+el('start').onclick = startTrail;
+el('gameCanvas').onpointerdown = (e) => {
+    if (gameState === 'IDLE') startTrail();
+};
+
+window.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (gameState === 'IDLE') startTrail();
+        else if (gameState === 'READY') pushDomino();
+    }
+    if (gameState === 'BUILD' || gameState === 'STOPPED') {
+        if (e.key === '1' || e.key === 'ArrowLeft') el('card0').click();
+        if (e.key === '2' || e.key === 'ArrowUp') el('card1').click();
+        if (e.key === '3' || e.key === 'ArrowRight') el('card2').click();
+    }
+});
+
+el('btn-restart').onclick = newGame;
+
+function onResize() {
+    W = window.innerWidth;
+    SH = window.innerHeight;
+    renderer.setSize(W, SH);
+    hud = Math.max(96, 0.18 * SH);
+    band = Math.max(40, SH - hud - 0.22 * SH);
+    baseFov = SH > W ? 65 : 50;
+    camera.fov = 2 * Math.atan(Math.tan(baseFov * Math.PI / 360) * SH / band) * 180 / Math.PI;
+    camera.aspect = W / SH;
+    camera.updateProjectionMatrix();
+    
+    dpr = window.devicePixelRatio;
+}
+window.addEventListener('resize', onResize);
+
+clock = new THREE.Clock();
+
+function updateCamera(dt) {
+    if (!slots || slots.length === 0) return;
+    
+    let P_idx = 0;
+    if (gameState === 'BUILD') P_idx = ci(gapSlots[gapIndex], slots.length);
+    else if (gameState === 'STOPPED' || gameState === 'READY') P_idx = ci(stopIndex + 1, slots.length);
+    else if (gameState === 'HOWTO' || gameState === 'IDLE' || (gameState === 'READY' && !pushedThisTrail)) P_idx = 0;
+    else if (gameState === 'CASCADE' || gameState === 'TRAIL_DONE' || gameState === 'END') P_idx = ci(frontIndex, slots.length);
+    
+    let s_obj = slots[P_idx];
+    let P = s_obj.pos.clone();
+    let h = s_obj.h_ang;
+    
+    let f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
+    let sv = new THREE.Vector3(-Math.cos(h), 0, Math.sin(h));
+    let u = new THREE.Vector3(0, 1, 0);
+    
+    if (gameState === 'BUILD' || gameState === 'STOPPED' || (gameState === 'READY' && pushedThisTrail)) {
+        targetLook.copy(P).addScaledVector(f, -2).addScaledVector(u, 0.9);
+        if (SH > W) targetEye.copy(P).addScaledVector(f, -7).addScaledVector(u, 3.3);
+        else targetEye.copy(P).addScaledVector(f, -7.5).addScaledVector(sv, 3.5).addScaledVector(u, 3.3);
+    } else if (gameState === 'HOWTO' || gameState === 'IDLE' || (gameState === 'READY' && !pushedThisTrail)) {
+        targetLook.copy(P).addScaledVector(f, 4).addScaledVector(u, 0.6);
+        if (SH > W) targetEye.copy(P).addScaledVector(f, -5.5).addScaledVector(u, 4.2);
+        else targetEye.copy(P).addScaledVector(f, -4.6).addScaledVector(sv, 1.8).addScaledVector(u, 3.5);
+    } else {
+        targetLook.copy(P).addScaledVector(f, 3).addScaledVector(u, 0.8);
+        if (SH > W) targetEye.copy(P).addScaledVector(f, -5).addScaledVector(u, 3.2);
+        else targetEye.copy(P).addScaledVector(f, -4).addScaledVector(sv, 1.2).addScaledVector(u, 2.3);
+    }
+    
+    let k = 1 - Math.exp(-4 * dt);
+    camEye.lerp(targetEye, k);
+    camLook.lerp(targetLook, k);
+    camera.position.copy(camEye);
+    camera.lookAt(camLook);
+}
+
+function updatePhysics(dt) {
+    if (gameState === 'CASCADE') {
+        if (countdownT > 0) {
+            countdownT -= dt;
+            let n = countdownT > 0.9 ? 3 : countdownT > 0.45 ? 2 : 1;
+            if (n !== lastCount) {
+                lastCount = n;
+                el('count').innerText = n;
+                show('count');
+            }
+            if (countdownT <= 0) hide('count');
+            return;
+        }
+        hide('count');
+        onFront(frontIndex);
+        
+        let I = slots[frontIndex].H === 1.8 ? 0.5 : 0.18;
+        frontT += dt;
+        let q = Math.min(1, frontT / I);
+        angle_arr[frontIndex] = hit_arr[frontIndex] * q * q;
+        
+        if (frontT >= I) {
+            if (frontIndex === slots.length - 1) {
+                if (!bellRung) {
+                    bellRung = true;
+                    playBell();
+                    score += 50;
+                    el('score').innerText = '⭐ ' + score;
+                    showToast(compliments[Math.floor(Math.random()*compliments.length)], '#ffd23f');
+                    gameState = 'TRAIL_DONE';
+                    doneT = 0;
+                }
+            } else if (slots[frontIndex+1].ok === false) {
+                stopIndex = frontIndex;
+                streak = 0;
+                slots[stopIndex+1].tried.push(slots[stopIndex+1].word);
+                wobbleT = 0;
+                playStop();
+                showToast(comforts[Math.floor(Math.random()*comforts.length)], '#9db0ff');
+                gameState = 'STOPPED';
+                renderTray();
+            } else {
+                frontIndex++;
+                frontT = 0;
+            }
+        }
+    } else if (gameState === 'STOPPED') {
+        wobbleT += dt;
+        if (wobbleT < 0.7) {
+            let idx = stopIndex + 1;
+            if (meshes[idx]) {
+                meshes[idx].rotation.z = Math.sin(wobbleT * 20) * 0.1 * (1 - wobbleT/0.7);
+            }
+        } else {
+            if (meshes[stopIndex + 1]) meshes[stopIndex + 1].rotation.z = 0;
+        }
+    } else if (gameState === 'TRAIL_DONE') {
+        doneT += dt;
+        if (doneT >= 2.2) {
+            let words = slots.filter(s => s.H === 1.8 && s.ok).map(s => s.word).join(' ');
+            poem.push(words);
+            trailIndex++;
+            if (trailIndex < 5) {
+                gapIndex = 0; frontIndex = 0; frontT = 0; stopIndex = -1; pushedThisTrail = false; bellRung = false;
+                buildTrail();
+                let fam = families[trailIndex];
+                el('inst').innerHTML = `โจทย์: ${fam.hint}<br><span style="font-size:0.7em; color:#d0558a;">(คำคุณศัพท์: ${fam.adjHint})</span>`;
+                el('chant').innerHTML = "";
+                gameState = 'BUILD';
+                renderTray();
+            } else {
+                gameState = 'END';
+                el('end-msg').innerText = "ต่อครบทุกสายแล้ว! 🔔\nถูกตั้งแต่ครั้งแรก " + firstTryCorrect + "/" + totalGapsInGame;
+                let ratio = firstTryCorrect / totalGapsInGame;
+                let stars = ratio >= 0.8 ? '⭐⭐⭐' : ratio >= 0.5 ? '⭐⭐' : '⭐';
+                el('end-stars').innerText = stars;
+                el('end-poem').innerText = poem.join('\n');
+                el('end-score').innerText = "คะแนนรวม: " + score;
+                show('end');
+            }
+        }
+    }
+    
+    if (pushedThisTrail) {
+        let s = 1.05, T = 0.3;
+        for (let j = frontIndex - 1; j >= 0; j--) {
+            let phi = angle_arr[j+1];
+            let n_ang = angle_arr[j];
+            if (H_arr[j] <= H_arr[j+1]) {
+                let val = (s * Math.cos(phi) - T) / H_arr[j];
+                val = Math.max(-1, Math.min(1, val));
+                n_ang = phi + Math.asin(val);
+            } else {
+                let y = s + H_arr[j+1] * Math.sin(phi) - T * Math.cos(phi);
+                let x = H_arr[j+1] * Math.cos(phi) + T * Math.sin(phi);
+                n_ang = Math.atan2(y, x);
+            }
+            angle_arr[j] = Math.min(72 * Math.PI / 180, Math.max(angle_arr[j], n_ang));
+        }
+    }
+    
+    for (let i = 0; i < slots.length; i++) {
+        if (dominoGroup.children[i]) {
+            let m = dominoGroup.children[i].children[0];
+            if (m) m.rotation.x = angle_arr[i];
+        }
+    }
+}
+
+function loop(t) {
+    requestAnimationFrame(loop);
+    let dt = Math.max(0, Math.min(0.05, (t - lastT) / 1000));
+    if (lastT === 0) dt = 0;
+    lastT = t;
+    
+    try {
+        if (dominoGroup.children.length > 0 && slots.length === dominoGroup.children.length) {
+            if (gameState !== 'PAUSED') {
+                updatePhysics(dt);
+            }
+            updateCamera(dt);
+            
+            if (gameState === 'BUILD' && gapMeshes[gapSlots[gapIndex]]) {
+                gapMeshes[gapSlots[gapIndex]].material.opacity = 0.25 + 0.35 * Math.abs(Math.sin(t * 0.005));
+            }
+        }
+        renderer.render(scene, camera);
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function init() {
+    createScene();
+    onResize();
+    try { await Promise.race([document.fonts.load('700 64px Mali', 'ตาคำ'), new Promise(r => setTimeout(r, 1500))]); } catch(e){}
+    newGame();
+    requestAnimationFrame(loop);
+}
+
+init();
+
+</script>
+</body>
+</html>

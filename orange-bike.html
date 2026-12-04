@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ปั่นจักรยานโยนส้ม · คำตรงข้ามภาษาจีน ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffe3d3;font-family:'Mali',sans-serif;font-weight:700;color:#4a4e69;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:'Mali',sans-serif;font-weight:700;color:#4a4e69;cursor:pointer}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(94vw,560px);z-index:20;display:none;gap:8px;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.chip{width:clamp(64px,17vw,96px);height:40px;background:#fff;border:2.5px solid #ffc94d;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3.4vw,15px);line-height:1.5;min-width:0;max-width:94vw;overflow:hidden;white-space:nowrap}
+.rb{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;line-height:1}
+#help{background:#7fe0c9;border:2px solid #7fe0c9}
+#speak{background:#fff;border:2px solid #7fe0c9}
+#card{flex:1;min-width:0;height:clamp(84px,12vh,104px);background:#fffaf0;border:3px solid #e2414b;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 6px;text-align:center}
+#cl1{font-size:12px;line-height:1.5;max-width:100%;white-space:nowrap;overflow:hidden;min-width:0}
+#cl2{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:#c22f3a;font-size:clamp(30px,8vw,44px);line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+#cl3{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:clamp(15px,4vw,22px);line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+#card.sent #cl2{font-size:clamp(18px,5.2vw,26px);white-space:nowrap;overflow:hidden;line-height:1.2}
+#card.sent #cl3{font-size:clamp(11px,3vw,14px);white-space:nowrap;overflow:hidden}
+#pop{position:fixed;top:calc(24px + clamp(84px,12vh,104px));left:50%;transform:translateX(-50%);width:min(90vw,520px);max-width:90vw;z-index:60;pointer-events:none;border-radius:22px;border:3px solid #ffc94d;background:#fffaf0;color:#5b4a8f;padding:8px 14px;text-align:center;font-size:15px;line-height:1.5;overflow-wrap:anywhere;min-width:0;display:none;max-height:45vh;overflow:hidden}
+#pop.good{background:#fffaf0;border-color:#ffc94d}
+#pop.soft{background:#f1eaff;border-color:#b9a3f0}
+#pop.show{animation:popin .35s ease-out}
+@keyframes popin{0%{transform:translateX(-50%) scale(.6);opacity:0}70%{transform:translateX(-50%) scale(1.06);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+#tray{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(94vw,640px);height:clamp(104px,16vh,140px);z-index:20;display:none;gap:10px;align-items:stretch}
+#btnL,#btnR{flex:1;min-width:0;max-width:94vw;background:#fffaf0;border:3px solid #ffc94d;border-radius:18px;display:none;align-items:center;justify-content:center;gap:4px;padding:0 6px;white-space:nowrap;overflow:hidden}
+.arr{font-size:clamp(10px,2.6vw,14px);flex:none;line-height:1.5}
+.emo{width:clamp(52px,13vw,84px);height:clamp(52px,13vw,84px);border-radius:50%;border:2px solid #d94c55;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vw,46px);flex:none;overflow:hidden;line-height:1;white-space:nowrap;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.emo.multi{font-size:clamp(14px,3.4vw,22px)}
+.lab{flex:1;min-width:0;font-size:clamp(28px,7.5vw,44px);line-height:1.5;overflow:hidden;text-align:center;white-space:nowrap}
+#idle{flex:1;min-width:0;align-self:center;height:48px;background:#e9e4f0;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1.5;overflow:hidden;white-space:nowrap}
+#fade{position:fixed;inset:0;z-index:40;background:#ffb6d0;opacity:0;pointer-events:none}
+#end{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#3d2f5c59;padding:12px}
+#end .box{background:#fffaf0;border:4px solid #e2414b;border-radius:26px;width:100%;max-width:24rem;max-height:90vh;overflow-y:auto;padding:18px 16px;text-align:center;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+#end h2{margin:0 0 4px;font-size:clamp(17px,5vw,22px);line-height:1.5;color:#c22f3a}
+.zhf{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+.crow{display:flex;justify-content:center;gap:6px;margin:4px 0}
+.cc{width:62px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.4}
+.circ{width:46px;height:46px;border-radius:50%;border:2px solid #ffc94d;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;white-space:nowrap;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.circ.multi{font-size:12px}
+.cc .zh{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:17px;color:#c22f3a}
+.cc .py{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:12px}
+.pbtn{background:#ffc94d;border:3px solid #fff;border-radius:999px;padding:8px 22px;font-size:17px;line-height:1.5;margin-top:10px;max-width:100%}
+#howto{position:fixed;inset:0;z-index:70;display:flex;background:#2b244073;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto;padding:16px}
+#howto .hc{background:#fff;margin:auto;width:min(92vw,28rem);border-radius:28px;padding:24px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+#howto h2{margin:0 0 8px;color:#2b2440;font-size:24px;text-align:center;line-height:1.5}
+#howto .goal{color:#dd7f00;font-size:15px;margin:0 0 10px}
+#howto .bar{background:#fff8ed;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:14px;min-width:0}
+#howto .bar span.e{font-size:22px;flex:none;line-height:1.4}
+#howto .bar span.t{min-width:0;flex:1}
+#howto .tip{color:#6b6480;font-size:13px;margin:10px 0 14px}
+#howto .big{width:100%;height:56px;background:#ff9f1c;border:none;border-bottom:4px solid #dd7f00;border-radius:999px;font-size:19px;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="col"><div class="chip" id="chipL">🍊 1/15</div><button class="rb" id="help">❔</button></div>
+  <div id="card"><div id="cl1">ส่งส้มให้คำตรงข้ามของ…</div><div id="cl2">快</div><div id="cl3">kuài</div></div>
+  <div class="col"><div class="chip" id="chipR">⭐ 0</div><button class="rb" id="speak">🔊</button></div>
+</div>
+
+<div id="pop"></div>
+<div id="fade"></div>
+
+<div id="tray">
+  <button id="btnL"><span class="arr">◀🍊</span><span class="emo" id="emoL"></span><span class="lab" id="labL"></span></button>
+  <div id="idle">🚲 ปั่นไปบ้านถัดไป…</div>
+  <button id="btnR"><span class="lab" id="labR"></span><span class="emo" id="emoR"></span><span class="arr">🍊▶</span></button>
+</div>
+
+<div id="end"><div class="box" id="endBox"></div></div>
+
+<div id="howto">
+  <div class="hc">
+    <h2>วิธีเล่น</h2>
+    <p class="goal">🎯 ปั่นจักรยานนำส้มคู่ 🍊 ไปอวยพรตรุษจีนให้ถูกบ้าน ตามคำตรงข้ามของคำหรือประโยคภาษาจีนบนการ์ด ให้ครบ 15 บ้าน! ถ้าถูกจะได้ของขวัญ 🧧 หรือ 🍬 กลับมา</p>
+    <div class="bar"><span class="e">🍊</span><span class="t">อ่านการ์ดด้านบน มีคำหรือประโยคภาษาจีนพร้อมพินอิน (กด 🔊 ฟังเสียงได้) ถ้าเป็นคำ ให้หาคำที่มีความหมายตรงข้าม ถ้าเป็นประโยคที่มีช่องว่าง ____ ให้หาคำตรงข้ามมาเติม</span></div>
+    <div class="bar"><span class="e">🏠</span><span class="t">ดูหน้าต่างบ้านสองฝั่งถนน ป้ายใต้หน้าต่างบอกความหมายเป็นภาษาไทย ภาพอีโมจิช่วยให้นึกออก แต่ให้ตัดสินจากป้ายไทย</span></div>
+    <div class="bar"><span class="e">👉</span><span class="t">พอบ้านที่ใช่เข้ามาใกล้ แตะหน้าต่าง หรือกดปุ่ม ◀ ▶ ฝั่งนั้นเพื่อโยนส้ม! ถ้ายังไม่ใช่ ปล่อยผ่านไปได้เลย</span></div>
+    <p class="tip">💡 ปั่นเลยบ้านไปไม่เป็นไร จักรยานจะวนกลับมาให้ใหม่ช้าลง · โยนผิดได้ลองใหม่ · ไม่มีเวลาจำกัด ไม่มีหัวใจ ได้ดาวแน่นอน!</p>
+    <button class="big" id="btnStart">เริ่มเล่น! 🚀</button>
+    <button class="big" id="btnOk" style="display:none">เข้าใจแล้ว! 👍</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var FONT_TH = "'Mali',sans-serif";
+var FONT_ZH = '"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+var FONT_EMO = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+var HB = ['#ffdbe5', '#d4f5e8', '#e8e0ff', '#fff1c6'];
+
+/* ===== เนื้อหา: คำตรงข้าม บทที่ 6 (飞机快，火车慢) ป.4 ===== */
+var W = {
+  '快': { hanzi: '快', py: 'kuài',  emoji: '🐇',     th: 'เร็ว',  rel: 'ตรงข้ามกับ 慢 màn = ช้า',    gift: '🧧' },
+  '慢': { hanzi: '慢', py: 'màn',   emoji: '🐢',     th: 'ช้า',   rel: 'ตรงข้ามกับ 快 kuài = เร็ว',  gift: '🧧' },
+  '多': { hanzi: '多', py: 'duō',   emoji: '🍎🍎🍎', th: 'มาก',   rel: 'ตรงข้ามกับ 少 shǎo = น้อย',  gift: '🍬' },
+  '少': { hanzi: '少', py: 'shǎo',  emoji: '🍎',     th: 'น้อย',  rel: 'ตรงข้ามกับ 多 duō = มาก',    gift: '🍬' },
+  '胖': { hanzi: '胖', py: 'pàng',  emoji: '🐷',     th: 'อ้วน',  rel: 'ตรงข้ามกับ 瘦 shòu = ผอม',   gift: '🧧' },
+  '瘦': { hanzi: '瘦', py: 'shòu',  emoji: '🐍',     th: 'ผอม',   rel: 'ตรงข้ามกับ 胖 pàng = อ้วน',  gift: '🧧' },
+  '大': { hanzi: '大', py: 'dà',    emoji: '🐘',     th: 'ใหญ่',  rel: 'ตรงข้ามกับ 小 xiǎo = เล็ก',  gift: '🍬' },
+  '小': { hanzi: '小', py: 'xiǎo',  emoji: '🐭',     th: 'เล็ก',  rel: 'ตรงข้ามกับ 大 dà = ใหญ่',    gift: '🍬' },
+  '高': { hanzi: '高', py: 'gāo',   emoji: '🦒',     th: 'สูง',   rel: 'ตรงข้ามกับ 矮 ǎi = เตี้ย',   gift: '🧧' },
+  '矮': { hanzi: '矮', py: 'ǎi',    emoji: '🐧',     th: 'เตี้ย', rel: 'ตรงข้ามกับ 高 gāo = สูง',    gift: '🧧' },
+  '冷': { hanzi: '冷', py: 'lěng',  emoji: '🥶',     th: 'หนาว',  rel: 'ตรงข้ามกับ 热 rè = ร้อน',    gift: '🍬' },
+  '热': { hanzi: '热', py: 'rè',    emoji: '🥵',     th: 'ร้อน',  rel: 'ตรงข้ามกับ 冷 lěng = หนาว',  gift: '🍬' },
+  '长': { hanzi: '长', py: 'cháng', emoji: '👖',     th: 'ยาว',   rel: 'ตรงข้ามกับ 短 duǎn = สั้น',  gift: '🧧' },
+  '短': { hanzi: '短', py: 'duǎn',  emoji: '🩳',     th: 'สั้น',  rel: 'ตรงข้ามกับ 长 cháng = ยาว',  gift: '🧧' },
+  '近': { hanzi: '近', py: 'jìn',   emoji: '🏠',     th: 'ใกล้',  rel: 'ตรงข้ามกับ 远 yuǎn = ไกล',   gift: '🍬' },
+  '远': { hanzi: '远', py: 'yuǎn',  emoji: '🚀',     th: 'ไกล',   rel: 'ตรงข้ามกับ 近 jìn = ใกล้',   gift: '🍬' }
+};
+/* card = คำบนการ์ด, ans = คำตรงข้าม (คำตอบ), dis = ตัวลวง (ตัวแรก = คำบนการ์ดเอง คู่สับสนหลัก) */
+var ITEMS = {
+  K1: { card: '快', ans: '慢', dis: ['快', '远', '矮'] },
+  K2: { card: '慢', ans: '快', dis: ['慢', '少', '瘦'] },
+  D1: { card: '多', ans: '少', dis: ['多', '快', '热'] },
+  D2: { card: '少', ans: '多', dis: ['少', '胖', '近'] },
+  F1: { card: '胖', ans: '瘦', dis: ['胖', '多', '冷'] },
+  F2: { card: '瘦', ans: '胖', dis: ['瘦', '小', '慢'] },
+  B1: { card: '大', ans: '小', dis: ['大', '快', '远'] },
+  B2: { card: '小', ans: '大', dis: ['小', '冷', '近'] },
+  G1: { card: '高', ans: '矮', dis: ['高', '快', '热'] },
+  G2: { card: '矮', ans: '高', dis: ['矮', '慢', '冷'] },
+  C1: { card: '冷', ans: '热', dis: ['冷', '多', '远'] },
+  C2: { card: '热', ans: '冷', dis: ['热', '胖', '近'] },
+  L1: { card: '长', ans: '短', dis: ['长', '大', '热'] },
+  L2: { card: '短', ans: '长', dis: ['短', '快', '瘦'] },
+  N1: { card: '近', ans: '远', dis: ['近', '瘦', '冷'] },
+  N2: { card: '远', ans: '近', dis: ['远', '胖', '热'] },
+  S1a: { sent: true, card: '飞机快，火车____。', py: 'Fēijī kuài, huǒchē ____.', ans: '慢', dis: ['快', '近', '胖'] },
+  S1b: { sent: true, card: '飞机____，火车慢。', py: 'Fēijī ____, huǒchē màn.', ans: '快', dis: ['慢', '冷', '矮'] },
+  S2a: { sent: true, card: '北京冷，上海____。', py: 'Běijīng lěng, Shànghǎi ____.', ans: '热', dis: ['冷', '胖', '近'] },
+  S2b: { sent: true, card: '北京____，上海热。', py: 'Běijīng ____, Shànghǎi rè.', ans: '冷', dis: ['热', '多', '远'] },
+  S3a: { sent: true, card: '西瓜大，苹果____。', py: 'Xīguā dà, píngguǒ ____.', ans: '小', dis: ['大', '冷', '远'] },
+  S3b: { sent: true, card: '西瓜____，苹果小。', py: 'Xīguā ____, píngguǒ xiǎo.', ans: '大', dis: ['小', '慢', '近'] },
+  S4a: { sent: true, card: '爷爷胖，奶奶____。', py: 'Yéye pàng, nǎinai ____.', ans: '瘦', dis: ['胖', '快', '热'] },
+  S4b: { sent: true, card: '爷爷____，奶奶瘦。', py: 'Yéye ____, nǎinai shòu.', ans: '胖', dis: ['瘦', '冷', '远'] },
+  S5a: { sent: true, card: '哥哥高，我____。', py: 'Gēge gāo, wǒ ____.', ans: '矮', dis: ['高', '快', '热'] },
+  S5b: { sent: true, card: '哥哥____，我矮。', py: 'Gēge ____, wǒ ǎi.', ans: '高', dis: ['矮', '慢', '冷'] },
+  S6a: { sent: true, card: '学生多，老师____。', py: 'Xuésheng duō, lǎoshī ____.', ans: '少', dis: ['多', '快', '冷'] },
+  S6b: { sent: true, card: '学生____，老师少。', py: 'Xuésheng ____, lǎoshī shǎo.', ans: '多', dis: ['少', '近', '热'] },
+  S7a: { sent: true, card: '便利店近，车站____。', py: 'Biànlìdiàn jìn, chēzhàn ____.', ans: '远', dis: ['近', '瘦', '冷'] },
+  S7b: { sent: true, card: '便利店____，车站远。', py: 'Biànlìdiàn ____, chēzhàn yuǎn.', ans: '近', dis: ['远', '胖', '热'] }
+};
+var GROUPS = [['K1','K2'],['D1','D2'],['F1','F2'],['B1','B2'],['G1','G2'],['C1','C2'],['L1','L2'],['N1','N2'],['S1a','S1b'],['S2a','S2b'],['S3a','S3b'],['S4a','S4b'],['S5a','S5b'],['S6a','S6b'],['S7a','S7b']];
+var TARGET_SLOTS = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2];
+var SAME = [1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0];
+var PRAISE = ['ส่งถึงมือเลย!', 'เก่งมาก ส่งถูกบ้าน!'];
+var COMFORT = ['ส้มคู่นี้ไม่ใช่ของฉันจ้า ลองใหม่นะ', 'อ่านการ์ดอีกทีนะ แล้วโยนใหม่'];
+
+/* ===== ตัวแปรเกม ===== */
+var gameState = 'HOWTO', pausedFrom = 'HOWTO';
+var score = 0, streak = 0, qIndex = 0, correctTotal = 0, firstTryCorrect = 0, missCount = 0;
+var isProcessingAnswer = false;
+var rounds = [], who = [], tried = [];
+var delivered = [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false];
+var bikeZ = 0, prevZ = 0, v = 0, vt = 0, loops = 0, slot = 0, phaseT = 0, popT = 0, zone = -1, camD = 14;
+var inputLock = 0, fadeA = 0, lastT = null;
+
+function $(id) { return document.getElementById(id); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function curK() { return Math.min(Math.max(qIndex, 0), 14); }
+
+/* ===== THREE ===== */
+var canvasEl = $('c');
+var renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffe3d3);
+scene.fog = new THREE.Fog(0xffe3d3, 30, 70);
+var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0xfff5e6, 0xf6d9c4, 0.7));
+var dl = new THREE.DirectionalLight(0xfff1dc, 0.4);
+dl.position.set(7, 22, 12);
+scene.add(dl);
+
+function lam(c) { return new THREE.MeshLambertMaterial({ color: c }); }
+function mesh(g, c) { return new THREE.Mesh(g, lam(c)); }
+
+function addPlane(w, h, c, y) {
+  var m = mesh(new THREE.PlaneGeometry(w, h), c);
+  m.rotation.x = -Math.PI / 2; m.position.set(0, y, -10); scene.add(m); return m;
+}
+addPlane(30, 60, 0xf8d6c8, 0);
+addPlane(2.9, 40, 0xffffff, 0.015);
+addPlane(2.6, 40, 0xdcd5ea, 0.02);
+
+[-9, -17, -24].forEach(function (z) {
+  [-1.2, 0, 1.2].forEach(function (x) {
+    var l = mesh(new THREE.SphereGeometry(0.2, 12, 10), 0xe2414b); l.position.set(x, 3.05, z); scene.add(l);
+  });
+});
+(function () {
+  var c = 0xd94c55;
+  var p1 = mesh(new THREE.BoxGeometry(0.2, 3.2, 0.2), c); p1.position.set(-1.7, 1.6, -21.5); scene.add(p1);
+  var p2 = mesh(new THREE.BoxGeometry(0.2, 3.2, 0.2), c); p2.position.set(1.7, 1.6, -21.5); scene.add(p2);
+  var b = mesh(new THREE.BoxGeometry(3.6, 0.25, 0.25), c); b.position.set(0, 3.2, -21.5); scene.add(b);
+})();
+
+var windows = [], plates = [], winCanvas = [], plateCanvas = [], winPosBase = [];
+function slotSX(s) { return s % 2 === 0 ? -1 : 1; }
+function slotZ(s) { return s < 2 ? -9 : -17; }
+for (var s = 0; s < 4; s++) {
+  (function (s) {
+    var sx = slotSX(s), zPair = slotZ(s);
+    var g = new THREE.Group();
+    g.position.set(sx * 2.57, 0, zPair - 0.56);
+    g.rotation.y = sx < 0 ? 0.8 : -0.8;
+    var body = mesh(new THREE.BoxGeometry(1.9, 2.6, 1.3), new THREE.Color(HB[s]).getHex()); body.position.y = 1.3; g.add(body);
+    var roof = mesh(new THREE.ConeGeometry(1.5, 0.8, 4), 0xd7263d); roof.position.y = 3.0; roof.rotation.y = Math.PI / 4; g.add(roof);
+    scene.add(g);
+
+    var wc = document.createElement('canvas'); wc.width = 256; wc.height = 256;
+    var wt = new THREE.CanvasTexture(wc);
+    var ws = new THREE.Sprite(new THREE.SpriteMaterial({ map: wt, transparent: true, fog: false, depthTest: false }));
+    ws.position.set(sx * 2.0, 1.65, zPair); ws.scale.set(1.5, 1.5, 1); scene.add(ws);
+    ws.renderOrder = s < 2 ? 12 : 10; windows[s] = ws; winCanvas[s] = { c: wc, t: wt }; winPosBase[s] = ws.position.clone();
+
+    var pc = document.createElement('canvas'); pc.width = 384; pc.height = 128;
+    var pt = new THREE.CanvasTexture(pc);
+    var ps = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, fog: false, depthTest: false }));
+    ps.position.set(sx * 2.0, 0.6, zPair); ps.scale.set(1.9, 0.64, 1); scene.add(ps);
+    ps.renderOrder = s < 2 ? 13 : 11; plates[s] = ps; plateCanvas[s] = { c: pc, t: pt };
+  })(s);
+}
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function fitSize(ctx, text, size, maxW, weight, family) {
+  ctx.font = weight + size + 'px ' + family;
+  var w = ctx.measureText(text).width;
+  if (w > maxW && w > 0) size = Math.max(size * 0.5, size * maxW / w);
+  return size;
+}
+function drawWindow(i, emoji) {
+  var o = winCanvas[i], ctx = o.c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+  [[120, '#d94c55'], [108, '#ffc94d'], [94, '#fff2d2']].forEach(function (p) {
+    ctx.beginPath(); ctx.arc(128, 128, p[0], 0, Math.PI * 2); ctx.fillStyle = p[1]; ctx.fill();
+  });
+  if (emoji) {
+    var sz = fitSize(ctx, emoji, 140, 170, '', FONT_EMO);
+    ctx.font = sz + 'px ' + FONT_EMO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+    ctx.fillText(emoji, 128, 132);
+  }
+  o.t.needsUpdate = true;
+}
+function drawPlate(i, text) {
+  var o = plateCanvas[i], ctx = o.c.getContext('2d');
+  ctx.clearRect(0, 0, 384, 128);
+  rr(ctx, 6, 8, 372, 112, 30); ctx.fillStyle = '#fff8e8'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#d94c55'; ctx.stroke();
+  if (text) {
+    var sz = fitSize(ctx, text, 64, 320, '700 ', FONT_TH);
+    ctx.font = '700 ' + sz + 'px ' + FONT_TH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a4e69';
+    ctx.fillText(text, 192, 66);
+  }
+  o.t.needsUpdate = true;
+}
+function redrawAll() {
+  for (var i = 0; i < 4; i++) {
+    var w = who[i] ? W[who[i]] : null;
+    drawWindow(i, w ? w.emoji : null);
+    drawPlate(i, w ? w.th : null);
+  }
+}
+redrawAll();
+try { if (document.fonts && document.fonts.load) document.fonts.load('700 40px Mali').then(redrawAll).catch(function () {}); } catch (e) {}
+
+/* จักรยาน */
+var bike = new THREE.Group();
+(function () {
+  var mint = 0x7fe0c9;
+  [-0.6, 0.6].forEach(function (z) {
+    var w = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.1, 16), 0x4a4e69); w.rotation.z = Math.PI / 2; w.position.set(0, 0.35, z); bike.add(w);
+  });
+  var f = mesh(new THREE.BoxGeometry(0.12, 0.12, 1.3), mint); f.position.set(0, 0.62, 0); bike.add(f);
+  var post = mesh(new THREE.BoxGeometry(0.1, 0.5, 0.1), mint); post.position.set(0, 0.85, 0.35); bike.add(post);
+  var bar = mesh(new THREE.BoxGeometry(0.6, 0.06, 0.06), mint); bar.position.set(0, 1.0, -0.5); bike.add(bar);
+  var basket = mesh(new THREE.BoxGeometry(0.5, 0.3, 0.4), 0xc98b5b); basket.position.set(0, 0.85, -0.65); bike.add(basket);
+  var body = mesh(new THREE.BoxGeometry(0.42, 0.6, 0.3), 0xffc94d); body.position.set(0, 1.25, 0.2); bike.add(body);
+  var head = mesh(new THREE.SphereGeometry(0.2, 12, 10), 0xffd9b0); head.position.set(0, 1.78, 0.2); bike.add(head);
+  var hat = mesh(new THREE.SphereGeometry(0.23, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xe2414b); hat.position.set(0, 1.82, 0.2); bike.add(hat);
+})();
+var basketO = new THREE.Group();
+[-0.11, 0.11].forEach(function (x) {
+  var o = mesh(new THREE.SphereGeometry(0.13, 12, 10), 0xffa62b); o.position.set(x, 1.12, -0.65); basketO.add(o);
+});
+bike.add(basketO);
+scene.add(bike);
+
+var orangePair = new THREE.Group();
+[-0.13, 0.13].forEach(function (x) {
+  var o = mesh(new THREE.SphereGeometry(0.13, 12, 10), 0xffa62b); o.position.x = x; orangePair.add(o);
+});
+orangePair.visible = false; scene.add(orangePair);
+
+var giftMat = lam(0xe23b3b);
+var giftMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.4), giftMat);
+giftMesh.visible = false; scene.add(giftMesh);
+
+function winPos(sl) { return new THREE.Vector3(slotSX(sl) * 2.0, 1.65, slotZ(sl)); }
+
+/* ===== กล้อง ===== */
+function resize() {
+  var H = Math.max(1, window.innerHeight), Wd = Math.max(1, window.innerWidth);
+  renderer.setSize(Wd, H);
+  var aspect = Math.max(0.3, Wd / H);
+  camera.aspect = aspect;
+  if (window.innerHeight >= window.innerWidth) {
+    camera.fov = 60; camD = Math.max(12.0, 6.1 / aspect, 9.0 + 2450 / H);
+  } else {
+    camera.fov = 45; camD = Math.max(15.25, 8.2 + 5420 / H);
+  }
+  camera.updateProjectionMatrix();
+  applyCam();
+  fitAll();
+}
+function applyCam() {
+  camera.position.set(0, 1.0 + camD * 0.5, bikeZ - 4.0 + camD * 0.866);
+  camera.lookAt(0, 1.0, bikeZ - 4.0);
+}
+window.addEventListener('resize', resize);
+
+/* ===== เสียง ===== */
+var actx = null;
+function initAudio() {
+  if (actx) return;
+  try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } catch (e) { actx = null; }
+}
+document.addEventListener('pointerdown', function () { initAudio(); try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} });
+function tone(f0, type, start, dur, vol, f1) {
+  try {
+    if (!actx) return;
+    var t0 = actx.currentTime + start, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.linearRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) {}
+}
+function sfxToss() {
+  try {
+    if (!actx) return;
+    var n = Math.floor(actx.sampleRate * 0.12), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = actx.createBufferSource(), g = actx.createGain(); src.buffer = buf; g.gain.value = 0.15;
+    src.connect(g); g.connect(actx.destination); src.start();
+  } catch (e) {}
+}
+function sfxRight() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 'sine', i * 0.1, 0.18, 0.18); }); }
+function sfxWrong() { tone(260, 'triangle', 0, 0.3, 0.18, 130); }
+function sfxBell() { tone(1319, 'sine', 0, 0.15, 0.1); tone(1760, 'sine', 0.08, 0.15, 0.08); }
+
+/* ===== คำพูด ===== */
+function speakCard() {
+  try {
+    if (!window.speechSynthesis || !rounds.length) return;
+    var u = new SpeechSynthesisUtterance(rounds[curK()].card.replace('____', ''));
+    u.lang = 'zh-CN'; u.rate = 0.8;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function checkVoice() {
+  try {
+    var vs = window.speechSynthesis.getVoices();
+    if (vs && vs.length) {
+      var ok = false;
+      for (var i = 0; i < vs.length; i++) if ((vs[i].lang || '').toLowerCase().indexOf('zh') === 0) ok = true;
+      $('speak').style.display = ok ? '' : 'none';
+    }
+  } catch (e) {}
+}
+try { checkVoice(); if (window.speechSynthesis) window.speechSynthesis.addEventListener('voiceschanged', checkVoice); } catch (e) {}
+
+/* ===== UI ===== */
+function fitEl(el, ratio) {
+  try {
+    el.style.fontSize = '';
+    var fs = parseFloat(getComputedStyle(el).fontSize) || 14, min = fs * (ratio || 0.6);
+    var guard = 40;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > min && guard-- > 0) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  } catch (e) {}
+}
+function fitAll() { fitEl($('cl1'), 0.6); if (rounds.length && rounds[curK()].sent) { fitEl($('cl2'), 0.6); fitEl($('cl3'), 0.6); } fitEl($('labL'), 0.6); fitEl($('labR'), 0.6); fitEl($('idle'), 0.6); }
+function setEmo(el, text) {
+  el.textContent = text || '';
+  if (text && text.length > 2) el.classList.add('multi'); else el.classList.remove('multi');
+}
+function updateTray() {
+  var inZ = zone >= 0 && rounds.length > 0;
+  $('btnL').style.display = inZ ? 'flex' : 'none';
+  $('btnR').style.display = inZ ? 'flex' : 'none';
+  $('idle').style.display = inZ ? 'none' : 'flex';
+  if (inZ) {
+    var l = who[zone * 2], r = who[zone * 2 + 1];
+    if (W[l]) { $('labL').textContent = W[l].th; setEmo($('emoL'), W[l].emoji); }
+    if (W[r]) { $('labR').textContent = W[r].th; setEmo($('emoR'), W[r].emoji); }
+    $('emoL').style.background = HB[zone * 2]; $('emoR').style.background = HB[zone * 2 + 1];
+  }
+  fitAll();
+}
+function showPop(lines, good) {
+  var p = $('pop');
+  p.innerHTML = '';
+  lines.forEach(function (t) { var d = document.createElement('div'); d.textContent = t; p.appendChild(d); });
+  p.className = good ? 'good' : 'soft';
+  p.style.display = 'block';
+  void p.offsetWidth;
+  p.className = (good ? 'good' : 'soft') + ' show';
+  popT = 1.95;
+}
+function updateCard() {
+  if (!rounds.length) return;
+  var rd = rounds[curK()];
+  var cardEl = $('card');
+  if (rd.sent) cardEl.classList.add('sent'); else cardEl.classList.remove('sent');
+  $('cl1').textContent = rd.sent ? 'เติมคำตรงข้ามลงในช่องว่าง…' : 'ส่งส้มให้คำตรงข้ามของ…';
+  $('cl2').textContent = rd.card;
+  $('cl3').textContent = rd.py;
+  fitEl($('cl1'), 0.6);
+  if (rd.sent) { fitEl($('cl2'), 0.6); fitEl($('cl3'), 0.6); } else { $('cl2').style.fontSize = ''; $('cl3').style.fontSize = ''; }
+}
+
+/* ===== สเตตแมชชีน ===== */
+function setState(sx) {
+  gameState = sx; phaseT = 0;
+  if (sx !== 'RIDE' && sx !== 'GATE') v = 0;
+  if (sx === 'END') openEnd();
+}
+
+function newGame() {
+  $('howto').style.display = 'none'; $('end').style.display = 'none';
+  score = 0; streak = 0; qIndex = 0; correctTotal = 0; firstTryCorrect = 0; missCount = 0;
+  isProcessingAnswer = false; who = []; tried = []; rounds = [];
+  delivered = [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false];
+  bikeZ = 0; prevZ = 0; v = 0; vt = 0; loops = 0; slot = 0; phaseT = 0; popT = 0; zone = -1; fadeA = 0;
+  inputLock = 0.3;
+  $('pop').style.display = 'none'; $('fade').style.opacity = 0;
+  $('hud').style.display = 'flex'; $('tray').style.display = 'flex';
+  for (var k = 0; k < 15; k++) {
+    var code = pick(GROUPS[k]), it = ITEMS[code];
+    var t = TARGET_SLOTS[k];
+    var h = SAME[k] ? (t ^ 1) : ((t < 2 ? 2 : 0) + (Math.random() < 0.5 ? 0 : 1));
+    var wh = [null, null, null, null];
+    wh[t] = it.ans; wh[h] = it.dis[0];
+    var rest = [0, 1, 2, 3].filter(function (i) { return i !== t && i !== h; });
+    var two = shuffle([it.dis[1], it.dis[2]]);
+    wh[rest[0]] = two[0]; wh[rest[1]] = two[1];
+    rounds.push({ code: code, card: it.card, py: it.py || W[it.card].py, sent: !!it.sent, ans: it.ans, who: wh });
+  }
+  buildRound();
+}
+
+function buildRound() {
+  var k = curK();
+  who = rounds[k].who;
+  redrawAll();
+  for (var i = 0; i < 4; i++) { windows[i].position.copy(winPosBase[i]); windows[i].scale.set(1.5, 1.5, 1); }
+  bikeZ = 0; prevZ = 0; v = 0; loops = 0; missCount = 0; tried = []; zone = -1;
+  orangePair.visible = false; giftMesh.visible = false; basketO.visible = true;
+  updateCard(); updateTray();
+  setState('READY');
+  isProcessingAnswer = false;
+}
+
+function toss(sd) {
+  if (gameState !== 'RIDE' || zone < 0 || isProcessingAnswer || inputLock > 0) return;
+  isProcessingAnswer = true;
+  slot = zone * 2 + sd;
+  setState('TOSS');
+  sfxToss();
+  orangePair.visible = true; basketO.visible = false;
+}
+
+function wrong(sl) {
+  setState('REACT');
+  var w = W[who[sl]], rd = rounds[curK()];
+  if (tried.indexOf(sl) < 0) {
+    tried.push(sl); missCount += 1; streak = 0;
+    showPop(['🤔 ' + w.hanzi + ' ' + w.py + ' = ' + w.th + (rd.sent ? ' · เติมในช่องว่างไม่ได้นะ' : ' · ไม่ใช่คำตรงข้ามของ ' + rd.card + ' ' + rd.py + ' นะ'), pick(COMFORT)], false);
+  } else {
+    showPop(['ป้ายนี้คือ ' + w.th + ' นะ 😊'], false);
+  }
+  sfxWrong();
+}
+
+function right() {
+  setState('CELEBRATE');
+  var k = curK(), w = W[who[slot]];
+  streak += 1;
+  score += 100 + Math.max(0, streak - 1) * 25;
+  correctTotal += 1;
+  if (missCount === 0) firstTryCorrect += 1;
+  delivered[k] = true;
+  showPop([pick(PRAISE), (rounds[k].sent ? rounds[k].card.replace('____', w.hanzi) + ' · ' : '') + w.hanzi + ' ' + w.py + ' = ' + w.th + (w.rel ? ' (' + w.rel + ')' : ''), w.gift + ' 给你！gěi nǐ → 谢谢！xièxie'], true);
+  orangePair.visible = false;
+  giftMat.color.set(w.gift === '🧧' ? 0xe23b3b : 0xff8fb1);
+  sfxRight();
+}
+
+function kindPass() {
+  var k = curK();
+  showPop(['เก่งมากที่พยายาม! เก็บส้มคู่นี้ไว้ก่อน ไปบ้านต่อไปกัน 🚲'], false);
+  streak = 0;
+  orangePair.visible = false; giftMesh.visible = false; basketO.visible = true;
+  setState(k === 14 ? 'END' : 'GATE');
+}
+
+function update(dt) {
+  phaseT += dt;
+  if (inputLock > 0) inputLock = Math.max(0, inputLock - dt);
+  if (popT > 0) { popT -= dt; if (popT <= 0) $('pop').style.display = 'none'; }
+  var k = curK(), i;
+
+  if (gameState === 'RIDE' || gameState === 'GATE') {
+    prevZ = bikeZ;
+    var a0 = bikeZ + 9, a1 = bikeZ + 17;
+    var near = (a0 >= 2.4 && a0 <= 6.6) || (a1 >= 2.4 && a1 <= 6.6);
+    var zoneSpeed = Math.max(0.4, (qIndex < 2 ? 0.7 : 1.0) * Math.pow(0.75, loops));
+    vt = gameState === 'RIDE' ? (near ? zoneSpeed : 3.0) : 4.0;
+    v += (vt - v) * (1 - Math.exp(-6 * dt));
+    bikeZ -= v * dt;
+    var a = bikeZ - (-9), b = bikeZ - (-17), nz = -1;
+    if (a >= 2.4 && a <= 5.6) nz = 0; else if (b >= 2.4 && b <= 5.6) nz = 1;
+    if (nz !== zone) {
+      var was = zone; zone = nz; updateTray();
+      if (nz >= 0 && was < 0 && gameState === 'RIDE') sfxBell();
+    }
+  }
+
+  if (gameState === 'READY') {
+    if (phaseT >= 1.2) { setState('RIDE'); speakCard(); }
+  } else if (gameState === 'RIDE') {
+    if (prevZ > -20.5 && bikeZ <= -20.5) {
+      if (loops >= 2) kindPass();
+      else { showPop(['วนกลับมาอีกรอบ 🔄 ไม่เป็นไรนะ'], false); setState('LOOP'); }
+    }
+  } else if (gameState === 'TOSS') {
+    var u = Math.min(phaseT / 0.45, 1);
+    var from = new THREE.Vector3(0, 1.0, bikeZ - 0.65), to = winPos(slot);
+    orangePair.position.lerpVectors(from, to, u);
+    orangePair.position.y += 1.2 * 4 * u * (1 - u);
+    if (phaseT >= 0.45) {
+      if (who[slot] === rounds[k].ans) right(); else wrong(slot);
+    }
+  } else if (gameState === 'REACT') {
+    var base = winPosBase[slot];
+    if (phaseT < 0.5) {
+      windows[slot].position.x = base.x + Math.sin(phaseT * 50) * 0.08 * (1 - phaseT / 0.5);
+      var u2 = phaseT / 0.5;
+      orangePair.position.lerpVectors(winPos(slot), new THREE.Vector3(0, 1.0, bikeZ - 0.65), u2);
+      orangePair.position.y += 1.2 * 4 * u2 * (1 - u2) * 0.5;
+    } else {
+      windows[slot].position.x = base.x;
+      orangePair.visible = false; basketO.visible = true;
+    }
+    if (phaseT >= 1.1) {
+      windows[slot].position.copy(base);
+      if (missCount >= 3) kindPass(); else { setState('RIDE'); isProcessingAnswer = false; }
+    }
+  } else if (gameState === 'CELEBRATE') {
+    if (phaseT < 1.2) {
+      var sc = 1.5 + 0.2 * Math.abs(Math.sin(phaseT / 1.2 * Math.PI * 3));
+      windows[slot].scale.set(sc, sc, 1);
+    } else windows[slot].scale.set(1.5, 1.5, 1);
+    if (phaseT >= 0.3 && phaseT < 0.75) {
+      var ug = (phaseT - 0.3) / 0.45;
+      giftMesh.visible = true;
+      giftMesh.position.lerpVectors(winPos(slot), new THREE.Vector3(0, 1.0, bikeZ - 0.65), ug);
+      giftMesh.position.y += 1.2 * 4 * ug * (1 - ug);
+      giftMesh.rotation.y = ug * 6;
+    } else giftMesh.visible = false;
+    if (phaseT >= 1.6) {
+      windows[slot].scale.set(1.5, 1.5, 1);
+      setState(k === 14 ? 'END' : 'GATE');
+    }
+  } else if (gameState === 'GATE') {
+    fadeA = clamp01((phaseT - 0.5) / 0.4) * 0.8;
+    if (phaseT >= 0.9) {
+      fadeA = 0; qIndex += 1;
+      if (qIndex >= 15) { qIndex = 14; setState('END'); } else buildRound();
+    }
+  } else if (gameState === 'LOOP') {
+    fadeA = Math.sin(clamp01(phaseT / 1.0) * Math.PI) * 0.8;
+    if (phaseT >= 1.0) {
+      fadeA = 0; loops += 1; bikeZ = 0; prevZ = 0; zone = -1; updateTray();
+      setState('RIDE');
+    }
+  }
+  if (gameState !== 'GATE' && gameState !== 'LOOP') fadeA = 0;
+  $('fade').style.opacity = fadeA;
+  bike.position.z = bikeZ;
+  var cl = 'ปั่น';
+  var t1 = '🍊 ' + Math.min(qIndex + 1, 15) + '/15', t2 = '⭐ ' + score;
+  if ($('chipL').textContent !== t1) $('chipL').textContent = t1;
+  if ($('chipR').textContent !== t2) $('chipR').textContent = t2;
+}
+
+function loop(t) {
+  requestAnimationFrame(loop);
+  try {
+    if (lastT === null) lastT = t;
+    var dt = Math.max(0, Math.min(0.05, (t - lastT) / 1000));
+    lastT = t;
+    if (rounds.length === 0 || gameState === 'HOWTO' || gameState === 'PAUSED') {
+      applyCam(); renderer.render(scene, camera); return;
+    }
+    update(dt);
+    applyCam();
+    renderer.render(scene, camera);
+  } catch (e) { console.error(e); }
+}
+
+/* ===== จบเกม ===== */
+function openEnd() {
+  var stars = firstTryCorrect >= 13 ? 3 : (firstTryCorrect >= 8 ? 2 : 1);
+  var st = ''; for (var i = 0; i < stars; i++) st += '⭐';
+  var idx = 0, rows = '';
+  [5, 5, 5].forEach(function (n) {
+    var r = '<div class="crow">';
+    for (var j = 0; j < n; j++) {
+      var q = idx++, ok = delivered[q] && rounds[q], w = ok ? W[rounds[q].ans] : null;
+      r += '<div class="cc"><div class="circ' + (w && w.emoji.length > 2 ? ' multi' : '') + '" style="background:' + HB[q % 4] + '">' + (w ? w.emoji : '') + '</div>' +
+        (w ? '<div class="zh">' + w.hanzi + '</div><div class="py">' + w.py + '</div><div>' + w.th + '</div>' : '') + '</div>';
+    }
+    rows += r + '</div>';
+  });
+  $('endBox').innerHTML =
+    '<h2><span class="zhf">新年快乐！xīnnián kuàilè</span> · สวัสดีปีใหม่ 🧨</h2>' +
+    '<div style="font-size:17px">อวยพรสำเร็จ ' + correctTotal + '/15 บ้าน! 🍊</div>' +
+    '<div style="font-size:20px">⭐ ' + score + '</div>' +
+    '<div style="font-size:26px">' + st + '</div>' +
+    '<div style="font-size:15px;margin-top:6px">คำตรงข้ามที่ส่งถึงแล้ว</div>' + rows +
+    '<div style="font-size:14px;margin-top:6px"><span class="zhf">我爱汉语 wǒ ài hànyǔ</span> · ฉันรักภาษาจีน</div>' +
+    '<button class="pbtn" id="btnAgain">เล่นใหม่อีกครั้ง 🔄</button>';
+  $('end').style.display = 'flex';
+  $('btnAgain').addEventListener('click', function (e) { e.stopPropagation(); newGame(); });
+}
+
+/* ===== ปุ่มและการควบคุม ===== */
+function bindToss(id, sd) {
+  var b = $(id);
+  b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); toss(sd); b.blur(); });
+}
+bindToss('btnL', 0); bindToss('btnR', 1);
+
+window.addEventListener('keydown', function (e) {
+  if (e.repeat) return;
+  var k = e.key;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); toss(0); }
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); toss(1); }
+  else if (k === ' ' || k === 'Spacebar') {
+    if (gameState !== 'HOWTO' && gameState !== 'PAUSED' && gameState !== 'END' && rounds.length) { e.preventDefault(); speakCard(); }
+  }
+});
+
+$('speak').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+$('speak').addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (gameState !== 'HOWTO' && gameState !== 'PAUSED' && gameState !== 'END') speakCard();
+});
+
+$('help').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+$('help').addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (gameState === 'HOWTO' || gameState === 'PAUSED') return;
+  pausedFrom = gameState; gameState = 'PAUSED';
+  $('btnStart').style.display = 'none'; $('btnOk').style.display = 'block';
+  $('howto').style.display = 'flex';
+  $('help').blur();
+});
+$('btnStart').addEventListener('click', function (e) {
+  e.stopPropagation();
+  $('howto').style.display = 'none';
+  newGame();
+});
+$('btnOk').addEventListener('click', function (e) {
+  e.stopPropagation();
+  $('howto').style.display = 'none';
+  inputLock = 0.3;
+  gameState = pausedFrom;
+});
+$('btnStart').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+$('btnOk').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
+var ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+canvasEl.addEventListener('pointerdown', function (e) {
+  if (gameState !== 'RIDE' || zone < 0 || isProcessingAnswer || inputLock > 0) return;
+  ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+  ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  camera.updateMatrixWorld();
+  ray.setFromCamera(ndc, camera);
+  var hits = ray.intersectObjects(windows, false);
+  if (hits.length) {
+    var sl = windows.indexOf(hits[0].object);
+    if (sl >= 0 && Math.floor(sl / 2) === zone) toss(sl % 2);
+  }
+});
+
+/* ===== เริ่มต้น ===== */
+gameState = 'HOWTO';
+$('howto').style.display = 'flex';
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HSK 2 แฟลชการ์ดและแบบฝึกหัด</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f1ff;--surface:#ffffff;--ink:#15233f;--muted:#566789;--line:#c7d5ee;
+  --accent:#2457d6;--onaccent:#ffffff;--red:#d93a3f;--good:#16864f;--goodbg:#d9f5e6;--badbg:#fde0e1;
+  --guide:rgba(21,35,63,.17);--soft:#f3f7ff;
+  --tbs:85%;--tbl:93%;--tds:55%;--tdl:72%;--tts:50%;--ttl:22%;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1730;--surface:#17233f;--ink:#eaf0ff;--muted:#9db0d8;--line:#2c3d63;
+    --accent:#7aa2ff;--onaccent:#0e1730;--red:#ff6b6f;--good:#4fd699;--goodbg:#143a2b;--badbg:#4a1f26;
+    --guide:rgba(234,240,255,.2);--soft:#1d2b4b;
+    --tbs:35%;--tbl:20%;--tds:35%;--tdl:38%;--tts:80%;--ttl:88%;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1730;--surface:#17233f;--ink:#eaf0ff;--muted:#9db0d8;--line:#2c3d63;
+  --accent:#7aa2ff;--onaccent:#0e1730;--red:#ff6b6f;--good:#4fd699;--goodbg:#143a2b;--badbg:#4a1f26;
+  --guide:rgba(234,240,255,.2);--soft:#1d2b4b;
+  --tbs:35%;--tbl:20%;--tds:35%;--tdl:38%;--tts:80%;--ttl:88%;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Mali','Noto Sans Thai','Sarabun',system-ui,sans-serif;font-size:16px;line-height:1.5}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.zh{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.py{color:var(--accent);font-weight:700}
+.muted{color:var(--muted)}
+
+/* grid paper (米字格) */
+.mz{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100M0 0L100 100M100 0L0 100' fill='none' stroke='%23d93a3f' stroke-opacity='.38' stroke-width='1.2' stroke-dasharray='5 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:2.5px solid var(--red)}
+
+/* home */
+.hero{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.hbox{width:84px;height:84px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none}
+h1{margin:0;font-size:28px;line-height:1.15}
+.sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.meter{display:flex;height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%}
+.meter .a{background:var(--good)}.meter .b{background:var(--accent);opacity:.55}
+.mtext{font-size:14px;color:var(--muted);margin:6px 0 14px}
+.howto{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.review{width:100%;padding:13px;border-radius:14px;background:var(--accent);color:var(--onaccent);font-weight:700;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{--h:210;text-align:left;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;
+  background:hsl(var(--h) var(--tbs) var(--tbl));border:2px solid hsl(var(--h) var(--tds) var(--tdl));color:hsl(var(--h) var(--tts) var(--ttl))}
+.tile .emo{font-size:28px;line-height:1.1}
+.tile .tn{font-weight:700;font-size:15px;line-height:1.25}
+.tile .tz{font-size:15px;opacity:.8}
+.tile .tc{font-size:13px;opacity:.85;margin-top:4px}
+.bar{display:block;height:6px;border-radius:4px;background:hsl(var(--h) var(--tds) var(--tdl) / .45);overflow:hidden}
+.bar b{display:block;height:100%;background:hsl(var(--h) 60% 40%)}
+.reset{display:block;margin:22px auto 0;color:var(--muted);font-size:14px;text-decoration:underline}
+
+/* category */
+.top{margin-bottom:6px}
+.back{color:var(--accent);font-weight:700;padding:6px 2px}
+.chead{--h:210;display:flex;gap:12px;align-items:center;margin:4px 0 12px}
+.chead .emo{font-size:36px}
+.chead h2{margin:0;font-size:22px;line-height:1.2}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.tab{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.tab b{width:24px;height:24px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:2px}
+.tab span{font-size:14px;font-weight:600}
+.tab small{font-size:11px;color:var(--muted)}
+.tab.on{border-color:var(--accent);background:var(--accent);color:var(--onaccent)}
+.tab.on b{background:var(--onaccent);color:var(--accent)}
+.tab.on small{color:var(--onaccent);opacity:.85}
+.count{text-align:center;color:var(--muted);font-size:14px}
+
+/* flashcard */
+.card3d{position:relative;height:310px;perspective:900px;cursor:pointer;margin:8px 0 12px}
+.face{position:absolute;inset:0;border-radius:22px;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .45s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.front{}
+.back{transform:rotateY(180deg);background:var(--surface);border:2.5px solid var(--accent)}
+.card3d.flipped .front{transform:rotateY(180deg)}
+.card3d.flipped .back{transform:rotateY(0)}
+.hz{line-height:1.1;font-weight:700}
+.hint{position:absolute;bottom:12px;font-size:13px;color:var(--muted)}
+.spk{width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:20px;flex:none}
+.front .spk{position:absolute;top:10px;right:10px}
+.back .hz2{font-size:44px}
+.back .pyl{font-size:24px;margin:0}
+.back .th{font-size:20px;font-weight:700;margin:2px 0 8px}
+.back .ex{font-size:20px;line-height:1.5;margin:0 0 6px}
+.ex b{color:var(--red);font-weight:700}
+.exrow{display:flex;gap:8px;align-items:center;justify-content:center}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{padding:12px 4px;border-radius:14px;font-weight:700;font-size:14px;border:2px solid var(--line);background:var(--surface)}
+.rate button:disabled{opacity:.4;cursor:default}
+.rate .r0{border-color:var(--red)}.rate .r1{border-color:var(--accent)}.rate .r2{border-color:var(--good)}
+.nav{display:flex;justify-content:space-between;margin-top:10px}
+.nav button{width:52px;height:44px;border-radius:12px;background:var(--surface);border:2px solid var(--line);font-size:22px}
+.chip{display:inline-block;font-size:12px;padding:1px 10px;border-radius:10px;background:var(--soft);color:var(--muted);margin-top:6px}
+
+/* questions */
+.qcard{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px 16px;margin:10px 0 12px;text-align:center}
+.sent{font-size:26px;line-height:1.5}
+.blank{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--red);margin:0 2px;color:var(--red)}
+.blank.fill{border-bottom-color:var(--good);color:var(--good);font-weight:700}
+.sent b{color:var(--good)}
+.qhint{margin-top:8px;font-size:15px;color:var(--muted)}
+.qhint b{color:var(--ink)}
+.big{font-size:80px;line-height:1.15;font-weight:700}
+.thbig{font-size:30px;font-weight:700;padding:14px 0}
+.bigspk{width:84px;height:84px;border-radius:50%;background:var(--soft);font-size:38px;margin:6px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:14px 8px;border-radius:16px;background:var(--surface);border:2px solid var(--line);font-size:20px;font-weight:600;min-height:58px;line-height:1.3}
+.opt.zh{font-size:30px}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--red);color:var(--red)}
+.fb{text-align:center;margin:12px 0 8px;font-size:16px}
+.fb .zh{font-size:26px;font-weight:700}
+.primary{display:block;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:17px;margin-top:8px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;padding:12px 6px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-weight:600}
+.row button.primary{margin:0;background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.result{text-align:center;padding:28px 10px}
+.result .stars{font-size:48px}
+.result h2{margin:6px 0}
+
+/* writing */
+.wmeta{text-align:center;display:flex;gap:10px;align-items:center;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.wmeta .py{font-size:22px}.wmeta .t{font-size:18px;font-weight:700}
+.rounds{display:flex;gap:8px;justify-content:center;margin:4px 0}
+.rounds i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent)}
+.rounds i.on{background:var(--accent)}
+.wmsg{text-align:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+.wbox{position:relative;margin:0 auto;max-width:100%}
+.wgrid{display:flex;height:100%}
+.cell{width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;flex:none}
+.cell .g{color:var(--guide);line-height:1}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+/* game menu */
+.gmenu{display:grid;gap:10px;margin-top:8px}
+.gbtn{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px}
+.gbtn b{display:block;font-size:18px}
+.gbtn span{font-size:14px;color:var(--muted)}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mt{padding:12px 6px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-weight:600;font-size:16px;line-height:1.3;min-height:56px}
+.mt.zh{font-size:26px}
+.mt.sel{border-color:var(--accent);background:var(--soft)}
+.mt.done{background:var(--goodbg);border-color:var(--good);color:var(--good);opacity:.75}
+.mt.bad{background:var(--badbg);border-color:var(--red)}
+@media (prefers-reduced-motion:reduce){.face{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- ข้อมูลคำศัพท์: ตัวจีน|พินอิน|ความหมายไทย|ประโยคตัวอย่าง (～ = ตำแหน่งของคำ) ---------- */
+const CATS=[
+{id:'num',e:'🔢',n:'ตัวเลข',z:'数字',h:215,raw:`
+一|yī|หนึ่ง|这儿～个人都没有。
+二|èr|สอง|现在十～点了。
+三|sān|สาม|我有～本书。
+四|sì|สี่|我们～个人去看电影。
+五|wǔ|ห้า|今天星期～。
+六|liù|หก|桌子上有～个杯子。
+七|qī|เจ็ด|一个星期有～天。
+八|bā|แปด|他儿子今年～岁了。
+九|jiǔ|เก้า|今天是八月～日。
+十|shí|สิบ|现在是～月。
+零|líng|ศูนย์|今年是二～一二年。
+两|liǎng|สอง (ใช้กับลักษณนาม)|苹果～块钱一斤。
+百|bǎi|ร้อย|这个自行车五～多元。
+千|qiān|พัน|这个手机一～元。
+第一|dì-yī|ที่หนึ่ง, แรก|这是我～次见到他。`},
+{id:'time1',e:'🕐',n:'เวลาและช่วงของวัน',z:'时间',h:35,raw:`
+点|diǎn|โมง (นาฬิกา)|现在是下午3～20。
+分钟|fēnzhōng|นาที|我想休息几～。
+小时|xiǎoshí|ชั่วโมง|我看了一～的书。
+时间|shíjiān|เวลา|我没～去北京。
+时候|shíhou|ตอนที่, เวลา|我回家的～，他在睡觉。
+现在|xiànzài|ตอนนี้|～是12点。
+早上|zǎoshang|ตอนเช้า|我～看见过他。
+上午|shàngwǔ|ช่วงสาย|现在是～10点。
+中午|zhōngwǔ|เที่ยง|我今天～去火车站。
+下午|xiàwǔ|ช่วงบ่าย|我今天～不去学校了。
+晚上|wǎnshang|ตอนเย็น, กลางคืน|今天～我不能看电视了。`},
+{id:'time2',e:'📅',n:'วัน เดือน ปี',z:'日期',h:60,raw:`
+今天|jīntiān|วันนี้|我～去北京。
+明天|míngtiān|พรุ่งนี้|今天星期日，～是星期一。
+昨天|zuótiān|เมื่อวาน|他～没去学校。
+星期|xīngqī|สัปดาห์, วัน (ในสัปดาห์)|一个～有七天。
+号|hào|วันที่, เบอร์|今天是2002年1月1～。
+日|rì|วัน (วันที่)|今天是2012年2月26～。
+月|yuè|เดือน|一年有12个～。
+年|nián|ปี|我在中国住了三～。
+去年|qùnián|ปีที่แล้ว|我是～8月来北京的。
+岁|suì|ขวบ, อายุ...ปี|李医生今年40～。
+生日|shēngrì|วันเกิด|祝你～快乐！`},
+{id:'fam1',e:'👨‍👩‍👧',n:'ครอบครัว',z:'家人',h:345,raw:`
+爸爸|bàba|พ่อ|我～是医生。
+妈妈|māma|แม่|我～不在家。
+哥哥|gēge|พี่ชาย|我～比我大三岁。
+姐姐|jiějie|พี่สาว|我有两个～。
+弟弟|dìdi|น้องชาย|在我们家，我最大，我下面还有两个～。
+妹妹|mèimei|น้องสาว|我有两个～。
+儿子|érzi|ลูกชาย|我～三岁了。
+女儿|nǚ'ér|ลูกสาว|我有两个～。
+丈夫|zhàngfu|สามี|我～在医院工作。
+妻子|qīzi|ภรรยา|我～上班去了。
+孩子|háizi|ลูก, เด็ก|我有三个～。`},
+{id:'fam2',e:'🧑‍🏫',n:'คนรอบตัว',z:'人物',h:20,raw:`
+老师|lǎoshī|ครู|他就是我们的汉语～。
+学生|xuésheng|นักเรียน|我们学校里的～很多。
+同学|tóngxué|เพื่อนร่วมชั้น|～们，你们好！
+朋友|péngyou|เพื่อน|他是我的好～。
+医生|yīshēng|หมอ|他是这个医院里的～。
+服务员|fúwùyuán|พนักงานเสิร์ฟ|我在饭馆做～。
+人|rén|คน|商店里有很多～。
+男|nán|ชาย|我不认识那个～人。
+女|nǚ|หญิง|那个～人你认识吗？
+先生|xiānsheng|คุณ (ผู้ชาย), นาย|你也认识王～？
+小姐|xiǎojiě|คุณ (ผู้หญิง), นางสาว|～，你叫什么名字？`},
+{id:'pron',e:'🙋',n:'สรรพนาม',z:'代词',h:280,raw:`
+我|wǒ|ฉัน, ผม|～是一个学生。
+你|nǐ|เธอ, คุณ|～认识这个人吗？
+您|nín|ท่าน (สุภาพ)|老师，～好！
+他|tā|เขา (ผู้ชาย)|～是我们的老师。
+她|tā|เขา (ผู้หญิง)|我认识～的妈妈。
+它|tā|มัน|我知道小猫在哪儿，～在桌子下面。
+我们|wǒmen|พวกเรา|～都是学生。
+大家|dàjiā|ทุกคน|请～不要等我了。
+这|zhè / zhèr|นี่, ที่นี่|～个人是我的同学。
+那|nà / nàr|นั่น, ที่นั่น|我不认识～个人。`},
+{id:'ques',e:'❓',n:'คำถาม',z:'疑问词',h:300,raw:`
+几|jǐ|กี่|你有～个儿子？
+多少|duōshao|เท่าไหร่|你们学校有～学生？
+谁|shéi|ใคร|那个人是～？
+什么|shénme|อะไร|你看见了～？
+哪|nǎ|ไหน (อัน/คนไหน)|～个杯子是你的？
+哪儿|nǎr|ที่ไหน|你家在～？
+怎么|zěnme|อย่างไร|你～去北京？
+怎么样|zěnmeyàng|เป็นอย่างไร|我们去看电影，～？
+为什么|wèi shénme|ทำไม|你～不喝点儿水呢？`},
+{id:'food',e:'🍚',n:'อาหารและเครื่องดื่ม',z:'吃喝',h:12,raw:`
+菜|cài|ผัก, กับข้าว|我去超市买点儿～。
+茶|chá|ชา|请喝杯～吧。
+米饭|mǐfàn|ข้าวสวย|我爱吃～。
+水|shuǐ|น้ำ|杯子里还有～吗？
+水果|shuǐguǒ|ผลไม้|我想去商店买～。
+苹果|píngguǒ|แอปเปิ้ล|你想不想吃个～？
+西瓜|xīguā|แตงโม|请吃块儿～。
+鸡蛋|jīdàn|ไข่ไก่|我每天早上都要吃个～。
+鱼|yú|ปลา|水里有很多～。
+羊肉|yángròu|เนื้อแกะ, เนื้อแพะ|有些人不爱吃～。
+咖啡|kāfēi|กาแฟ|您想喝～，还是茶？
+牛奶|niúnǎi|นมวัว|睡觉前喝杯～吧。
+好吃|hǎochī|อร่อย|您做的米饭真～。`},
+{id:'place',e:'🏫',n:'สถานที่',z:'地方',h:150,raw:`
+北京|Běijīng|ปักกิ่ง|我住在～。
+中国|Zhōngguó|ประเทศจีน|我在～学汉语。
+家|jiā|บ้าน, ครอบครัว|我～在北京。
+学校|xuéxiào|โรงเรียน|我们～很大。
+教室|jiàoshì|ห้องเรียน|请大家都到～去上课。
+医院|yīyuàn|โรงพยาบาล|这是一个大～。
+商店|shāngdiàn|ร้านค้า|她去～买东西了。
+饭店|fàndiàn|ร้านอาหาร, โรงแรม|中午我们去～吃吧。
+公司|gōngsī|บริษัท|我在一个～上班。
+机场|jīchǎng|สนามบิน|我在～工作了三年了。
+火车站|huǒchēzhàn|สถานีรถไฟ|我下午3点去～。
+房间|fángjiān|ห้อง|我们两个人住一个～。`},
+{id:'dir',e:'🧭',n:'ทิศทางและตำแหน่ง',z:'方位',h:185,raw:`
+上|shàng|บน, ด้านบน|水果在桌子～。
+下|xià|ล่าง, ด้านล่าง|小猫在桌子～面。
+里|lǐ|ใน|我们都在学校～。
+外|wài|นอก|～面下雨了。
+前面|qiánmiàn|ด้านหน้า|～那个人是我的同学。
+后面|hòumiàn|ด้านหลัง|商店在学校～。
+旁边|pángbiān|ข้าง ๆ|爸爸在我～。
+左边|zuǒbian|ด้านซ้าย|～的那个杯子是你的，右边的是我的。
+右边|yòubian|ด้านขวา|王医生～那个人是谁？`},
+{id:'obj',e:'🎒',n:'ของใช้',z:'东西',h:240,raw:`
+杯子|bēizi|ถ้วย, แก้ว|～里有茶。
+书|shū|หนังสือ|我喜欢读～。
+报纸|bàozhǐ|หนังสือพิมพ์|我每天早上都要读～。
+铅笔|qiānbǐ|ดินสอ|你看见我的～了吗？
+桌子|zhuōzi|โต๊ะ|电脑在～上。
+椅子|yǐzi|เก้าอี้|小狗在～下面呢。
+门|mén|ประตู|我在～外等你。
+电脑|diànnǎo|คอมพิวเตอร์|我买了个～。
+电视|diànshì|โทรทัศน์|妈妈在看～。
+电影|diànyǐng|ภาพยนตร์|我喜欢看～。
+手机|shǒujī|มือถือ|你看，我新买了一个～。
+手表|shǒubiǎo|นาฬิกาข้อมือ|这块～非常漂亮。
+衣服|yīfu|เสื้อผ้า|我在商店买了很多～。
+钱|qián|เงิน|一个苹果三块～。
+票|piào|ตั๋ว, บัตร|我要去火车站买车～。
+东西|dōngxi|สิ่งของ|我在商店买了很多～。
+事情|shìqing|เรื่อง, ธุระ|你下午有什么～吗？`},
+{id:'cls',e:'📏',n:'ลักษณนามและปริมาณ',z:'量词',h:100,raw:`
+本|běn|เล่ม (ลักษณนามหนังสือ)|桌子上有一～书。
+个|gè|อัน, คน (ลักษณนามทั่วไป)|我是一～学生。
+块|kuài|หยวน, ชิ้น|这本书三十～钱。
+件|jiàn|ตัว (เสื้อผ้า), ชิ้น|这～衣服颜色非常好看。
+次|cì|ครั้ง|我去过一～北京。
+些|xiē|บ้าง, หลาย ๆ|我买了～苹果。
+一点儿|yìdiǎnr|นิดหน่อย|我只有～钱。
+一下|yíxià|สักครู่, ลอง...ดู|请等我～。`},
+{id:'ani',e:'🐶',n:'สัตว์และอากาศ',z:'动物天气',h:170,raw:`
+狗|gǒu|สุนัข|女儿很喜欢小～。
+猫|māo|แมว|你的小～去哪儿了？
+天气|tiānqì|อากาศ|今天的～非常好。
+下雨|xià yǔ|ฝนตก|昨天～了。
+雪|xuě|หิมะ|今年冬天下了几次大～。
+晴|qíng|แจ่มใส|今天是～天。
+阴|yīn|มืดครึ้ม|今天是～天。`},
+{id:'trav',e:'🚌',n:'เดินทาง',z:'出行',h:200,raw:`
+出租车|chūzūchē|รถแท็กซี่|我们坐～去火车站。
+飞机|fēijī|เครื่องบิน|我坐～去北京。
+公共汽车|gōnggòng qìchē|รถเมล์|坐～去，要20分钟。
+自行车|zìxíngchē|จักรยาน|这是我新买的～。
+坐|zuò|นั่ง, โดยสาร|我～飞机去中国。
+走|zǒu|เดิน, ไป|我女儿9个月就会～了。
+去|qù|ไป|我星期三～中国。
+来|lái|มา|他是昨天～这儿的。
+回|huí|กลับ|我八点～家。
+到|dào|ถึง|我早上9点～公司。
+进|jìn|เข้า|我马上要～机场了。
+出|chū|ออก|我已经走～火车站了。
+开|kāi|ขับ (รถ), เปิด|我～了三年出租车了。
+离|lí|ห่างจาก|我家～学校很近。
+近|jìn|ใกล้|我们家离公司很～。
+远|yuǎn|ไกล|我家离公司很～。
+路|lù|ถนน, สาย (รถเมล์)|我每天走～去上学。`},
+{id:'verb',e:'🏃',n:'กริยาประจำวัน',z:'日常动作',h:130,raw:`
+吃|chī|กิน|请～点儿米饭。
+喝|hē|ดื่ม|我想～水。
+睡觉|shuìjiào|นอน|儿子在～呢。
+起床|qǐchuáng|ตื่นนอน|我早上七点～。
+洗|xǐ|ล้าง, ซัก|今天我要～很多衣服。
+穿|chuān|ใส่ (เสื้อผ้า)|天冷了，多～些衣服吧。
+住|zhù|อยู่, อาศัย|他在北京～了很多年。
+买|mǎi|ซื้อ|我～了一些苹果。
+卖|mài|ขาย|这个商店～的东西比较便宜。
+做|zuò|ทำ|今天妈妈～了很多菜。
+工作|gōngzuò|งาน, ทำงาน|我在医院～。
+上班|shàngbān|ไปทำงาน|我七点半去～。
+打电话|dǎ diànhuà|โทรศัพท์|他在～呢。
+给|gěi|ให้|请把这本书～他。
+送|sòng|ให้ (ของขวัญ), ส่ง|我～你一本书。
+找|zhǎo|หา|他想～一个工作。
+等|děng|รอ|你还要再～我10分钟。
+完|wán|จบ, เสร็จ|这本书我看～了。
+休息|xiūxi|พักผ่อน|太累了，让我～一下。
+准备|zhǔnbèi|เตรียม|我～星期日去北京。`},
+{id:'learn',e:'📚',n:'การเรียน',z:'学习',h:255,raw:`
+汉语|Hànyǔ|ภาษาจีน|他在学习～。
+学习|xuéxí|เรียน|你喜欢～汉语吗？
+课|kè|บทเรียน, คาบเรียน|今天我们学习第一～。
+考试|kǎoshì|สอบ|为了准备～，他每天都学习到很晚。
+开始|kāishǐ|เริ่ม|我们从第十课～学习。
+字|zì|ตัวอักษร|这个～你认识吗？
+写|xiě|เขียน|你～的字很漂亮。
+读|dú|อ่าน|你喜欢～书吗？
+题|tí|ข้อ (ข้อสอบ)|这个～我不会做。
+问题|wèntí|ปัญหา, คำถาม|这个～太难了！
+问|wèn|ถาม|老师，我可以～你一个问题吗？
+回答|huídá|ตอบ|我能～这个问题。
+懂|dǒng|เข้าใจ|你的意思我～了。`},
+{id:'talk',e:'💬',n:'พูดคุยและสื่อสาร',z:'交流',h:320,raw:`
+看|kàn|ดู, มอง, อ่าน|我在～书呢。
+看见|kànjiàn|เห็น|我没～他。
+听|tīng|ฟัง|你～，谁来了？
+说|shuō|พูด|你在～什么？
+说话|shuōhuà|พูดคุย|他们在～。
+叫|jiào|ชื่อว่า, เรียก|我的名字～李明。
+名字|míngzi|ชื่อ|我的～叫李明。
+姓|xìng|แซ่, นามสกุล|我～张。
+请|qǐng|เชิญ, กรุณา, ขอร้อง|～坐在椅子上。
+让|ràng|ให้, อนุญาต|他爸爸不～他来。
+告诉|gàosu|บอก|你能～我学校怎么走吗？
+认识|rènshi|รู้จัก|～你很高兴。
+介绍|jièshào|แนะนำให้รู้จัก|我来～一下我的朋友。
+帮助|bāngzhù|ช่วยเหลือ|请～我找一家搬家公司，好吗？
+意思|yìsi|ความหมาย, ความเห็น|这个词是什么～？`},
+{id:'feel',e:'😊',n:'ความรู้สึกและความคิด',z:'感受',h:50,raw:`
+爱|ài|รัก, ชอบ|妈妈，我～你。
+喜欢|xǐhuan|ชอบ|我～学汉语。
+想|xiǎng|อยากได้, คิด|我～星期六去北京。
+希望|xīwàng|หวัง|我～你别走了。
+觉得|juéde|รู้สึก, คิดว่า|你～这本书怎么样？
+知道|zhīdào|รู้|我不～他现在在哪里。
+高兴|gāoxìng|ดีใจ|今天我很～。
+快乐|kuàilè|มีความสุข|祝你生日～！
+欢迎|huānyíng|ยินดีต้อนรับ|～你们来我们家。
+笑|xiào|หัวเราะ|听到他这么说，我们都～了。`},
+{id:'adj',e:'📐',n:'คำคุณศัพท์',z:'形容词',h:90,raw:`
+大|dà|ใหญ่|这个苹果很～。
+小|xiǎo|เล็ก|这个苹果太～了。
+多|duō|มาก, เยอะ|这里的人很～。
+少|shǎo|น้อย|杯子里的水很～。
+高|gāo|สูง|我比爸爸还～。
+长|cháng|ยาว|姐姐的腿～，跑得快。
+快|kuài|เร็ว|他跑得真～。
+慢|màn|ช้า|我们走得很～。
+冷|lěng|หนาว|今天太～了。
+热|rè|ร้อน|今天很～。
+贵|guì|แพง|这块手表很～。
+便宜|piányi|ถูก|苹果很～，我们买点儿吧。
+新|xīn|ใหม่|这是我买的～衣服。
+好|hǎo|ดี|今天天气很～。
+漂亮|piàoliang|สวย|你的衣服真～。
+累|lèi|เหนื่อย|我～了，想休息。
+忙|máng|ยุ่ง|这个星期，我很～。
+错|cuò|ผิด|对不起，我～了。
+对|duì|ถูกต้อง|你是～的，我错了。`},
+{id:'color',e:'🎨',n:'สี',z:'颜色',h:0,raw:`
+白|bái|สีขาว|我很爱穿那件～衣服。
+黑|hēi|สีดำ|我不喜欢～颜色的衣服。
+红|hóng|สีแดง|我的自行车是～色的。
+颜色|yánsè|สี|你喜欢哪种～？`},
+{id:'body',e:'🩺',n:'ร่างกายและสุขภาพ',z:'身体',h:160,raw:`
+身体|shēntǐ|ร่างกาย, สุขภาพ|今天我的～不太舒服。
+生病|shēngbìng|ป่วย|我～了，不能去上班了。
+眼睛|yǎnjing|ดวงตา|我的～是黑色的。
+药|yào|ยา|这个～一天吃三次。`},
+{id:'polite',e:'🙏',n:'คำทักทายและมารยาท',z:'礼貌用语',h:330,raw:`
+谢谢|xièxie|ขอบคุณ|甲：～你。乙：不客气！
+不客气|bú kèqi|ไม่เป็นไร (ตอบเมื่อมีคนขอบคุณ)|甲：谢谢你！乙：～。
+对不起|duìbuqǐ|ขอโทษ|甲：～。乙：没关系。
+没关系|méi guānxi|ไม่เป็นไร (ตอบเมื่อมีคนขอโทษ)|甲：对不起！乙：～。
+再见|zàijiàn|ลาก่อน|妈妈，我去学校了，～。
+喂|wèi|ฮัลโหล|～，李老师在吗？`},
+{id:'fun',e:'⚽',n:'กีฬาและความสนุก',z:'运动玩乐',h:140,raw:`
+唱歌|chàng gē|ร้องเพลง|我最爱～了，我给你们唱一个。
+跳舞|tiào wǔ|เต้นรำ|妹妹会唱歌，也会～。
+游泳|yóuyǒng|ว่ายน้ำ|我会～了。
+跑步|pǎobù|วิ่ง (ออกกำลังกาย)|我每天早上都～。
+打篮球|dǎ lánqiú|เล่นบาสเกตบอล|我每天下午都去～。
+踢足球|tī zúqiú|เตะฟุตบอล|我和同学们在～。
+运动|yùndòng|ออกกำลังกาย|我们都很喜欢～。
+旅游|lǚyóu|ท่องเที่ยว|我们开车去～。
+玩|wán|เล่น|他在～，没有学习。`},
+{id:'gram1',e:'🧩',n:'คำช่วยและโครงสร้างประโยค',z:'语法',h:270,raw:`
+不|bù|ไม่|我～是学生。
+没有|méiyǒu|ไม่มี, ไม่เท่า|我家里～人。
+是|shì|เป็น, คือ|他不～学生。
+有|yǒu|มี|我～一个女儿。
+在|zài|อยู่ที่, กำลัง|书～桌子上。
+正在|zhèngzài|กำลัง...อยู่|弟弟～打篮球。
+的|de|ของ|这是我～书。
+了|le|แล้ว|昨天下雨～。
+过|guo|เคย|我没看～这本书。
+着|zhe|อยู่ (การกระทำต่อเนื่อง)|他笑～说：“你不认识我，但是我认识你。”
+得|de|(เติมหลังกริยา บอกระดับ)|你走～太快了。
+吗|ma|ไหม (ท้ายประโยคคำถาม)|你是中国人～？
+呢|ne|ล่ะ (ถาม/เน้น)|我在睡觉～。
+吧|ba|เถอะ, ล่ะสิ|请你走～！
+比|bǐ|กว่า, เปรียบเทียบ|我的孩子～我高。
+从|cóng|จาก|～我家到公司，开车要20分钟。
+对|duì|กับ, ต่อ|孩子～妈妈说：“妈妈，我爱你。”
+别|bié|อย่า|太晚了，～看电视了。
+和|hé|และ, กับ|爸爸～妈妈都在家。
+虽然…但是…|suīrán…dànshì…|แม้ว่า...แต่...|～下雨了，～我们还是想去看电影。
+因为…所以…|yīnwèi…suǒyǐ…|เพราะ...จึง...|～下雨了，～我没去跑步。`},
+{id:'gram2',e:'⚙️',n:'คำบอกระดับและคำช่วยกริยา',z:'副词',h:230,raw:`
+很|hěn|มาก|李小姐～漂亮。
+太|tài|เกินไป, มาก|这个学校～大了。
+非常|fēicháng|มาก ๆ|奶奶～喜欢我们送的礼物。
+真|zhēn|จริง ๆ|这个人～高。
+最|zuì|ที่สุด|她是我～好的朋友。
+都|dōu|ทั้งหมด, ล้วน|我们～来了。
+还|hái|ยัง|他～没来呢。
+就|jiù|ก็, ทันที|我～知道他会来的。
+也|yě|ก็...ด้วย|你去，我～去。
+一起|yìqǐ|ด้วยกัน|我和你～去北京。
+已经|yǐjīng|แล้ว|我们～吃完饭了。
+再|zài|อีก|我吃完饭～去商店。
+每|měi|ทุก|你～天都看报纸吗？
+会|huì|เป็น, สามารถ|我～开车。
+能|néng|สามารถ, ได้|我～坐在这儿吗？
+可以|kěyǐ|ได้, อนุญาต|你～开我的车去上班。
+可能|kěnéng|อาจจะ|我～不能去上班了。
+要|yào|จะ, ต้องการ|我～去北京。`}
+];
+
+const ITEMS=[];
+CATS.forEach(c=>{
+  c.items=c.raw.trim().split('\n').map(l=>{
+    const [h,p,t,e]=l.split('|');
+    const it={id:ITEMS.length,h,p,t,e,c:c.id};
+    ITEMS.push(it);return it;
+  });
+});
+
+/* ---------- ตัวช่วย ---------- */
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nq=s=>(s.match(/[～~]/g)||[]).length;
+const fs=(txt,max,w)=>Math.floor(Math.min(max,w/[...txt].length));
+function sentence(it,mode){
+  const parts=it.h.split('…');let k=0;
+  return it.e.replace(/[～~]/g,()=>{
+    const w=parts[Math.min(k++,parts.length-1)];
+    return mode==='blank'?'<span class="blank">　　</span>':mode==='html'?'<b>'+w+'</b>':mode==='fill'?'<span class="blank fill">'+w+'</span>':w;
+  });
+}
+const speakSent=it=>sentence(it,'plain').replace(/[甲乙]：/g,'').replace(/[“”]/g,'');
+const speakWord=it=>it.h.replace(/…/g,'，');
+function say(txt){
+  try{
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u);
+  }catch(e){}
+}
+const hasSpeech=()=>{try{return 'speechSynthesis' in window}catch(e){return false}};
+
+let prog={};
+try{prog=JSON.parse(localStorage.getItem('hsk2prog')||'{}')||{};}catch(e){prog={};}
+const save=()=>{try{localStorage.setItem('hsk2prog',JSON.stringify(prog));}catch(e){}};
+const box=id=>prog[id]||0;
+const bump=(id,d)=>{prog[id]=Math.max(0,Math.min(2,box(id)+d));save();};
+const BOXN=['ยังไม่จำ','เริ่มจำได้','จำได้แล้ว'];
+
+function distract(it,n,pool){
+  const out=[],seenT=new Set([it.t]),seenH=new Set([it.h]);
+  for(const x of shuffle(pool).concat(shuffle(ITEMS))){
+    if(out.length>=n)break;
+    if(seenT.has(x.t)||seenH.has(x.h))continue;
+    seenT.add(x.t);seenH.add(x.h);out.push(x);
+  }
+  return out;
+}
+
+/* ---------- สถานะ ---------- */
+let S={view:'home'};
+const TABS=[['look','1','ดู-ฟัง','3 นาที'],['sent','2','ประโยค','4 นาที'],['write','3','เขียน','4 นาที'],['game','4','เกม','4 นาที']];
+
+function enterCat(id){
+  let cat;
+  if(id==='review'){
+    cat={id:'review',e:'🔁',n:'ทบทวนคำที่ยังไม่จำ',z:'复习',h:350,items:shuffle(ITEMS.filter(i=>box(i.id)<2)).slice(0,20)};
+  }else cat=CATS.find(c=>c.id===id);
+  S={view:'cat',cat};
+  startMode('look');
+}
+function startMode(m){
+  const items=S.cat.items;
+  S={view:'cat',cat:S.cat,mode:m};
+  if(m==='look'){S.deck=items.slice().sort((a,b)=>box(a.id)-box(b.id));S.i=0;S.counts=[0,0,0];S.flipped=false;}
+  if(m==='sent'){S.qs=shuffle(items.filter(i=>nq(i.e)===1)).slice(0,8);S.i=0;S.score=0;S.ans=null;S.opts=null;}
+  if(m==='write'){S.deck=items.slice();S.i=0;S.r=0;S.peek=false;}
+  if(m==='game'){S.g=null;}
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- หน้าจอ ---------- */
+function homeHTML(){
+  const done=ITEMS.filter(i=>box(i.id)===2).length;
+  const learn=ITEMS.filter(i=>box(i.id)===1).length;
+  const left=ITEMS.length-done;
+  const tiles=CATS.map(c=>{
+    const m=c.items.filter(i=>box(i.id)===2).length;
+    return `<button class="tile" style="--h:${c.h}" data-a="cat" data-id="${c.id}">
+      <span class="emo">${c.e}</span><span class="tn">${c.n}</span>
+      <span class="tz zh">${c.z}</span><span class="tc">จำได้ ${m} จาก ${c.items.length} คำ</span>
+      <i class="bar"><b style="width:${m/c.items.length*100}%"></b></i></button>`;
+  }).join('');
+  return `<section class="hero"><div class="hbox mz zh">汉</div>
+    <div><h1>ศัพท์ HSK 2</h1><p class="sub">${ITEMS.length} คำ ใน ${CATS.length} หมวด</p></div></section>
+    <div class="meter"><i class="a" style="width:${done/ITEMS.length*100}%"></i><i class="b" style="width:${learn/ITEMS.length*100}%"></i></div>
+    <div class="mtext">จำได้แล้ว ${done} คำ, เริ่มจำได้ ${learn} คำ, เหลือ ${left-learn} คำ</div>
+    <div class="howto">เลือกหมวด แล้วทำ 4 ขั้นตามลำดับ ใช้เวลาประมาณ 15 นาที เด็กเล็กเริ่มจากวันละ 3 ถึง 5 คำก็พอ</div>
+    ${left>0?`<button class="review" data-a="cat" data-id="review">🔁 ทบทวนคำที่ยังไม่จำ (สุ่ม ${Math.min(20,left)} คำ)</button>`:''}
+    <div class="tiles">${tiles}</div>
+    <button class="reset" data-a="reset">${S.rc?'แตะอีกครั้งเพื่อลบความคืบหน้าทั้งหมด':'เริ่มนับความคืบหน้าใหม่'}</button>`;
+}
+function catHead(){
+  const c=S.cat;
+  return `<div class="top"><button class="back" data-a="home">‹ หมวดทั้งหมด</button></div>
+  <div class="chead" style="--h:${c.h}"><span class="emo">${c.e}</span>
+  <div><h2>${c.n}</h2><div class="sub"><span class="zh">${c.z}</span> ${c.items.length} คำ</div></div></div>
+  <nav class="tabs">${TABS.map(([k,n,l,m])=>`<button class="tab ${S.mode===k?'on':''}" data-a="mode" data-m="${k}"><b>${n}</b><span>${l}</span><small>${m}</small></button>`).join('')}</nav>`;
+}
+function empty(){return `<div class="result"><div class="stars">🎉</div><h2>ไม่มีคำในชุดนี้</h2><p class="muted">คำในหมวดนี้จำได้หมดแล้ว กลับไปเลือกหมวดอื่นได้เลย</p></div>`;}
+function result(score,total,againAttrs,extra){
+  const r=total?score/total:0;
+  const stars=r>=.9?3:r>=.6?2:1;
+  const msg=stars===3?'เก่งมาก!':stars===2?'ดีมาก ลองอีกรอบจะแม่นขึ้น':'สู้ ๆ ทบทวนจากแฟลชการ์ดแล้วลองใหม่';
+  return `<div class="result"><div class="stars">${'⭐'.repeat(stars)}</div><h2>${score} / ${total}</h2><p>${msg}</p>
+  <div class="row"><button ${againAttrs}>เล่นอีกรอบ</button>${extra||''}</div></div>`;
+}
+
+/* ขั้น 1: ดู-ฟัง */
+function viewLook(){
+  const d=S.deck;
+  if(!d.length)return empty();
+  if(S.i>=d.length){
+    const c=S.counts;
+    return `<div class="result"><div class="stars">🎉</div><h2>จบชุดนี้แล้ว</h2>
+    <p>จำได้แล้ว ${c[2]} คำ, เริ่มจำได้ ${c[1]} คำ, ยังไม่จำ ${c[0]} คำ</p>
+    <div class="row"><button data-a="mode" data-m="look">ดูอีกรอบ</button><button class="primary" data-a="mode" data-m="sent">ไปขั้น 2: ประโยค</button></div></div>`;
+  }
+  const it=d[S.i];
+  return `<div class="count">${S.i+1} / ${d.length}</div>
+  <div class="card3d" id="card" data-a="flip">
+    <div class="face front mz"><button class="spk" data-a="say" data-id="${it.id}" data-k="w" aria-label="ฟังเสียง">🔊</button>
+      <span class="hz zh" style="font-size:${fs(it.h,130,270)}px">${it.h}</span><span class="hint">แตะเพื่อดูคำตอบ</span></div>
+    <div class="face back">
+      <div class="hz2 zh hz">${it.h}</div>
+      <p class="pyl py">${it.p}</p>
+      <p class="th">${it.t}</p>
+      <div class="exrow"><p class="ex zh">${sentence(it,'html')}</p><button class="spk" data-a="say" data-id="${it.id}" data-k="s" aria-label="ฟังประโยค">🔊</button></div>
+      <span class="chip">ตอนนี้อยู่ในกล่อง: ${BOXN[box(it.id)]}</span>
+    </div>
+  </div>
+  <div class="rate">
+    <button class="r0" data-a="rate" data-v="0" disabled>😵 ยังไม่จำ</button>
+    <button class="r1" data-a="rate" data-v="1" disabled>🙂 เริ่มจำได้</button>
+    <button class="r2" data-a="rate" data-v="2" disabled>🎉 จำได้แล้ว</button>
+  </div>
+  <div class="nav"><button data-a="nav" data-d="-1" aria-label="ก่อนหน้า">‹</button><button data-a="nav" data-d="1" aria-label="ถัดไป">›</button></div>`;
+}
+
+/* ขั้น 2: ประโยค */
+function viewSent(){
+  if(!S.qs.length)return empty();
+  if(S.i>=S.qs.length)return result(S.score,S.qs.length,'data-a="mode" data-m="sent"','<button class="primary" data-a="mode" data-m="write">ไปขั้น 3: เขียน</button>');
+  const it=S.qs[S.i];
+  if(!S.opts)S.opts=shuffle([it,...distract(it,3,S.cat.items)]);
+  const a=S.ans;
+  const opts=S.opts.map((o,k)=>{
+    let cl='opt zh';
+    if(a!==null){if(o===it)cl+=' ok';else if(k===a)cl+=' no';}
+    return `<button class="${cl}" data-a="pick" data-k="${k}" ${a!==null?'disabled':''}>${o.h}</button>`;
+  }).join('');
+  return `<div class="count">ข้อ ${S.i+1} / ${S.qs.length}</div>
+  <div class="qcard"><div class="sent zh">${sentence(it,a===null?'blank':'fill')}</div>
+  <div class="qhint">คำที่หายไปแปลว่า <b>${it.t}</b></div></div>
+  <div class="opts">${opts}</div>
+  ${a!==null?`<div class="fb"><span class="zh">${it.h}</span> <span class="py">${it.p}</span></div><button class="primary" data-a="snext">ต่อไป</button>`:''}`;
+}
+
+/* ขั้น 3: เขียน */
+function viewWrite(){
+  const d=S.deck;
+  if(!d.length)return empty();
+  if(S.i>=d.length)return `<div class="result"><div class="stars">✍️</div><h2>เขียนครบทุกคำแล้ว</h2>
+    <div class="row"><button data-a="mode" data-m="write">เขียนอีกรอบ</button><button class="primary" data-a="mode" data-m="game">ไปขั้น 4: เกม</button></div></div>`;
+  const it=d[S.i];
+  const ch=[...it.h.replace(/…/g,'')];
+  const n=ch.length;
+  const s=Math.floor(Math.min(150,310/n));
+  const guide=S.r<2;
+  const msg=S.r<2?`รอบที่ ${S.r+1}: เขียนทับตัวอักษรจาง ๆ`:'รอบที่ 3: เขียนจากความจำ ไม่มีเส้นไกด์';
+  return `<div class="count">${S.i+1} / ${d.length}</div>
+  <div class="wmeta"><span class="py">${it.p}</span><span class="t">${it.t}</span>
+  <button class="spk" data-a="say" data-id="${it.id}" data-k="w" aria-label="ฟังเสียง">🔊</button></div>
+  <div class="rounds">${[0,1,2].map(k=>`<i class="${k<S.r?'on':''}"></i>`).join('')}</div>
+  <div class="wmsg">${msg}</div>
+  <div class="wbox" style="width:${n*s}px;height:${s}px;--s:${s}px">
+    <div class="wgrid">${ch.map(c=>`<div class="cell mz"><span class="g zh" style="font-size:${Math.floor(s*.78)}px;opacity:${guide?1:0}">${c}</span></div>`).join('')}</div>
+    <canvas id="cv"></canvas>
+  </div>
+  <div class="row"><button data-a="wclear">ล้าง</button>${S.r===2?'<button data-a="peek">👁 แอบดู</button>':''}
+  <button class="primary" data-a="wnext">${S.r<2?'เขียนเสร็จแล้ว':'ครบ 3 รอบ ถัดไป'}</button></div>`;
+}
+function setupCanvas(){
+  const cv=$('#cv');if(!cv)return;
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  g.lineWidth=Math.max(6,r.height/16);g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#2457d6';
+  let on=false,lx=0,ly=0;
+  const pos=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];};
+  cv.onpointerdown=e=>{on=true;[lx,ly]=pos(e);try{cv.setPointerCapture(e.pointerId);}catch(_){}g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+.1,ly+.1);g.stroke();e.preventDefault();};
+  cv.onpointermove=e=>{if(!on)return;const [x,y]=pos(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y;};
+  cv.onpointerup=cv.onpointercancel=()=>{on=false;};
+}
+
+/* ขั้น 4: เกม */
+function viewGame(){
+  const g=S.g;
+  if(!g){
+    return `<div class="gmenu">
+      <button class="gbtn" data-a="gstart" data-g="zh2th"><b>ทายความหมาย</b><span>เห็นตัวจีน แล้วเลือกคำแปลภาษาไทย</span></button>
+      <button class="gbtn" data-a="gstart" data-g="th2zh"><b>หาตัวจีน</b><span>เห็นคำไทย แล้วเลือกตัวอักษรจีนที่ถูก</span></button>
+      ${hasSpeech()?`<button class="gbtn" data-a="gstart" data-g="listen"><b>ฟังแล้วเลือก</b><span>ฟังเสียง แล้วเลือกตัวอักษรที่ได้ยิน</span></button>`:''}
+      <button class="gbtn" data-a="gstart" data-g="match"><b>จับคู่</b><span>จับคู่ตัวจีนกับคำไทย ครั้งละ 6 คำ</span></button></div>`;
+  }
+  if(g.type==='match')return viewMatch();
+  if(g.i>=g.qs.length)return result(g.score,g.qs.length,`data-a="gstart" data-g="${g.type}"`,'<button data-a="gmenu">เลือกเกมอื่น</button>');
+  const it=g.qs[g.i];
+  if(!g.opts)g.opts=shuffle([it,...distract(it,3,S.cat.items)]);
+  const showTh=g.type==='zh2th';
+  const prompt=g.type==='zh2th'?`<div class="big zh" style="font-size:${fs(it.h,84,280)}px">${it.h}</div>`
+    :g.type==='th2zh'?`<div class="thbig">${it.t}</div>`
+    :`<button class="bigspk" data-a="say" data-id="${it.id}" data-k="w" aria-label="ฟังอีกครั้ง">🔊</button><div class="qhint">แตะเพื่อฟังอีกครั้ง</div>`;
+  const opts=g.opts.map((o,k)=>{
+    let cl='opt'+(showTh?'':' zh');
+    if(g.ans!==null){if(o===it)cl+=' ok';else if(k===g.ans)cl+=' no';}
+    return `<button class="${cl}" data-a="gpick" data-k="${k}" ${g.ans!==null?'disabled':''}>${showTh?o.t:o.h}</button>`;
+  }).join('');
+  return `<div class="count">ข้อ ${g.i+1} / ${g.qs.length}</div>
+  <div class="qcard">${prompt}</div><div class="opts">${opts}</div>
+  ${g.ans!==null?`<div class="fb"><span class="zh">${it.h}</span> <span class="py">${it.p}</span> ${it.t}</div><button class="primary" data-a="gnext">ต่อไป</button>`:''}`;
+}
+function viewMatch(){
+  const g=S.g;
+  if(g.done.length===g.set.length){
+    const stars=g.missed.length===0?3:g.missed.length<=2?2:1;
+    return `<div class="result"><div class="stars">${'⭐'.repeat(stars)}</div><h2>จับคู่ครบแล้ว</h2>
+    <p>${g.missed.length===0?'เก่งมาก ไม่ผิดเลย!':'ผิด '+g.misses+' ครั้ง ลองอีกรอบจะแม่นขึ้น'}</p>
+    <div class="row"><button data-a="gstart" data-g="match">เล่นอีกรอบ</button><button data-a="gmenu">เลือกเกมอื่น</button></div></div>`;
+  }
+  const st=(side,it)=>{
+    let cl='mt'+(side==='L'?' zh':'');
+    if(g.done.includes(it.id))cl+=' done';
+    else if(g.bad&&g.bad.includes(side+it.id))cl+=' bad';
+    else if(g.sel&&g.sel.side===side&&g.sel.id===it.id)cl+=' sel';
+    return `<button class="${cl}" data-a="mt" data-side="${side}" data-id="${it.id}" ${g.done.includes(it.id)?'disabled':''}>${side==='L'?it.h:it.t}</button>`;
+  };
+  return `<div class="count">จับคู่แล้ว ${g.done.length} / ${g.set.length}</div>
+  <div class="mcols"><div class="mcol">${g.left.map(i=>st('L',i)).join('')}</div><div class="mcol">${g.right.map(i=>st('R',i)).join('')}</div></div>`;
+}
+
+function render(){
+  const app=$('#app');
+  if(S.view==='home'){app.innerHTML=homeHTML();return;}
+  const fn={look:viewLook,sent:viewSent,write:viewWrite,game:viewGame}[S.mode];
+  app.innerHTML=catHead()+fn();
+  if(S.mode==='write')setupCanvas();
+  if(S.mode==='game'&&S.g&&S.g.type==='listen'&&S.g.ans===null&&S.g.i<S.g.qs.length){
+    const it=S.g.qs[S.g.i];setTimeout(()=>say(speakWord(it)),150);
+  }
+}
+
+/* ---------- การกระทำ ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  act(b.dataset.a,b.dataset,b);
+});
+function act(a,d,el){
+  switch(a){
+    case 'home':S={view:'home'};render();window.scrollTo(0,0);break;
+    case 'cat':enterCat(d.id);break;
+    case 'mode':startMode(d.m);break;
+    case 'reset':
+      if(!S.rc){S.rc=true;render();}
+      else{prog={};save();S.rc=false;render();}
+      break;
+    case 'say':{const it=ITEMS[+d.id];say(d.k==='s'?speakSent(it):speakWord(it));break;}
+    case 'flip':{
+      const c=$('#card');c.classList.toggle('flipped');
+      S.flipped=c.classList.contains('flipped');
+      document.querySelectorAll('.rate button').forEach(x=>x.disabled=!S.flipped);
+      if(S.flipped)say(speakWord(S.deck[S.i]));
+      break;}
+    case 'rate':{
+      const it=S.deck[S.i],v=+d.v;
+      prog[it.id]=v;save();S.counts[v]++;S.i++;S.flipped=false;render();break;}
+    case 'nav':{
+      const n=S.i+(+d.d);
+      if(n<0)break;
+      S.i=Math.min(n,S.deck.length);S.flipped=false;render();break;}
+    case 'pick':{
+      if(S.ans!==null)break;
+      const it=S.qs[S.i],k=+d.k;S.ans=k;
+      if(S.opts[k]===it){S.score++;bump(it.id,1);}else bump(it.id,-1);
+      say(speakSent(it));render();break;}
+    case 'snext':S.i++;S.ans=null;S.opts=null;render();break;
+    case 'wclear':setupCanvas();break;
+    case 'peek':{
+      S.peek=!S.peek;
+      document.querySelectorAll('.g').forEach(g=>g.style.opacity=S.peek?1:0);
+      break;}
+    case 'wnext':
+      S.r++;S.peek=false;
+      if(S.r>=3){S.i++;S.r=0;}
+      render();break;
+    case 'gmenu':S.g=null;render();break;
+    case 'gstart':{
+      const items=S.cat.items,type=d.g;
+      if(type==='match'){
+        const pick=[],seen=new Set();
+        for(const x of shuffle(items)){if(seen.has(x.t))continue;seen.add(x.t);pick.push(x);if(pick.length>=6)break;}
+        S.g={type,set:pick,left:shuffle(pick),right:shuffle(pick),sel:null,bad:null,done:[],missed:[],misses:0};
+      }else S.g={type,qs:shuffle(items).slice(0,10),i:0,score:0,ans:null,opts:null};
+      render();window.scrollTo(0,0);break;}
+    case 'gpick':{
+      const g=S.g;if(g.ans!==null)break;
+      const it=g.qs[g.i],k=+d.k;g.ans=k;
+      if(g.opts[k]===it){g.score++;bump(it.id,1);}else bump(it.id,-1);
+      render();break;}
+    case 'gnext':S.g.i++;S.g.ans=null;S.g.opts=null;render();break;
+    case 'mt':{
+      const g=S.g,id=+d.id,side=d.side;
+      if(g.bad)break;
+      if(side==='L')say(speakWord(ITEMS[id]));
+      if(!g.sel||g.sel.side===side){g.sel={side,id};render();break;}
+      const lid=side==='L'?id:g.sel.id,rid=side==='R'?id:g.sel.id;
+      if(lid===rid){
+        g.done.push(lid);
+        if(!g.missed.includes(lid))bump(lid,1);
+        g.sel=null;
+      }else{
+        g.misses++;if(!g.missed.includes(lid))g.missed.push(lid);
+        g.bad=['L'+lid,'R'+rid];g.sel=null;
+        setTimeout(()=>{if(S.g===g){g.bad=null;render();}},550);
+      }
+      render();break;}
+  }
+}
+render();
+</script>
+</body>
+</html>

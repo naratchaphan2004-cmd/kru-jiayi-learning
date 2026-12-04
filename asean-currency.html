@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASEAN Currency - Kru Jiayi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+        
+        body, html { 
+            font-family: 'Prompt', sans-serif; 
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); 
+            margin: 0; 
+            height: 100%;
+            overflow: hidden; /* Prevent body scrolling */
+        }
+        
+        /* Floating Emojis Background */
+        .bg-shapes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+        .emoji-float { position: absolute; font-size: 2.5rem; opacity: 0.5; animation: floatUp 20s infinite linear; }
+        @keyframes floatUp { 
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } 
+        }
+        .emoji-float:nth-child(1) { left: 10%; animation-duration: 25s; animation-delay: 0s; }
+        .emoji-float:nth-child(2) { left: 30%; animation-duration: 20s; animation-delay: 5s; }
+        .emoji-float:nth-child(3) { left: 50%; animation-duration: 30s; animation-delay: 2s; }
+        .emoji-float:nth-child(4) { left: 70%; animation-duration: 22s; animation-delay: 8s; }
+        .emoji-float:nth-child(5) { left: 90%; animation-duration: 28s; animation-delay: 1s; }
+
+        /* UI Elements */
+        .glass { 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(16px); 
+            border-radius: 24px; 
+            border: 3px solid rgba(255,255,255,1); 
+            box-shadow: 0 10px 25px rgba(255, 154, 158, 0.2); 
+        }
+        
+        /* 3D Button Effect */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom-width: 4px;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+            margin-top: 3px;
+        }
+
+        /* 3D Card Flip */
+        .card-inner { transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { backface-visibility: hidden; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .card-back { transform: rotateY(180deg); }
+        
+        /* Match Game Buttons */
+        .match-btn.selected { border-color: #ec4899 !important; background-color: #fdf2f8 !important; transform: scale(1.02); box-shadow: 0 0 15px rgba(236, 72, 153, 0.3); }
+        .match-btn.matched { visibility: hidden; opacity: 0; transition: visibility 0s 0.2s, opacity 0.2s linear; }
+        .match-btn.wrong { border-color: #ef4444 !important; background-color: #fef2f2 !important; animation: shake 0.4s; }
+        
+        /* Quiz Game Buttons */
+        .quiz-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border-width: 3px; }
+        .quiz-btn.correct { background-color: #dcfce7 !important; border-color: #22c55e !important; transform: scale(1.02); color: #15803d; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); }
+        .quiz-btn.wrong { background-color: #fee2e2 !important; border-color: #ef4444 !important; animation: shake 0.4s; color: #b91c1c; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+        
+        @keyframes shake { 
+            0%, 100% { transform: translateX(0); } 
+            25% { transform: translateX(-6px); } 
+            50% { transform: translateX(6px); } 
+            75% { transform: translateX(-6px); } 
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .gradient-text {
+            background: linear-gradient(to right, #ec4899, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar for Learn Mode if it exceeds screen */
+        .scrollable-content {
+            overflow-y: auto;
+            max-height: 100%;
+            padding-right: 8px;
+        }
+        .scrollable-content::-webkit-scrollbar { width: 6px; }
+        .scrollable-content::-webkit-scrollbar-track { background: rgba(255,255,255,0.5); border-radius: 10px; }
+        .scrollable-content::-webkit-scrollbar-thumb { background: rgba(236, 72, 153, 0.5); border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 p-2 sm:p-4 flex flex-col box-border">
+    
+    <!-- Background Decorations -->
+    <div class="bg-shapes">
+        <div class="emoji-float">☁️</div>
+        <div class="emoji-float">✨</div>
+        <div class="emoji-float">🌟</div>
+        <div class="emoji-float">🌸</div>
+        <div class="emoji-float">☁️</div>
+    </div>
+
+    <div id="root" class="flex-1 flex flex-col h-full overflow-hidden"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const data = [
+          // Part 1
+          { id: "sg", code: "sg", currencyZh: "新加坡元", pinyin: "Xīnjiāpō yuán", currencyTh: "ดอลลาร์สิงคโปร์", group: "1: ลงท้ายด้วย 元 (yuán)" },
+          { id: "bn", code: "bn", currencyZh: "文莱元", pinyin: "Wénlái yuán", currencyTh: "ดอลลาร์บรูไน", group: "1: ลงท้ายด้วย 元 (yuán)" },
+          { id: "mm", code: "mm", currencyZh: "缅甸元", pinyin: "Miǎndiàn yuán", currencyTh: "จ๊าด", group: "1: ลงท้ายด้วย 元 (yuán)" },
+          { id: "vn", code: "vn", currencyZh: "越南盾", pinyin: "Yuènán dùn", currencyTh: "ดอง", group: "2: ลงท้ายด้วย 盾 (dùn)" },
+          { id: "id", code: "id", currencyZh: "印尼盾", pinyin: "Yìnní dùn", currencyTh: "รูเปียห์", group: "2: ลงท้ายด้วย 盾 (dùn)" },
+          // Part 2
+          { id: "th", code: "th", currencyZh: "泰铢", pinyin: "Tàizhū", currencyTh: "บาท", group: "3: ชื่อเฉพาะอื่นๆ" },
+          { id: "la", code: "la", currencyZh: "老挝基普", pinyin: "Lǎowō jīpǔ", currencyTh: "กีบ", group: "3: ชื่อเฉพาะอื่นๆ" },
+          { id: "my", code: "my", currencyZh: "林吉特", pinyin: "Línjítè", currencyTh: "ริงกิต", group: "3: ชื่อเฉพาะอื่นๆ" },
+          { id: "ph", code: "ph", currencyZh: "比索", pinyin: "Bǐsuǒ", currencyTh: "เปโซ", group: "3: ชื่อเฉพาะอื่นๆ" },
+          { id: "kh", code: "kh", currencyZh: "瑞尔", pinyin: "Ruì'ěr", currencyTh: "เรียล", group: "3: ชื่อเฉพาะอื่นๆ" }
+        ];
+
+        const Flag = ({ code, size="w-16 h-12" }) => (
+            <img src={`https://flagcdn.com/w160/${code}.png`} className={`${size} object-cover shadow-sm rounded-lg border-2 border-gray-200 mx-auto inline-block`} alt="flag" />
+        );
+
+        // Sound System using Real MP3 Files
+        const AudioSys = {
+            sounds: {},
+            init() {
+                if (Object.keys(this.sounds).length === 0) {
+                    this.sounds = {
+                        click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),
+                        correct: new Audio('https://assets.mixkit.co/active_storage/sfx/113/113-preview.mp3'),
+                        wrong: new Audio('https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3'),
+                        win: new Audio('https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3'),
+                        lose: new Audio('https://assets.mixkit.co/active_storage/sfx/3148/3148-preview.mp3')
+                    };
+                    Object.values(this.sounds).forEach(audio => { audio.volume = 0.4; audio.load(); });
+                }
+            },
+            play(type) {
+                this.init();
+                if (this.sounds[type]) {
+                    this.sounds[type].currentTime = 0;
+                    this.sounds[type].play().catch(e => console.log("Audio prevented:", e));
+                }
+            }
+        };
+
+        const App = () => {
+            const [mode, setMode] = useState('menu');
+            const [quizType, setQuizType] = useState(''); 
+
+            useEffect(() => {
+                const enableAudio = () => { AudioSys.init(); window.removeEventListener('click', enableAudio); };
+                window.addEventListener('click', enableAudio);
+                return () => window.removeEventListener('click', enableAudio);
+            }, []);
+
+            const playVoice = (text) => {
+                const msg = new SpeechSynthesisUtterance(text);
+                msg.lang = 'zh-CN';
+                window.speechSynthesis.speak(msg);
+            };
+
+            const changeMode = (newMode) => {
+                AudioSys.play('click');
+                setMode(newMode);
+            };
+
+            const renderHeader = () => (
+                <header className="flex justify-between items-center mb-2 glass p-3 shrink-0 relative z-10">
+                    <div className="flex items-center gap-2">
+                        <div className="bg-white p-1.5 rounded-full shadow-sm text-2xl">👩🏻‍🏫</div>
+                        <h1 className="text-xl sm:text-2xl font-extrabold gradient-text drop-shadow-sm truncate">ASEAN Currency</h1>
+                    </div>
+                    <div className="flex gap-2">
+                        <button onClick={() => changeMode('menu')} className="btn-3d px-3 py-1.5 bg-white text-pink-600 border-pink-200 rounded-full font-bold text-xs sm:text-sm flex items-center gap-1">🏠 <span className="hidden sm:inline">หน้าหลัก</span></button>
+                        <button onClick={() => changeMode('learn')} className="btn-3d px-3 py-1.5 bg-blue-500 text-white border-blue-600 rounded-full font-bold text-xs sm:text-sm flex items-center gap-1">📖 <span className="hidden sm:inline">เรียนรู้</span></button>
+                        <button onClick={() => changeMode('gamemenu')} className="btn-3d px-3 py-1.5 bg-pink-500 text-white border-pink-600 rounded-full font-bold text-xs sm:text-sm flex items-center gap-1">🎮 <span className="hidden sm:inline">เล่นเกม</span></button>
+                    </div>
+                </header>
+            );
+
+            return (
+                <div className="w-full max-w-6xl mx-auto flex flex-col h-full relative z-10">
+                    {renderHeader()}
+                    
+                    <div className="flex-1 overflow-hidden flex flex-col relative">
+                        {mode === 'menu' && <MainMenu setMode={changeMode} />}
+                        {mode === 'learn' && <LearnMode data={data} playVoice={playVoice} Flag={Flag} AudioSys={AudioSys} />}
+                        {mode === 'gamemenu' && <GameMenu setMode={changeMode} setQuizType={setQuizType} AudioSys={AudioSys} />}
+                        {mode === 'match' && <MatchGame data={data} setMode={changeMode} Flag={Flag} AudioSys={AudioSys} />}
+                        {mode === 'memory' && <MemoryGame data={data} setMode={changeMode} Flag={Flag} AudioSys={AudioSys} />}
+                        {mode === 'quiz' && <QuizGame data={data} type={quizType} setMode={changeMode} Flag={Flag} AudioSys={AudioSys} />}
+                    </div>
+
+                    <div className="text-center mt-2 pt-1 pb-1 text-gray-700 font-bold tracking-wide flex justify-center items-center gap-2 text-xs shrink-0">
+                        ✨ &copy; 2026 พัฒนาโดย <span className="text-pink-600 bg-white px-2 py-0.5 rounded-full shadow-sm border border-pink-100">Kru Jiayi</span> ✨
+                    </div>
+                </div>
+            );
+        };
+
+        const MainMenu = ({ setMode }) => (
+            <div className="glass p-6 text-center m-auto max-w-2xl w-full pop-in flex flex-col justify-center items-center h-full max-h-[80vh]">
+                <div className="text-5xl mb-4">🎈</div>
+                <h2 className="text-3xl sm:text-4xl font-extrabold mb-4 gradient-text">ยินดีต้อนรับสู่ห้องเรียนอาเซียน</h2>
+                <p className="text-base sm:text-lg mb-8 text-gray-600 font-medium">สนุกกับการเรียนรู้สกุลเงินผ่าน 3D Card <br/> หรือทดสอบตัวเองผ่านมินิเกมสุดน่ารัก!</p>
+                <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onClick={() => setMode('learn')} className="btn-3d px-6 py-3 bg-gradient-to-b from-blue-400 to-blue-500 border-blue-600 text-white rounded-full text-lg font-bold shadow-sm">📚 เข้าสู่ห้องเรียน</button>
+                    <button onClick={() => setMode('gamemenu')} className="btn-3d px-6 py-3 bg-gradient-to-b from-pink-400 to-pink-500 border-pink-600 text-white rounded-full text-lg font-bold shadow-sm">🕹️ เลือกโหมดเกม</button>
+                </div>
+            </div>
+        );
+
+        const LearnMode = ({ data, playVoice, Flag, AudioSys }) => {
+            const groups = ['1: ลงท้ายด้วย 元 (yuán)', '2: ลงท้ายด้วย 盾 (dùn)', '3: ชื่อเฉพาะอื่นๆ'];
+            const handleCardClick = (e, currencyZh) => {
+                AudioSys.play('click');
+                e.currentTarget.classList.toggle('flipped'); 
+                playVoice(currencyZh);
+            };
+
+            return (
+                <div className="scrollable-content h-full pb-4 px-1 pop-in">
+                    <h2 className="text-center text-xl sm:text-2xl font-extrabold text-indigo-900 drop-shadow-sm mb-4 flex justify-center items-center gap-2 bg-white/60 py-2 rounded-full max-w-md mx-auto sticky top-0 z-20 backdrop-blur-md border border-white/50">
+                        <span>📌</span> ห้องเรียน 3 มิติ (แบ่งตามกลุ่มคำ)
+                    </h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Group 1 */}
+                        <div className="glass p-4 relative">
+                            <h3 className="text-lg font-bold mb-3 text-pink-600 border-b-2 border-pink-200 pb-1 inline-block">หมวด 1: 元 (yuán)</h3>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                {data.filter(c => c.group === groups[0]).map(c => (
+                                    <LearnCard key={c.id} c={c} handleCardClick={handleCardClick} Flag={Flag} />
+                                ))}
+                            </div>
+                        </div>
+                        {/* Group 2 */}
+                        <div className="glass p-4 relative">
+                            <h3 className="text-lg font-bold mb-3 text-pink-600 border-b-2 border-pink-200 pb-1 inline-block">หมวด 2: 盾 (dùn)</h3>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                {data.filter(c => c.group === groups[1]).map(c => (
+                                    <LearnCard key={c.id} c={c} handleCardClick={handleCardClick} Flag={Flag} />
+                                ))}
+                            </div>
+                        </div>
+                        {/* Group 3 */}
+                        <div className="glass p-4 relative md:col-span-2">
+                            <h3 className="text-lg font-bold mb-3 text-pink-600 border-b-2 border-pink-200 pb-1 inline-block">หมวด 3: ชื่อเฉพาะอื่นๆ</h3>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+                                {data.filter(c => c.group === groups[2]).map(c => (
+                                    <LearnCard key={c.id} c={c} handleCardClick={handleCardClick} Flag={Flag} />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const LearnCard = ({ c, handleCardClick, Flag }) => (
+            <div className="h-32 relative perspective-1000 cursor-pointer group card" onClick={(e) => handleCardClick(e, c.currencyZh)}>
+                <div className="card-inner absolute w-full h-full">
+                    <div className="card-front bg-white/95 rounded-2xl shadow-sm border-2 border-pink-100 flex flex-col items-center justify-center p-2">
+                        <Flag code={c.code} size="w-14 h-10" />
+                        <p className="mt-2 text-pink-500 text-[10px] font-bold bg-pink-50 border border-pink-100 px-2 py-0.5 rounded-full">👆 พลิก</p>
+                    </div>
+                    <div className="card-back bg-gradient-to-br from-indigo-50 to-pink-50 rounded-2xl shadow-sm border-2 border-indigo-200 flex flex-col items-center justify-center p-2">
+                        <h4 className="text-xl font-bold text-gray-800 mb-1 leading-none">{c.currencyZh}</h4>
+                        <p className="text-xs font-bold text-indigo-600 mb-2 leading-none">{c.pinyin}</p>
+                        <span className="bg-white px-2 py-0.5 rounded-full text-[10px] font-bold text-pink-600 shadow-sm border border-pink-100">{c.currencyTh}</span>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const GameMenu = ({ setMode, setQuizType, AudioSys }) => {
+            const games = [
+                { id: 'match', icon: '🔗', name: 'เกมจับคู่', desc: 'จับคู่ 5 ประเทศ', action: () => setMode('match') },
+                { id: 'memory', icon: '🃏', name: 'เปิดแผ่นป้าย', desc: 'พลิกความจำ 10 ใบ', action: () => setMode('memory') },
+                { id: 'quiz1', icon: '🏆', name: 'แฟนพันธุ์แท้', desc: 'ธง -> สกุลเงิน', action: () => { setQuizType('flag2curr'); setMode('quiz'); } },
+                { id: 'quiz2', icon: '🔍', name: 'ตามหาเจ้าของ', desc: 'สกุลเงิน -> ธง', action: () => { setQuizType('curr2flag'); setMode('quiz'); } },
+                { id: 'quiz3', icon: '✅', name: 'ใช่หรือไม่?', desc: 'ธง+สกุล คู่กัน?', action: () => { setQuizType('tf'); setMode('quiz'); } },
+            ];
+            
+            const handleSelect = (action) => { AudioSys.play('click'); action(); };
+
+            return (
+                <div className="glass p-6 max-w-4xl m-auto text-center pop-in w-full">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold mb-6 text-gray-800">เลือกโหมดทดสอบความจำ</h2>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+                        {games.map(g => (
+                            <button key={g.id} onClick={() => handleSelect(g.action)} className="btn-3d bg-white p-4 rounded-2xl border-gray-200 text-center flex flex-col justify-center items-center h-28">
+                                <div className="text-3xl mb-1">{g.icon}</div>
+                                <h3 className="text-base sm:text-lg font-bold text-pink-600 leading-tight">{g.name}</h3>
+                                <p className="text-[10px] sm:text-xs text-gray-500 font-medium mt-1 leading-tight">{g.desc}</p>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // Reusable Level Selection Component
+        const LevelSelect = ({ onSelect, title, AudioSys }) => (
+            <div className="glass p-8 max-w-xl m-auto text-center pop-in w-full">
+                <h2 className="text-2xl font-extrabold mb-6 text-indigo-800">{title}</h2>
+                <div className="flex gap-4 justify-center">
+                    <button onClick={() => { AudioSys.play('click'); onSelect(1); }} className="btn-3d flex-1 p-4 bg-gradient-to-b from-blue-50 to-blue-100 border-blue-300 rounded-2xl">
+                        <div className="text-3xl mb-2">🌟</div>
+                        <div className="text-xl font-bold text-blue-800">พาร์ทที่ 1</div>
+                        <div className="text-blue-600 text-xs mt-1 bg-white rounded-full py-0.5">5 ประเทศแรก</div>
+                    </button>
+                    <button onClick={() => { AudioSys.play('click'); onSelect(2); }} className="btn-3d flex-1 p-4 bg-gradient-to-b from-pink-50 to-pink-100 border-pink-300 rounded-2xl">
+                        <div className="text-3xl mb-2">✨</div>
+                        <div className="text-xl font-bold text-pink-800">พาร์ทที่ 2</div>
+                        <div className="text-pink-600 text-xs mt-1 bg-white rounded-full py-0.5">5 ประเทศหลัง</div>
+                    </button>
+                </div>
+            </div>
+        );
+
+        // 1. Match Game
+        const MatchGame = ({ data, setMode, Flag, AudioSys }) => {
+            const [part, setPart] = useState(null);
+            const [flags, setFlags] = useState([]);
+            const [texts, setTexts] = useState([]);
+            const [selFlag, setSelFlag] = useState(null);
+            const [selText, setSelText] = useState(null);
+            const [matched, setMatched] = useState([]);
+            const [wrong, setWrong] = useState(false);
+            const [roundData, setRoundData] = useState([]);
+
+            const startPart = (p) => {
+                setPart(p);
+                const selected = p === 1 ? data.slice(0, 5) : data.slice(5, 10);
+                setRoundData(selected);
+                setFlags([...selected].sort(() => Math.random() - 0.5));
+                setTexts([...selected].sort(() => Math.random() - 0.5));
+                setMatched([]);
+            };
+
+            const handleSelectFlag = (f) => { AudioSys.play('click'); setSelFlag(f); };
+            const handleSelectText = (t) => { AudioSys.play('click'); setSelText(t); };
+
+            useEffect(() => {
+                if (selFlag && selText) {
+                    if (selFlag.id === selText.id) {
+                        AudioSys.play('correct');
+                        setMatched([...matched, selFlag.id]);
+                        setSelFlag(null); setSelText(null);
+                    } else {
+                        AudioSys.play('wrong');
+                        setWrong(true);
+                        setTimeout(() => { setWrong(false); setSelFlag(null); setSelText(null); }, 400); 
+                    }
+                }
+            }, [selFlag, selText]);
+
+            if (part === null) return <LevelSelect onSelect={startPart} title="🔗 เลือกด่าน: เกมจับคู่" AudioSys={AudioSys} />;
+
+            if (roundData.length > 0 && matched.length === roundData.length) {
+                AudioSys.play('win');
+                return (
+                    <div className="glass p-8 text-center max-w-md m-auto pop-in w-full">
+                        <div className="text-6xl mb-4">🎉</div>
+                        <h2 className="text-3xl font-extrabold text-green-500 mb-4">ยินดีด้วย!</h2>
+                        <div className="flex justify-center gap-3">
+                            <button onClick={() => setPart(null)} className="btn-3d px-4 py-2 bg-white text-blue-500 border-blue-200 rounded-full font-bold text-sm">⬅️ พาร์ทอื่น</button>
+                            <button onClick={() => setMode('gamemenu')} className="btn-3d px-4 py-2 bg-blue-500 text-white border-blue-600 rounded-full font-bold text-sm">🎮 เมนูเกม</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="glass p-4 sm:p-6 max-w-2xl m-auto pop-in w-full h-full flex flex-col">
+                    <div className="flex justify-between items-center mb-4 shrink-0">
+                        <button onClick={() => setPart(null)} className="px-3 py-1 bg-gray-100 rounded-full font-bold text-gray-500 text-xs">🔙 กลับ</button>
+                        <h2 className="text-lg sm:text-xl font-extrabold text-pink-600 bg-pink-50 px-4 py-1.5 rounded-full shadow-sm border border-pink-100 m-0">🔗 จับคู่ พาร์ท {part}</h2>
+                        <div className="w-12"></div>
+                    </div>
+                    <div className="flex justify-between gap-3 sm:gap-6 flex-1 min-h-0">
+                        <div className="flex-1 flex flex-col gap-2 h-full">
+                            {flags.map(f => (
+                                <button key={f.id} onClick={() => handleSelectFlag(f)}
+                                    className={`match-btn p-2 rounded-2xl border-[3px] transition bg-white flex justify-center items-center flex-1 min-h-0 shadow-sm
+                                        ${matched.includes(f.id) ? 'matched' : ''} 
+                                        ${selFlag?.id === f.id ? (wrong ? 'wrong' : 'selected border-pink-400') : 'border-gray-100'}`}>
+                                    <Flag code={f.code} size="w-16 h-10 sm:w-20 sm:h-14" />
+                                </button>
+                            ))}
+                        </div>
+                        <div className="flex-1 flex flex-col gap-2 h-full">
+                            {texts.map(t => (
+                                <button key={t.id} onClick={() => handleSelectText(t)}
+                                    className={`match-btn p-1 sm:p-2 rounded-2xl border-[3px] transition bg-white flex flex-col justify-center items-center flex-1 min-h-0 shadow-sm
+                                        ${matched.includes(t.id) ? 'matched' : ''} 
+                                        ${selText?.id === t.id ? (wrong ? 'wrong' : 'selected border-indigo-400') : 'border-gray-100'}`}>
+                                    <span className="text-lg sm:text-2xl font-extrabold text-gray-800 leading-none mb-1">{t.currencyZh}</span>
+                                    <span className="text-[10px] sm:text-xs text-indigo-500 font-bold bg-indigo-50 px-2 py-0.5 rounded-full leading-none">{t.pinyin}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 2. Memory Game
+        const MemoryGame = ({ data, setMode, Flag, AudioSys }) => {
+            const [part, setPart] = useState(null);
+            const [cards, setCards] = useState([]);
+            const [flipped, setFlipped] = useState([]);
+            const [matched, setMatched] = useState([]);
+
+            const startPart = (p) => {
+                setPart(p);
+                const selected = p === 1 ? data.slice(0, 5) : data.slice(5, 10);
+                let deck = [];
+                selected.forEach(item => {
+                    deck.push({ ...item, uid: item.id + '-flag', type: 'flag' });
+                    deck.push({ ...item, uid: item.id + '-text', type: 'text' });
+                });
+                setCards(deck.sort(() => Math.random() - 0.5));
+                setMatched([]);
+                setFlipped([]);
+            };
+
+            const handleFlip = (index) => {
+                if (flipped.length === 2 || flipped.includes(index) || matched.includes(cards[index].id)) return;
+                AudioSys.play('click');
+                const newFlipped = [...flipped, index];
+                setFlipped(newFlipped);
+                
+                if (newFlipped.length === 2) {
+                    const [idx1, idx2] = newFlipped;
+                    if (cards[idx1].id === cards[idx2].id) {
+                        setTimeout(() => { AudioSys.play('correct'); setMatched([...matched, cards[idx1].id]); setFlipped([]); }, 400);
+                    } else {
+                        setTimeout(() => { AudioSys.play('wrong'); setFlipped([]); }, 800);
+                    }
+                }
+            };
+
+            if (part === null) return <LevelSelect onSelect={startPart} title="🃏 เลือกด่าน: เปิดแผ่นป้าย" AudioSys={AudioSys} />;
+
+            if (cards.length > 0 && matched.length === cards.length / 2) {
+                AudioSys.play('win');
+                return (
+                    <div className="glass p-12 text-center max-w-md m-auto pop-in w-full">
+                        <div className="text-6xl mb-4">🏆</div>
+                        <h2 className="text-3xl font-extrabold text-green-500 mb-6">ความจำสุดยอด!</h2>
+                        <div className="flex justify-center gap-3">
+                            <button onClick={() => setPart(null)} className="btn-3d px-4 py-2 bg-white text-blue-500 border-blue-200 rounded-full font-bold text-sm">⬅️ พาร์ทอื่น</button>
+                            <button onClick={() => setMode('gamemenu')} className="btn-3d px-4 py-2 bg-blue-500 text-white border-blue-600 rounded-full font-bold text-sm">🎮 เมนูเกม</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="glass p-6 max-w-2xl m-auto text-center pop-in w-full">
+                    <div className="flex justify-between items-center mb-4">
+                        <button onClick={() => setPart(null)} className="px-3 py-1 bg-gray-100 rounded-full font-bold text-gray-500 text-xs">🔙 กลับ</button>
+                        <h2 className="text-lg sm:text-xl font-extrabold text-indigo-600 bg-indigo-50 px-4 py-1.5 rounded-full shadow-sm border border-indigo-100 m-0">
+                            🃏 แผ่นป้าย พาร์ท {part}
+                        </h2>
+                        <div className="w-12"></div>
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-3">
+                        {cards.map((c, i) => {
+                            const isFlipped = flipped.includes(i) || matched.includes(c.id);
+                            return (
+                                <div key={c.uid} className={`h-24 sm:h-28 relative perspective-1000 cursor-pointer card ${isFlipped ? 'flipped' : ''}`} onClick={() => handleFlip(i)}>
+                                    <div className="card-inner absolute w-full h-full transition-transform duration-500">
+                                        <div className="card-front bg-gradient-to-br from-pink-400 to-rose-400 rounded-xl flex justify-center items-center text-white text-3xl font-extrabold border-[3px] border-pink-200 shadow-sm">?</div>
+                                        <div className="card-back bg-white rounded-xl flex flex-col justify-center items-center p-1 border-[3px] border-indigo-200 shadow-sm">
+                                            {c.type === 'flag' ? <Flag code={c.code} size="w-14 h-10 sm:w-16 sm:h-12" /> : (
+                                                <>
+                                                    <span className="text-lg sm:text-xl font-extrabold text-gray-800 leading-none mb-1">{c.currencyZh}</span>
+                                                    <span className="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-1.5 rounded-full leading-none py-0.5">{c.pinyin}</span>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        // 3. Quiz Game
+        const QuizGame = ({ data, type, setMode, Flag, AudioSys }) => {
+            const [queue, setQueue] = useState([]);
+            const [hearts, setHearts] = useState(3);
+            const [wrongAnswers, setWrongAnswers] = useState([]);
+            const [currentQ, setCurrentQ] = useState(null);
+            const [gameState, setGameState] = useState('playing'); 
+            const [selectedBtn, setSelectedBtn] = useState(null);
+            const [answerState, setAnswerState] = useState(null); 
+
+            useEffect(() => {
+                const shuffled = [...data].sort(() => Math.random() - 0.5);
+                setQueue(shuffled);
+                generateQuestion(shuffled[0], data);
+            }, []);
+
+            const generateQuestion = (item, fullData = data) => {
+                if (!item) return;
+                let options = [item];
+                while (options.length < 4) {
+                    const randomItem = fullData[Math.floor(Math.random() * fullData.length)];
+                    if (!options.find(o => o.id === randomItem.id)) options.push(randomItem);
+                }
+                options.sort(() => Math.random() - 0.5);
+                let isTrue = Math.random() > 0.5;
+                let falseMatch = fullData.filter(d => d.id !== item.id)[Math.floor(Math.random() * (fullData.length - 1))];
+                setCurrentQ({ answer: item, options, tfMatch: isTrue ? item : falseMatch, isTrue });
+            };
+
+            const handleAnswer = (optId, isCorrect) => {
+                if (answerState) return; 
+                
+                setSelectedBtn(optId);
+                setAnswerState(isCorrect ? 'correct' : 'wrong');
+                
+                if (isCorrect) AudioSys.play('correct');
+                else AudioSys.play('wrong');
+
+                setTimeout(() => {
+                    if (isCorrect) {
+                        const nextQueue = queue.slice(1);
+                        if (nextQueue.length === 0) { AudioSys.play('win'); setGameState('won'); }
+                        else { setQueue(nextQueue); generateQuestion(nextQueue[0]); }
+                    } else {
+                        const newHearts = hearts - 1;
+                        setHearts(newHearts);
+                        if (!wrongAnswers.find(w => w.id === currentQ.answer.id)) {
+                            setWrongAnswers([...wrongAnswers, currentQ.answer]);
+                        }
+                        
+                        if (newHearts <= 0) {
+                            AudioSys.play('lose'); setGameState('lost');
+                        } else {
+                            const nextQueue = [...queue.slice(1), queue[0]];
+                            setQueue(nextQueue);
+                            generateQuestion(nextQueue[0]);
+                        }
+                    }
+                    setSelectedBtn(null);
+                    setAnswerState(null);
+                }, 1000); 
+            };
+
+            const getQuizBtnClass = (optId) => {
+                let base = "quiz-btn btn-3d p-3 sm:p-4 bg-white rounded-2xl border-gray-200 shadow-sm flex flex-col justify-center items-center hover:bg-pink-50 ";
+                if (selectedBtn === optId) {
+                    if (answerState === 'correct') return base + "correct";
+                    if (answerState === 'wrong') return base + "wrong";
+                }
+                return base;
+            };
+
+            if (gameState !== 'playing') {
+                return (
+                    <div className="glass p-6 max-w-2xl m-auto text-center relative overflow-hidden pop-in w-full scrollable-content max-h-full">
+                        <div className="text-6xl mb-2">{gameState === 'won' ? '🏅' : '💔'}</div>
+                        <h2 className={`text-3xl font-extrabold mb-4 ${gameState === 'won' ? 'text-green-500' : 'text-red-500'}`}>
+                            {gameState === 'won' ? 'ยอดเยี่ยม! คุณชนะแล้ว' : 'ไม่เป็นไรนะ หัวใจหมดแล้ว'}
+                        </h2>
+                        
+                        {wrongAnswers.length > 0 ? (
+                            <div className="text-left bg-white/90 p-4 rounded-2xl mb-6 border-2 border-red-100 shadow-sm">
+                                <h3 className="text-sm font-bold mb-3 text-red-500 bg-red-50 inline-block px-3 py-1 rounded-full">📝 สรุปข้อที่พลาด:</h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {wrongAnswers.map(w => (
+                                        <div key={w.id} className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-gray-100 shadow-sm">
+                                            <Flag code={w.code} size="w-14 h-10 shrink-0" />
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-lg text-gray-800 leading-tight truncate">{w.currencyZh}</p>
+                                                <p className="text-indigo-500 text-xs font-bold bg-indigo-50 inline-block px-2 py-0.5 rounded-full leading-tight truncate">{w.pinyin}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <p className="text-xl text-indigo-700 mb-6 font-bold bg-indigo-50 py-2 px-4 rounded-full inline-block border border-indigo-100">Perfect 100% 🏆</p>
+                        )}
+                        
+                        <button onClick={() => setMode('gamemenu')} className="btn-3d px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-indigo-600 rounded-full text-lg font-bold shadow-md">🎮 กลับเมนูเกม</button>
+                    </div>
+                );
+            }
+
+            if (!currentQ) return null;
+
+            return (
+                <div className="glass p-4 sm:p-6 max-w-2xl m-auto text-center pop-in w-full">
+                    <div className="flex justify-between items-center mb-4 border-b-2 border-gray-100 pb-2">
+                        <h2 className="text-sm sm:text-base font-bold text-gray-600 bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100 m-0">
+                            เหลือ: <span className="text-pink-600">{queue.length}</span> ข้อ
+                        </h2>
+                        <div className="flex text-2xl gap-1">
+                            {[...Array(3)].map((_, i) => <span key={i}>{i < hearts ? '❤️' : '🤍'}</span>)}
+                        </div>
+                    </div>
+
+                    {type === 'flag2curr' && (
+                        <>
+                            <p className="text-xl sm:text-2xl font-extrabold mb-3 text-gray-800">ธงชาตินี้ใช้สกุลเงินอะไร?</p>
+                            <div className="my-4"><Flag code={currentQ.answer.code} size="w-32 h-24" /></div>
+                            <div className="grid grid-cols-2 gap-3">
+                                {currentQ.options.map(opt => (
+                                    <button key={opt.id} onClick={() => handleAnswer(opt.id, opt.id === currentQ.answer.id)} className={getQuizBtnClass(opt.id)}>
+                                        <div className="text-2xl sm:text-3xl font-extrabold mb-1 leading-none">{opt.currencyZh}</div>
+                                        <div className="text-xs font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full leading-none">{opt.pinyin}</div>
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
+
+                    {type === 'curr2flag' && (
+                        <>
+                            <p className="text-xl sm:text-2xl font-extrabold mb-3 text-gray-800">สกุลเงินนี้ของธงชาติใด?</p>
+                            <div className="my-4 bg-white p-4 rounded-2xl inline-block border border-gray-100 shadow-sm">
+                                <h3 className="text-4xl font-extrabold text-pink-500 mb-2 leading-none">{currentQ.answer.currencyZh}</h3>
+                                <p className="text-base text-indigo-500 font-bold bg-indigo-50 px-3 py-1 rounded-full inline-block leading-none">{currentQ.answer.pinyin}</p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                {currentQ.options.map(opt => (
+                                    <button key={opt.id} onClick={() => handleAnswer(opt.id, opt.id === currentQ.answer.id)} className={getQuizBtnClass(opt.id)}>
+                                        <Flag code={opt.code} size="w-20 h-14" />
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
+
+                    {type === 'tf' && (
+                        <>
+                            <p className="text-xl sm:text-2xl font-extrabold mb-4 text-gray-800">คู่กันถูกต้องใช่หรือไม่?</p>
+                            <div className="my-4 flex justify-center items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                                <Flag code={currentQ.answer.code} size="w-24 h-16 shrink-0" />
+                                <div className="text-3xl font-extrabold text-pink-300">+</div>
+                                <div className="text-center min-w-0">
+                                    <h3 className="text-3xl font-extrabold text-gray-800 mb-1 leading-none truncate">{currentQ.tfMatch.currencyZh}</h3>
+                                    <p className="text-sm text-indigo-500 font-bold bg-indigo-50 px-2 py-0.5 rounded-full inline-block leading-none truncate">{currentQ.tfMatch.pinyin}</p>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 mt-2">
+                                <button onClick={() => handleAnswer('true', currentQ.isTrue === true)} className={getQuizBtnClass('true') + " !text-green-700 !border-green-300"}>
+                                    <span className="text-3xl font-extrabold">✅ ใช่</span>
+                                </button>
+                                <button onClick={() => handleAnswer('false', currentQ.isTrue === false)} className={getQuizBtnClass('false') + " !text-red-700 !border-red-300"}>
+                                    <span className="text-3xl font-extrabold">❌ ไม่ใช่</span>
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
